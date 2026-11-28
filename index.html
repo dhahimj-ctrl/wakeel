@@ -121,7 +121,14 @@
   .home-bottom { margin-top: 16px; }
   #inqResultWrap .mr-table { width: 100%; min-width: 0; }
   #inqResultWrap .mr-table th, #inqResultWrap .mr-table td { padding: 6px 3px; font-size: 12px; white-space: normal; }
-  #inqResultWrap select.inq-att { min-width: 0 !important; width: 100%; max-width: 92px; }
+  #inqResultWrap select.inq-att { min-width: 0 !important; width: 100%; max-width: 110px; }
+  #inqResultWrap .mr-table-wrap { max-height: 62vh; overflow: auto; position: relative; }
+  #inqResultWrap .mr-table { border-collapse: separate; border-spacing: 0; }
+  #inqResultWrap thead th { position: sticky; z-index: 3; }
+  #inqResultWrap thead tr.inq-info th { top: 0; height: 34px; background: #174a59; color: #fff; font-family: Tajawal, sans-serif; font-size: 13px; font-weight: 800; }
+  #inqResultWrap thead tr.inq-info th small { font-weight: 500; opacity: .9; }
+  #inqResultWrap thead tr.inq-cols th { top: 34px; }
+  #inqResultWrap tr.inq-grp td { background: #e8f0ee; color: #174a59; font-weight: 800; font-size: 12.5px; text-align: center; }
   .qnav { position: sticky; top: 0; z-index: 60; display: flex; justify-content: flex-start; margin: -14px -8px 6px; padding: 6px 0; pointer-events: none; }
   .qnav-btn { pointer-events: auto; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 10px var(--card-shadow); }
   .qnav-btn svg { fill: currentColor; }
@@ -3843,12 +3850,17 @@
 
   function renderInquiryResult() {
     const wrap = document.getElementById("inqResultWrap");
-    const day = document.getElementById("inqDaySelect").value;
-    const period = document.getElementById("inqPeriodSelect").value;
+    const inqDate0 = document.getElementById("inqDateInput").value || todayISODate();
+    const daySel = document.getElementById("inqDaySelect").value, perSel = document.getElementById("inqPeriodSelect").value;
+    // بدون اختيار اليوم: يوم التاريخ المختار — وبدون اختيار الحصة: الحصة الحالية
+    const day = daySel || dayNameFromDate(inqDate0) || "";
+    const autoPer = !perSel ? getNearestPeriodNumber() : null;
+    const period = perSel || (autoPer ? String(autoPer) : "");
     const teacher = document.getElementById("inqTeacherSelect").value;
 
-    if (!day && !period && !teacher && inquirySelectedClasses.length === 0) {
-      wrap.innerHTML = '<div class="qr-empty">اختر يومًا، حصة، معلمًا، أو فصلاً (أو أكثر من فصل) للاستعلام</div>';
+    // لا تُعرض كل الفصول: تظهر فقط الفصول المختارة (أو حصص المعلم المختار)
+    if (!teacher && inquirySelectedClasses.length === 0) {
+      wrap.innerHTML = '<div class="qr-empty">اختر الفصل (يمكن اختيار أكثر من فصل) أو المعلم لعرض الحصص وتسجيل حالتها</div>';
       return;
     }
 
@@ -3860,32 +3872,36 @@
     results.sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.period - b.period || a.className.localeCompare(b.className));
 
     if (results.length === 0) {
-      wrap.innerHTML = '<div class="qr-empty">لا توجد نتائج مطابقة</div>';
+      wrap.innerHTML = '<div class="qr-empty">' + (period && day ? "لا توجد حصة للمختار في " + day + " — الحصة " + PERIODS[period - 1] + (autoPer ? " (الحالية)" : "") + ". اختر حصة أخرى من القائمة." : "لا توجد نتائج مطابقة") + "</div>";
       return;
     }
 
     // عمود «الحالة»: تسجيل حضور الحصة للتاريخ المختار (للصفوف التي يوافق يومها يوم التاريخ)
     const inqDate = document.getElementById("inqDateInput").value || todayISODate();
     const inqDay = dayNameFromDate(inqDate);
-    let html = '<div class="mr-table-wrap"><table class="mr-table"><thead><tr>' +
-      '<th>اليوم</th><th>الحصة</th><th>الفصل</th><th>المعلم</th><th>الحالة' + (inqDay ? '<br><small style="font-weight:500">' + wpEsc(wpDateParts(inqDate).hijri) + "</small>" : "") + '</th>' +
-      '</tr></thead><tbody>';
+    // اليوم والحصة في صف واحد أعلى الجدول (مثبّت عند التمرير)، والأعمدة: الفصل، المعلم، الحالة
+    const grpKey = s => s.day + "|" + s.period, groups = [...new Set(results.map(grpKey))], one = groups.length === 1;
+    const grpTxt = s => s.day + " — الحصة " + PERIODS[s.period - 1];
+    let html = '<div class="mr-table-wrap"><table class="mr-table"><thead><tr class="inq-info"><th colspan="3">' +
+      (one ? wpEsc(grpTxt(results[0])) + (autoPer ? " (الحالية)" : "") : "الحصص المختارة") + (inqDay ? ' <small>— ' + wpEsc(wpDateParts(inqDate).hijri) + "</small>" : "") + "</th></tr>" +
+      '<tr class="inq-cols"><th>الفصل</th><th>المعلم</th><th>الحالة</th></tr></thead><tbody>';
+    let lastG = "";
     results.forEach((s, i) => {
       let st = "—";
       if (inqDay && s.day === inqDay) {
         const att = data.attendance.find(a => a.date === inqDate && a.day === s.day && a.period === s.period && a.teacher === s.teacher && a.className === s.className);
         const ov = workOverride(inqDate, s.teacher, s.period);
-        const v = ov || (att ? att.status : "");
+        const v = ov || (att ? att.status : "present"); // الافتراضي: حضر
         const sb = (v === "absent" || v === "permission") && subFor(inqDate, s.period, s.className, s.teacher);
         st = '<select class="select-styled inq-att" data-i="' + i + '"' + (ov ? ' disabled title="من متابعة الدوام"' : "") + ' style="padding:5px 4px 5px 18px;font-size:11.5px;background-position:left 4px center">' +
-          '<option value=""' + (v === "" ? " selected" : "") + '>اختر الحالة</option>' +
           '<option value="present"' + (v === "present" ? " selected" : "") + '>حضر</option>' +
           '<option value="absent"' + (v === "absent" ? " selected" : "") + '>غائب</option>' +
           '<option value="late"' + (v === "late" ? " selected" : "") + '>متأخر</option>' +
           '<option value="permission"' + (v === "permission" ? " selected" : "") + '>مستأذن</option></select>' +
           (sb ? '<div style="font-size:10.5px;color:#146c3a;font-weight:700;margin-top:2px">البديل: ' + wpEsc(sb.subTeacher) + "</div>" : "");
       }
-      html += `<tr><td>${s.day}</td><td>${PERIODS[s.period - 1]}</td><td>${s.className}</td><td>${s.teacher}</td><td>${st}</td></tr>`;
+      if (!one && grpKey(s) !== lastG) { lastG = grpKey(s); html += '<tr class="inq-grp"><td colspan="3">' + wpEsc(grpTxt(s)) + "</td></tr>"; }
+      html += `<tr><td>${s.className}</td><td>${s.teacher}</td><td>${st}</td></tr>`;
     });
     html += '</tbody></table></div>';
     if (!inqDay) html = '<div class="sched-hint" style="text-align:right">التاريخ المختار عطلة نهاية أسبوع — لا يمكن تسجيل حالة الحصص.</div>' + html;
@@ -3893,7 +3909,7 @@
     wrap.querySelectorAll("select.inq-att").forEach(sel => sel.addEventListener("change", () => {
       const r = results[+sel.dataset.i];
       setAttendance(inqDate, r.day, r.period, r.teacher, r.className, sel.value);
-      showToast(sel.value ? "تم تسجيل حالة الحصة" : "أُلغي تسجيل الحالة");
+      showToast("تم تسجيل حالة الحصة");
       renderInquiryResult();
     }));
   }
@@ -4469,6 +4485,14 @@
     return null;
   }
 
+  // الحصة الحالية، وفي الفسحة/قبل الدوام: الحصة التالية، وبعد الدوام: الأخيرة
+  function getNearestPeriodNumber() {
+    const cur = getCurrentPeriodNumber(); if (cur) return cur;
+    const now = new Date(), nowStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    const PT = periodTimesFor(todayISODate()) || [];
+    for (let i = 0; i < PT.length; i++) if (PT[i].start && nowStr < PT[i].start) return i + 1;
+    return PT.length || null;
+  }
   function updateQuickResult() {
     const resultEl = document.getElementById("quickResult");
     const dateInput = document.getElementById("quickDateInput");
@@ -13526,7 +13550,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-26-02";
+window.APP_BUILD = "2026-11-29-03";
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
   window.addEventListener("load", function () {
