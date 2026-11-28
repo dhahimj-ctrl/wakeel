@@ -44,6 +44,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+  .qnav-ver { font-size: 11px; color: #889; text-align: center; padding: 6px 4px 2px; border-top: 1px dashed #ddd; margin-top: 4px; direction: rtl; }
   .pwa-help { position: fixed; inset: 0; background: rgba(15, 30, 35, .55); z-index: 99999; display: grid; place-items: center; padding: 18px; }
   .pwa-box { background: #FAF6EE; border-radius: 18px; padding: 18px 18px 14px; max-width: 380px; width: 100%; font-family: Tajawal, sans-serif; color: #174a59; text-align: right; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
   .pwa-box img { width: 64px; height: 64px; border-radius: 14px; display: block; margin: 0 auto 8px; }
@@ -121,6 +122,16 @@
   .home-bottom { margin-top: 16px; }
   #inqResultWrap .mr-table { width: 100%; min-width: 0; }
   #inqResultWrap .mr-table th, #inqResultWrap .mr-table td { padding: 6px 3px; font-size: 12px; white-space: normal; }
+  .cls-ctl { display: flex; flex-direction: row; flex-wrap: wrap; gap: 3px; align-items: center; min-width: 0; }
+  .cls-ctl .cls-src, .cls-ctl .cls-sub { flex-basis: 100%; }
+  .cls-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 3px; min-width: 0; max-width: 100%; } .cls-row .cls-sel { flex: 1 1 auto; min-width: 58px !important; } .cls-row .cls-time { flex: 0 1 88px; min-width: 70px; } .cls-row .cls-min { flex: none; }
+  .cls-ctl .cls-sel { padding: 5px 4px 5px 18px !important; font-size: 12px !important; min-width: 0 !important; width: auto; max-width: 82px; flex: 0 1 auto; background-position: left 4px center; }
+  .cls-ctl .cls-sel.cls-late, .cls-ctl .cls-sel.cls-early_exit { background-color: #fff7e6; border-color: #e3b45a; }
+  .cls-ctl .cls-sel.cls-absent { background-color: #fdecec; border-color: #e3a1a1; } .cls-ctl .cls-sel.cls-permission { background-color: #eef5fb; border-color: #9fbfdc; }
+  .cls-time { font: inherit; font-size: 11.5px; width: 88px; padding: 4px 2px; border: 1px solid #e3b45a; border-radius: 9px; background: #fff; color: #174a59; direction: ltr; }
+  #inqResultWrap .mr-table { table-layout: fixed; }
+  .cls-min { font-size: 11.5px; white-space: nowrap; } .cls-min.on { color: #fff; background: #b42318; border-radius: 8px; padding: 2px 6px; font-weight: 800; }
+  .cls-src { font-size: 10px; color: #1f4f7a; } .cls-sub { font-size: 10.5px; color: #146c3a; font-weight: 700; }
   #inqResultWrap select.inq-att { min-width: 0 !important; width: 100%; max-width: 110px; }
   #inqResultWrap .mr-table-wrap { max-height: 62vh; overflow: auto; position: relative; }
   #inqResultWrap .mr-table { border-collapse: separate; border-spacing: 0; }
@@ -1118,6 +1129,7 @@
       <button data-go="taklif"><span class="qi" style="--c:#B5651D">📝</span>إنشاء تكليف</button>
       <button data-go="erec"><span class="qi" style="--c:#1F6F8B">🗂️</span>السجلات الإلكترونية</button>
       <button id="pwaInstall" type="button"><span class="qi" style="--c:#174a59">📲</span>تثبيت التطبيق</button>
+      <div class="qnav-ver" id="appVer"></div>
     </div>
   </div>
 
@@ -3848,6 +3860,54 @@
     });
   }
 
+  /* ===== حالة الحصة: حضر افتراضيًا — متأخر (وقت الدخول) — خروج مبكر (وقت الخروج) — غائب/مستأذن من متابعة الدوام أو يدويًا ===== */
+  const CLS_ST = [["present", "حضر"], ["late", "متأخر"], ["early_exit", "خروج مبكر"], ["absent", "غائب"], ["permission", "مستأذن"]];
+  const clsMin = (a, b) => { const p = x => { const [h, m] = String(x || "").split(":").map(Number); return isNaN(h) ? null : h * 60 + (m || 0); }; const A = p(a), B = p(b); return A == null || B == null ? 0 : Math.max(0, B - A); };
+  function clsFind(date, e) { return data.attendance.find(a => a.date === date && a.day === e.day && a.period === e.period && a.teacher === e.teacher && a.className === e.className && !a.archived); }
+  // الحالة الفعلية للحصة: اليدوية أولاً، ثم متابعة الدوام، ثم المسجلة، وإلا «حضر»
+  function clsStatusOf(date, e, att) {
+    att = att === undefined ? clsFind(date, e) : att;
+    const ov = workOverride(date, e.teacher, e.period);
+    return (att && att.manual && att.status) || ov || (att && att.status) || "present";
+  }
+  function clsMinutes(date, period, status, time) {
+    const pt = (periodTimesFor(date) || [])[period - 1] || {};
+    return status === "late" ? clsMin(pt.start, time) : status === "early_exit" ? clsMin(time, pt.end) : 0;
+  }
+  function clsLabel(r) { const st = r.status || "present"; return statusLabel(st) + (r.minutes ? " (" + r.minutes + " د)" : ""); }
+  function clsSet(date, e, patch) {
+    const ov = workOverride(date, e.teacher, e.period);
+    let att = clsFind(date, e);
+    const st = patch.status !== undefined ? patch.status : (att ? att.status : "present");
+    const time = patch.time !== undefined ? patch.time : (att && att.time) || "";
+    const timed = st === "late" || st === "early_exit";
+    if (!timed && (st === (ov || "present"))) { if (att) { const keep = att.alertSent || att.inquiryFlagged || att.inquirySent; if (keep) { att.status = st; delete att.manual; delete att.time; delete att.minutes; } else data.attendance.splice(data.attendance.indexOf(att), 1); } }
+    else {
+      if (!att) { att = { date, day: e.day, period: e.period, teacher: e.teacher, className: e.className }; data.attendance.push(att); }
+      att.status = st; if (ov && st !== ov) att.manual = true; else delete att.manual;
+      if (timed) { att.time = time; att.minutes = time ? clsMinutes(date, e.period, st, time) : 0; } else { delete att.time; delete att.minutes; }
+    }
+    saveData(); try { renderHome(); } catch (x) {}
+  }
+  function clsCtl(date, e, onChange) {
+    const att = clsFind(date, e), ov = workOverride(date, e.teacher, e.period), v = clsStatusOf(date, e, att);
+    const w = document.createElement("div"); w.className = "cls-ctl";
+    const sel = document.createElement("select"); sel.className = "select-styled cls-sel cls-" + v;
+    sel.innerHTML = CLS_ST.map(([k, l]) => '<option value="' + k + '"' + (k === v ? " selected" : "") + ">" + l + "</option>").join("");
+    sel.addEventListener("change", () => { clsSet(date, e, { status: sel.value }); onChange && onChange(); showToast("تم تسجيل حالة الحصة"); });
+    const row = document.createElement("div"); row.className = "cls-row"; w.appendChild(row); row.appendChild(sel);
+    if (v === "late" || v === "early_exit") {
+      const ti = document.createElement("input"); ti.type = "time"; ti.className = "cls-time"; ti.value = (att && att.time) || "";
+      ti.title = v === "late" ? "وقت الدخول" : "وقت الخروج"; ti.setAttribute("aria-label", ti.title);
+      ti.addEventListener("change", () => { clsSet(date, e, { status: v, time: ti.value }); onChange && onChange(); });
+      row.appendChild(ti);
+      const m = att && att.minutes;
+      if (m) { const b = document.createElement("span"); b.className = "cls-min on"; b.textContent = m + " د"; b.title = (v === "late" ? "دقائق التأخر" : "دقائق الخروج المبكر"); row.appendChild(b); }
+    }
+    if (ov && !(att && att.manual)) { const b = document.createElement("div"); b.className = "cls-src"; b.textContent = "من متابعة الدوام"; w.appendChild(b); }
+    if (v === "absent" || v === "permission") { const sb = subFor(date, e.period, e.className, e.teacher); if (sb) { const b = document.createElement("div"); b.className = "cls-sub"; b.textContent = "البديل: " + sb.subTeacher; w.appendChild(b); } }
+    return w;
+  }
   function renderInquiryResult() {
     const wrap = document.getElementById("inqResultWrap");
     const inqDate0 = document.getElementById("inqDateInput").value || todayISODate();
@@ -3882,36 +3942,19 @@
     // اليوم والحصة في صف واحد أعلى الجدول (مثبّت عند التمرير)، والأعمدة: الفصل، المعلم، الحالة
     const grpKey = s => s.day + "|" + s.period, groups = [...new Set(results.map(grpKey))], one = groups.length === 1;
     const grpTxt = s => s.day + " — الحصة " + PERIODS[s.period - 1];
-    let html = '<div class="mr-table-wrap"><table class="mr-table"><thead><tr class="inq-info"><th colspan="3">' +
+    let html = '<div class="mr-table-wrap"><table class="mr-table"><colgroup><col style="width:11%"><col style="width:23%"><col style="width:66%"></colgroup><thead><tr class="inq-info"><th colspan="3">' +
       (one ? wpEsc(grpTxt(results[0])) + (autoPer ? " (الحالية)" : "") : "الحصص المختارة") + (inqDay ? ' <small>— ' + wpEsc(wpDateParts(inqDate).hijri) + "</small>" : "") + "</th></tr>" +
       '<tr class="inq-cols"><th>الفصل</th><th>المعلم</th><th>الحالة</th></tr></thead><tbody>';
     let lastG = "";
     results.forEach((s, i) => {
-      let st = "—";
-      if (inqDay && s.day === inqDay) {
-        const att = data.attendance.find(a => a.date === inqDate && a.day === s.day && a.period === s.period && a.teacher === s.teacher && a.className === s.className);
-        const ov = workOverride(inqDate, s.teacher, s.period);
-        const v = ov || (att ? att.status : "present"); // الافتراضي: حضر
-        const sb = (v === "absent" || v === "permission") && subFor(inqDate, s.period, s.className, s.teacher);
-        st = '<select class="select-styled inq-att" data-i="' + i + '"' + (ov ? ' disabled title="من متابعة الدوام"' : "") + ' style="padding:5px 4px 5px 18px;font-size:11.5px;background-position:left 4px center">' +
-          '<option value="present"' + (v === "present" ? " selected" : "") + '>حضر</option>' +
-          '<option value="absent"' + (v === "absent" ? " selected" : "") + '>غائب</option>' +
-          '<option value="late"' + (v === "late" ? " selected" : "") + '>متأخر</option>' +
-          '<option value="permission"' + (v === "permission" ? " selected" : "") + '>مستأذن</option></select>' +
-          (sb ? '<div style="font-size:10.5px;color:#146c3a;font-weight:700;margin-top:2px">البديل: ' + wpEsc(sb.subTeacher) + "</div>" : "");
-      }
+      const st = inqDay && s.day === inqDay ? '<div class="inq-st" data-i="' + i + '"></div>' : "—";
       if (!one && grpKey(s) !== lastG) { lastG = grpKey(s); html += '<tr class="inq-grp"><td colspan="3">' + wpEsc(grpTxt(s)) + "</td></tr>"; }
       html += `<tr><td>${s.className}</td><td>${s.teacher}</td><td>${st}</td></tr>`;
     });
     html += '</tbody></table></div>';
     if (!inqDay) html = '<div class="sched-hint" style="text-align:right">التاريخ المختار عطلة نهاية أسبوع — لا يمكن تسجيل حالة الحصص.</div>' + html;
     wrap.innerHTML = html;
-    wrap.querySelectorAll("select.inq-att").forEach(sel => sel.addEventListener("change", () => {
-      const r = results[+sel.dataset.i];
-      setAttendance(inqDate, r.day, r.period, r.teacher, r.className, sel.value);
-      showToast("تم تسجيل حالة الحصة");
-      renderInquiryResult();
-    }));
+    wrap.querySelectorAll(".inq-st").forEach(ph => { const r = results[+ph.dataset.i]; ph.appendChild(clsCtl(inqDate, r, renderInquiryResult)); });
   }
 
   function fillQuickClassSelect() {
@@ -4171,28 +4214,7 @@
       const controls = document.createElement("div");
       controls.className = "work-controls";
 
-      const statusSel = document.createElement("select");
-      statusSel.className = "select-styled";
-      statusSel.style.minWidth = "104px";
-      statusSel.style.padding = "7px 10px 7px 26px";
-      statusSel.style.fontSize = "12.5px";
-      statusSel.innerHTML = `
-        <option value="" ${status === "" ? "selected" : ""}>اختر الحالة</option>
-        <option value="present" ${status === "present" ? "selected" : ""}>حاضر</option>
-        <option value="absent" ${status === "absent" ? "selected" : ""}>غائب</option>
-        <option value="late" ${status === "late" ? "selected" : ""}>متأخر</option>
-        <option value="permission" ${status === "permission" ? "selected" : ""}>مستأذن</option>`;
-      if (ovr) { statusSel.disabled = true; statusSel.title = "الحالة مأخوذة من متابعة الدوام"; }
-      statusSel.addEventListener("change", () => {
-        setAttendance(dateStr, entry.entryDay, entry.period, entry.teacher, entry.className, statusSel.value);
-        renderClassAttendanceLog(dateStr);
-      });
-      controls.appendChild(statusSel);
-      if (ovr) { const b = document.createElement("span"); b.className = "status-badge " + (ovr === "absent" ? "absent" : "late"); b.textContent = ovr === "absent" ? "غياب من متابعة الدوام" : "استئذان من متابعة الدوام"; controls.appendChild(b); }
-      if (status === "absent" || status === "permission") {
-        const assignedSub = subFor(dateStr, entry.period, entry.className, entry.teacher);
-        if (assignedSub) { const b = document.createElement("span"); b.className = "status-badge present"; b.textContent = "🔁 البديل: " + assignedSub.subTeacher; controls.appendChild(b); }
-      }
+      controls.appendChild(clsCtl(dateStr, { day: entry.entryDay, period: entry.period, teacher: entry.teacher, className: entry.className }, () => renderClassAttendanceLog(dateStr)));
 
       if (record) {
         if (record.alertSent) {
@@ -5086,7 +5108,7 @@
 
     dayLabelEl.textContent = dateStr ? (dayNameFromDate(dateStr) || "عطلة نهاية أسبوع") : "—";
 
-    let records = data.attendance.map(a => { const o = workOverride(a.date, a.teacher, a.period); return o && o !== a.status ? Object.assign({}, a, { status: o }) : a; });
+    let records = data.attendance.filter(a => !a.archived).map(a => { const o = workOverride(a.date, a.teacher, a.period); return o && o !== a.status && !a.manual ? Object.assign({}, a, { status: o, minutes: 0 }) : a; });
     // حصص المعلم الغائب/المستأذن في متابعة الدوام تُضاف للتقرير وإن لم تُسجَّل
     (data.workAttendance || []).filter(w => (w.status === "absent" || w.status === "permission") && (!dateStr || w.date === dateStr)).forEach(w => {
       const day = dayNameFromDate(w.date); if (!day) return;
@@ -5098,6 +5120,13 @@
       });
     });
     if (dateStr) records = records.filter(r => r.date === dateStr);
+    // بقية حصص اليوم: «حاضر» افتراضيًا ما لم تُسجَّل حالة أخرى
+    if (dateStr && dayNameFromDate(dateStr)) { const day = dayNameFromDate(dateStr);
+      data.schedule.filter(x => x.day === day).forEach(x => {
+        if (typeof isSlotHidden === "function" && isSlotHidden(dateStr, day, x.period, x.teacher, x.className)) return;
+        if (records.some(r => r.period === x.period && r.teacher === x.teacher && r.className === x.className)) return;
+        records.push({ date: dateStr, day, period: x.period, teacher: x.teacher, className: x.className, status: "present" });
+      }); }
     if (teacherFilter) records = records.filter(r => r.teacher === teacherFilter);
     records.sort((a, b) => (a.date || "").localeCompare(b.date || "") || a.period - b.period || a.teacher.localeCompare(b.teacher));
 
@@ -5112,14 +5141,14 @@
       '</tr></thead><tbody>';
     records.forEach(r => {
       const gd = r.date ? (([y, m, d]) => +d + "/" + +m + "/" + y + " م")(r.date.split("-")) : "—";
-      html += `<tr><td>${r.day || "—"}</td><td>${r.date ? wpDateParts(r.date).hijri : "—"}</td><td>${gd}</td><td>${r.teacher}</td><td>${r.className}</td><td>${PERIODS[r.period - 1]}</td><td>${statusLabel(r.status)}</td><td>${getActionSummary(r)}</td></tr>`;
+      html += `<tr><td>${r.day || "—"}</td><td>${r.date ? wpDateParts(r.date).hijri : "—"}</td><td>${gd}</td><td>${r.teacher}</td><td>${r.className}</td><td>${PERIODS[r.period - 1]}</td><td>${clsLabel(r)}</td><td>${getActionSummary(r)}</td></tr>`;
     });
     html += "</tbody>";
 
     if (teacherFilter) {
-      const counts = { present: 0, absent: 0, late: 0 };
-      records.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
-      html += `<tfoot><tr><td colspan="8">إجمالي ${teacherFilter}: حضور ${counts.present} — غياب ${counts.absent} — تأخير ${counts.late}</td></tr></tfoot>`;
+      const counts = { present: 0, absent: 0, late: 0, early_exit: 0, permission: 0 }; let lateM = 0, earlyM = 0;
+      records.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; if (r.status === "late") lateM += r.minutes || 0; if (r.status === "early_exit") earlyM += r.minutes || 0; });
+      html += `<tfoot><tr><td colspan="8">إجمالي ${teacherFilter}: حضور ${counts.present} — غياب ${counts.absent} — تأخر ${counts.late}${lateM ? " (" + lateM + " د)" : ""} — خروج مبكر ${counts.early_exit}${earlyM ? " (" + earlyM + " د)" : ""} — استئذان ${counts.permission}</td></tr></tfoot>`;
     }
 
     html += "</table></div></div>";
@@ -5814,7 +5843,7 @@
 
   /* ===== Monitoring reports (lineup, duties, work attendance) ===== */
   function statusLabel(status) {
-    const map = { present: "حاضر", absent: "غائب", late: "متأخر", unavailable: "غير متواجد", early_leave: "انصراف مبكر", permission: "مستأذن" };
+    const map = { present: "حاضر", absent: "غائب", late: "متأخر", unavailable: "غير متواجد", early_leave: "انصراف مبكر", early_exit: "خروج مبكر", permission: "مستأذن" };
     return map[status] || "—";
   }
 
@@ -5865,7 +5894,7 @@
     const sel = document.getElementById("mrStatusSelect");
     const options = type === "work"
       ? [["", "الكل"], ["present", "حاضر"], ["absent", "غياب"], ["late", "متأخر"], ["early_leave", "انصراف مبكر"], ["permission", "مستأذن"]]
-      : [["", "الكل"], ["present", "حاضر"], ["absent", "غائب"], ["late", "متأخر"], ["unavailable", "غير متواجد"], ["permission", "مستأذن"]];
+      : [["", "الكل"], ["present", "حاضر"], ["absent", "غائب"], ["late", "متأخر"], ["early_exit", "خروج مبكر"], ["unavailable", "غير متواجد"], ["permission", "مستأذن"]];
     sel.innerHTML = options.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
   }
 
@@ -7611,8 +7640,8 @@ ${bodyHTML}
     const rows = getCalRows(dateStr).map(e => {
       const rec = data.attendance.find(a => a.date === dateStr && a.day === e.entryDay && a.period === e.period && a.teacher === e.teacher && a.className === e.className && !a.archived);
       const sub = subFor(dateStr, e.period, e.className, e.teacher);
-      const st = workOverride(dateStr, e.teacher, e.period) || (rec && rec.status) || "";
-      return [PERIODS[e.period - 1], e.className, e.teacher, st ? statusLabel(st) : "لم يُسجَّل", sub ? "المنتظر: " + sub.subTeacher : "—"];
+      const st = clsStatusOf(dateStr, { day: e.entryDay, period: e.period, teacher: e.teacher, className: e.className }, rec || null);
+      return [PERIODS[e.period - 1], e.className, e.teacher, clsLabel({ status: st, minutes: rec && rec.status === st ? rec.minutes : 0 }), sub ? "المنتظر: " + sub.subTeacher : "—"];
     });
     ptRender("calTable", { title: "سجل متابعة الحصص — " + (dayNameFromDate(dateStr) || "") + " " + wpDateParts(dateStr).hijri, headers: ["الحصة", "الفصل", "المعلم", "الحالة", "ملاحظات"], rows, date: dateStr, fileBase: "سجل_الحصص_" + dateStr, sheet: "سجل الحصص", emptyText: "لا توجد حصص لهذا التاريخ" });
   }
@@ -11520,9 +11549,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       cols: [C_DAY, C_DATE, C_GREG, C_T, ["وقت الاستئذان", r => (r.record && permRangeTxt(r.record)) || String(r.detail || "").replace(/^الساعة\s*/, "") || "—"], ["سبب الاستئذان", r => (r.record && r.record.reason) || "—"], ["الاعتماد", r => { const x = (r.record && (r.record.savedSnap || r.record)) || {}, a = []; if (x.apprAt) a.push("الوكيل: " + String(x.apprReply || "").split("\n")[0]); if (x.mgrAt) a.push("المدير: " + String(x.mgrReply || "").split("\n")[0]); return a.join(" / ") || "—"; }], ["ملاحظات", r => (r.record && r.record.note) || "", { edit: "note" }]],
       rows: () => erWork(["permission"], { permission: "الاستئذان" }) },
     duty: { t: "سجل المناوبة والإشراف", from: "المناوبة والطابور", dutyPages: 1, cols: [], rows: () => [] },
-    lessons: { t: "سجل متابعة الحصص", from: "سجل متابعة الحصص", segs: [["absent", "الغياب عن الحصة"], ["late", "التأخر عن الحصة"], ["permission", "مستأذن"], ["all", "الكل"]],
+    lessons: { t: "سجل متابعة الحصص", from: "سجل متابعة الحصص", segs: [["absent", "الغياب عن الحصة"], ["late", "التأخر عن الحصة"], ["early_exit", "الخروج المبكر"], ["permission", "مستأذن"], ["all", "الكل"]],
       cols: [C_DAY, C_DATE, C_GREG, C_T, ["الحصة", r => shPer(Number(r.period)) || r.period], ["الفصل", r => r.className || "—"], C_ST],
-      rows: seg => (data.attendance || []).filter(r => r.status && r.status !== "present" && (seg === "all" || r.status === seg)).map(r => Object.assign({ sec: statusLabel(r.status) }, r)) },
+      rows: seg => (data.attendance || []).filter(r => r.status && r.status !== "present" && (seg === "all" || r.status === seg)).map(r => Object.assign({ sec: statusLabel(r.status) }, r, r.minutes ? { note: (r.status === "late" ? "تأخر " : "خروج مبكر ") + r.minutes + " دقيقة" + (r.time ? " — الساعة " + r.time : "") + (r.note ? " — " + r.note : "") } : {})) },
     wait: { t: "سجل حصص الانتظار", from: "سجل الانتظار", byAbsent: 1,
       cols: [C_DAY, C_DATE, C_GREG, ["الحصة", r => shPer(Number(r.period)) || r.period], ["الفصل", r => r.className || "—"], ["المعلم الغائب", r => r.absentTeacher || "—", { abs: 1 }], ["المنتظر", r => r.subTeacher || "—"], ["التوقيع", r => wsLabel(r.date, r) || ""], ["ملاحظة", r => r.note || r.rank || "—"]],
       rows: () => (data.coverageRecords || []).filter(r => r.subTeacher).map(r => Object.assign({ tset: [r.subTeacher, r.absentTeacher] }, r)) },
@@ -13453,7 +13482,15 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
 
   document.getElementById("quickDateInput").addEventListener("change", updateQuickResult);
-  document.getElementById("inqDaySelect").addEventListener("change", renderInquiryResult);
+  // اختيار اليوم ينقل التاريخ إلى نفس اليوم من الأسبوع نفسه، حتى تبقى الحالة قابلة للتسجيل
+  document.getElementById("inqDaySelect").addEventListener("change", e => {
+    const di = document.getElementById("inqDateInput"), want = e.target.value;
+    if (want && di.value && dayNameFromDate(di.value) !== want) {
+      const base = new Date(di.value + "T12:00:00"), sun = new Date(base); sun.setDate(base.getDate() - base.getDay());
+      for (let k = 0; k < 5; k++) { const x = new Date(sun); x.setDate(sun.getDate() + k); const iso = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); if (dayNameFromDate(iso) === want) { di.value = iso; break; } }
+    }
+    renderInquiryResult();
+  });
   (function () {
     const di = document.getElementById("inqDateInput");
     if (!di.value) di.value = schoolDayISO();
@@ -13550,7 +13587,8 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-29-03";
+window.APP_BUILD = "2026-11-29-07";
+  try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
   window.addEventListener("load", function () {
