@@ -11578,13 +11578,14 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const erWork = (sts, names) => getMonitorTypeRecords("work").filter(r => sts.includes(r.status)).map(r => Object.assign({ sec: names[r.status] }, r));
   const erSent = r => { const l = linkState(r); return l.appr ? "معتمدة ✓" : l.conf ? "اطّلع المعلم" : l.sent ? "أُرسل الرابط" : "—"; };
   const ER_SRC = {
-    att: { t: "سجل الغياب والتأخر", from: "متابعة الدوام", segs: [["status", "حالة الحضور"], ["late", "المتأخرون"], ["absent", "الغائبون"], ["all", "الكل"]],
+    att: { t: "سجل الغياب والتأخر", from: "متابعة الدوام", segs: [["status", "حالة الحضور"], ["late", "المتأخرون (بعذر وبدون عذر)"], ["late_noexc", "المتأخرون بدون عذر"], ["absent", "الغائبون"], ["all", "الكل"]],
       segTitle: { status: "حالة الحضور لجميع المعلمين", late: "المتأخرون", absent: "الغائبون" },
       cols: [C_DAY, C_DATE, C_GREG, C_T, C_ST, ["مقدار التأخر", r => r.status === "late" ? (r.lateMin ? r.lateMin + " دقيقة" + (r.record && r.record.excuse === "yes" ? " (بعذر)" : "") : "—") : "", { noAbs: 1 }],
         ["العذر", r => r.record && ["absent", "late"].includes(r.status) ? (r.record.excuse === "yes" ? "بعذر" : r.record.excuse === "no" ? "بدون عذر" : "") : "", { edit: "excuse" }],
         ["ملاحظات", r => r.record && ["absent", "late"].includes(r.status) ? (r.record.note || "") : (r.composed || ""), { edit: "note" }]],
       rows: (seg, ctx) => {
         const recs = getMonitorTypeRecords("work").map(r => Object.assign({}, r, { lateMin: r.status === "late" ? ((r.record && r.record.time) ? computeLateDiff(r.record.time, r.record.date) : (r.record && r.record.diffMinutes) || 0) : 0 }));
+        if (seg === "late_noexc") return recs.filter(r => r.status === "late" && !(r.record && r.record.excuse === "yes"));
         if (seg !== "status") return recs.filter(r => r.status === seg);
         // جميع المعلمين: «حاضر» هو الافتراضي ويُستكمل لكل معلم في أيام الدوام
         // الحاضر: تُكتب حالاته الأخرى (تأخر/انصراف مبكر/استئذان) مع العذر في الملاحظات
@@ -11648,7 +11649,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   // الأقسام المعروضة: قسم واحد، أو عند «الكل» جدول منفصل لكل قسم أسفل بعضها
   function erSections() {
     const S = ER_SRC[document.getElementById("erNewType").value.slice(4)];
-    const segs = !S.segs ? [null] : erSeg === "all" ? S.segs.filter(x => x[0] !== "all").map(x => x[0]) : [erSeg];
+    const segs = !S.segs ? [null] : erSeg === "all" ? S.segs.filter(x => x[0] !== "all" && x[0] !== "late_noexc").map(x => x[0]) : [erSeg];
     return segs.map(sg => Object.assign({ seg: sg, name: sg ? ((S.segTitle || {})[sg] || (S.segs.find(x => x[0] === sg) || [, ""])[1]) : "" }, erSrcRows(sg || undefined)));
   }
   // تقسيم السجلات حسب اليوم: كل يوم مستقل، واليوم والتاريخ أعلى الجدول بدل الأعمدة
@@ -13645,7 +13646,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-29-11";
+window.APP_BUILD = "2026-11-29-12";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
