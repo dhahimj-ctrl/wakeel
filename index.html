@@ -72,6 +72,8 @@
 <style>
   .upd-bar { position: fixed; left: 10px; right: 10px; bottom: 64px; z-index: 99998; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #174a59; color: #fff; border-radius: 14px; padding: 10px 12px; font-family: Tajawal, sans-serif; font-size: 14px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.25); direction: rtl; }
   .upd-bar button { border: 0; background: #fff; color: #174a59; font: inherit; font-weight: 800; border-radius: 10px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  .lv-exc { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: #fff7e6; border: 1px solid #e3c98f; border-radius: 12px; padding: 8px 10px; margin: 6px 0; font-size: 13.5px; font-weight: 700; color: #6b4a00; }
+  .lv-exc label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-weight: 700; } .lv-exc input { margin: 0; }
   .qnav-ver { font-size: 11px; color: #889; text-align: center; padding: 6px 4px 2px; border-top: 1px dashed #ddd; margin-top: 4px; direction: rtl; }
   .pwa-help { position: fixed; inset: 0; background: rgba(15, 30, 35, .55); z-index: 99999; display: grid; place-items: center; padding: 18px; }
   .pwa-box { background: #FAF6EE; border-radius: 18px; padding: 18px 18px 14px; max-width: 380px; width: 100%; font-family: Tajawal, sans-serif; color: #174a59; text-align: right; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
@@ -1677,6 +1679,11 @@
       <div class="lv-day" id="lvToDay"></div>
     </div>
     <div class="sched-hint" id="lvDayInfo" style="text-align:right; margin-bottom:6px;"></div>
+    <div class="lv-exc" id="lvExcRow" style="display:none;">
+      <span>أيام التأخير:</span>
+      <label><input type="radio" name="lvExc" value="all" checked> الكل (بعذر وبدون عذر)</label>
+      <label><input type="radio" name="lvExc" value="no"> بدون عذر فقط</label>
+    </div>
     <div class="export-row"><button class="export-btn" id="lvClearDate">↺ عرض كل التواريخ</button></div>
     <div class="sched-hint" id="lvSummary" style="text-align:right; font-weight:700; color:var(--ink);"></div>
     <div id="lvTable"></div>
@@ -1820,6 +1827,7 @@
     <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px;">
       <label class="avail-toggle"><input type="checkbox" id="crShowDetails" checked> إظهار تفاصيل الحالات</label>
       <label class="avail-toggle"><input type="checkbox" id="crShowAll"> إظهار المعلمين بدون حالات</label>
+      <label class="avail-toggle"><input type="checkbox" id="crNoExc"> التأخير والانصراف المبكر: أيام بدون عذر فقط</label>
     </div>
     <div id="crResult"></div>
   </div>
@@ -7754,6 +7762,8 @@ ${bodyHTML}
     const sel = document.getElementById("lvTeacher");
     sel.innerHTML = '<option value="">كل المعلمين</option>' + data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => `<option value="${wpEsc(t)}">${wpEsc(t)}</option>`).join("");
     lv.from = ""; lv.to = "";
+    document.getElementById("lvExcRow").style.display = mode === "late" ? "" : "none";
+    const ex0 = document.querySelector('input[name="lvExc"][value="all"]'); if (ex0) ex0.checked = true;
     lvFillDates();
     lvRender();
     showView("leaveLog");
@@ -7774,25 +7784,30 @@ ${bodyHTML}
     if (from) recs = recs.filter(r => r.date >= from);
     if (to) recs = recs.filter(r => r.date <= to);
     if (teacher) recs = recs.filter(r => r.teacher === teacher);
-    recs.sort((a, b) => b.date.localeCompare(a.date) || a.teacher.localeCompare(b.teacher, "ar"));
     const isPerm = lvMode === "permission", isLate = lvMode === "late";
+    // تصفية التأخير: الكل (بعذر وبدون عذر) أو بدون عذر فقط — الدقائق تُجمع دائمًا من أيام «بدون عذر» فقط
+    const excMode = isLate ? ((document.querySelector('input[name="lvExc"]:checked') || {}).value || "all") : "all";
+    const excCount = isLate ? recs.filter(r => r.excused).length : 0;
+    if (isLate && excMode === "no") recs = recs.filter(r => !r.excused);
+    recs.sort((a, b) => b.date.localeCompare(a.date) || a.teacher.localeCompare(b.teacher, "ar"));
     const base = ["م", "المعلم", "اليوم", "التاريخ الهجري", "التاريخ الميلادي"];
-    const headers = isPerm ? base.concat(["وقت الاستئذان"]) : isLate ? base.concat(["وقت الحضور", "مدة التأخير"]) : base;
+    const headers = isPerm ? base.concat(["وقت الاستئذان"]) : isLate ? base.concat(["وقت الحضور", "مدة التأخير", "العذر"]) : base;
     const rows = recs.map((r, i) => {
       const p = wpDateParts(r.date);
       const row = [i + 1, r.teacher, p.dayName || "—", p.hijri, p.greg];
       if (isPerm) row.push(permRangeTxt(r) || "—");
-      if (isLate) { row.push(r.time || "—"); row.push(r.minutes ? formatDurationBadge(r.minutes) + (r.excused ? " (بعذر)" : "") : "—"); }
+      if (isLate) { row.push(r.time || "—"); row.push(r.minutes ? formatDurationBadge(r.minutes) : "—"); row.push(r.excused ? "بعذر" : "بدون عذر"); }
       return row;
     });
     const word = isPerm ? "الاستئذان" : isLate ? "التأخير" : "الغياب";
     const lateTotal = isLate ? recs.reduce((n, r) => n + (r.excused ? 0 : (r.minutes || 0)), 0) : 0;
-    let title = (lvArchiveMode ? "أرشيف " : "") + "سجل " + word;
+    let title = (lvArchiveMode ? "أرشيف " : "") + "سجل " + word + (isLate && excMode === "no" ? " بدون عذر" : "");
     if (teacher) title += " — " + teacher;
     if (date) title += " — " + (wpDateParts(date).dayName || "") + " " + wpDateParts(date).hijri;
     else if (from || to) title += (from ? " — من " + wpDateParts(from).hijri : "") + (to ? " إلى " + wpDateParts(to).hijri : "");
     const sum = document.getElementById("lvSummary");
-    const lateTxt = isLate && lateTotal ? " — إجمالي مدة التأخير: " + formatDurationBadge(lateTotal) : "";
+    const unexc = isLate ? recs.filter(r => !r.excused).length : 0;
+    const lateTxt = !isLate ? "" : (excMode === "all" ? " (بدون عذر: " + unexc + " — بعذر: " + excCount + ")" : " (بدون عذر فقط)") + " — إجمالي مدة التأخير بدون عذر: " + (lateTotal ? formatDurationBadge(lateTotal) : "0");
     if (teacher) sum.textContent = "إجمالي " + word + " للمعلم " + teacher + ": " + rows.length + (isPerm ? " مرة" : " يوم") + lateTxt;
     else if (date) sum.textContent = "عدد " + (isPerm ? "المستأذنين" : isLate ? "المتأخرين" : "الغائبين") + " في هذا اليوم: " + rows.length + lateTxt;
     else sum.textContent = "إجمالي السجلات" + (from || to ? " في الفترة" : "") + ": " + rows.length + lateTxt;
@@ -7914,7 +7929,7 @@ window.addEventListener("load",function(){var go=function(){setTimeout(function(
         if (r.status === "late") minutes = r.time ? computeLateDiff(r.time, r.date) : (r.diffMinutes || 0);
         if (r.status === "early_leave") minutes = r.time ? computeEarlyDiff(r.time, r.date) : (r.diffMinutes || 0);
         const exc = r.excuse === "yes";
-        return { teacher: r.teacher, status: r.status, date: r.date, day: dayNameFromDate(r.date), minutes, excused: exc && minutes > 0, note: (r.time ? "الساعة " + r.time : "") + (exc ? (r.time ? " — " : "") + "بعذر" : r.excuse === "no" ? (r.time ? " — " : "") + "بدون عذر" : "") };
+        return { teacher: r.teacher, status: r.status, date: r.date, day: dayNameFromDate(r.date), minutes, exc, excused: exc && minutes > 0, note: (r.time ? "الساعة " + r.time : "") + (exc ? (r.time ? " — " : "") + "بعذر" : r.excuse === "no" ? (r.time ? " — " : "") + "بدون عذر" : "") };
       });
     } else if (sec.id === "lineup") {
       ev = data.lineupAttendance.filter(r => subs.includes(r.status)).map(r => ({ teacher: r.teacher, status: r.status, date: r.date, day: dayNameFromDate(r.date), minutes: 0, note: "" }));
@@ -7923,7 +7938,8 @@ window.addEventListener("load",function(){var go=function(){setTimeout(function(
     } else if (sec.id === "classes") {
       ev = data.attendance.filter(r => subs.includes(r.status)).map(r => ({ teacher: r.teacher, status: r.status, date: r.date, day: r.day || dayNameFromDate(r.date), minutes: 0, note: "الحصة " + (PERIODS[r.period - 1] || r.period) + " — " + r.className }));
     }
-    return ev.filter(e => crInRange(e.date, from, to) && (!teacher || e.teacher === teacher));
+    const noExc = !!(document.getElementById("crNoExc") || {}).checked;
+    return ev.filter(e => crInRange(e.date, from, to) && (!teacher || e.teacher === teacher) && !(noExc && sec.id === "work" && (e.status === "late" || e.status === "early_leave") && e.exc));
   }
   function crCellText(list, withMinutes) {
     if (!list.length) return "";
@@ -12436,13 +12452,14 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("crMsBtn").addEventListener("click", e => { e.stopPropagation(); const p = document.getElementById("crMsPanel"); p.hidden = !p.hidden; });
   document.getElementById("crMsPanel").addEventListener("click", e => e.stopPropagation());
   document.addEventListener("click", () => { const p = document.getElementById("crMsPanel"); if (p) p.hidden = true; });
-  ["crFrom", "crTo", "crTeacher", "crShowDetails", "crShowAll"].forEach(id => document.getElementById(id).addEventListener("change", crRender));
+  ["crFrom", "crTo", "crTeacher", "crShowDetails", "crShowAll", "crNoExc"].forEach(id => document.getElementById(id).addEventListener("change", crRender));
   document.getElementById("openAbsenceLog").addEventListener("click", () => lvOpen("absence"));
   document.getElementById("openPermissionLog").addEventListener("click", () => lvOpen("permission"));
   document.getElementById("openLateLog").addEventListener("click", () => lvOpen("late"));
   [["lvFromG", "from"], ["lvFromH", "from"], ["lvToG", "to"], ["lvToH", "to"]].forEach(([id, k]) =>
     document.getElementById(id).addEventListener("change", e => { lv[k] = e.target.value; lvSyncDates(); lvRender(); }));
   document.getElementById("lvTeacher").addEventListener("change", lvRender);
+  document.querySelectorAll('input[name="lvExc"]').forEach(x => x.addEventListener("change", lvRender));
   document.getElementById("lvArchiveBtn").addEventListener("click", lvToggleArchive);
   document.getElementById("lvClearDate").addEventListener("click", () => { lv.from = ""; lv.to = ""; lvSyncDates(); lvRender(); });
   document.getElementById("openClassAttendanceLog").addEventListener("click", () => {
@@ -13618,7 +13635,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-29-09";
+window.APP_BUILD = "2026-11-29-10";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
