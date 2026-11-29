@@ -2866,6 +2866,10 @@
         <label for="mrStatusSelect">الحالة</label>
         <select id="mrStatusSelect" class="select-styled"></select>
       </div>
+      <div class="field" id="mrExcField" style="display:none;">
+        <label for="mrExcSelect">التأخير والانصراف المبكر</label>
+        <select id="mrExcSelect" class="select-styled"><option value="all">الكل (بعذر وبدون عذر)</option><option value="no">بدون عذر فقط</option></select>
+      </div>
       <div class="field">
         <label for="mrDaySelect">اليوم</label>
         <select id="mrDaySelect" class="select-styled"></select>
@@ -5989,6 +5993,10 @@
       dates.forEach(dt => tlist.forEach(t => { if (!have.has(dt + "|" + t)) records.push({ record: null, date: dt, day: dayNameFromDate(dt), teacher: t, status: "present", detail: "" }); }));
     }
     if (teacherFilter) records = records.filter(r => r.teacher === teacherFilter);
+    // «بدون عذر فقط»: تُستبعد أيام التأخر/الانصراف المبكر التي عذرها «بعذر» — والدقائق تُجمع دائمًا من أيام بدون عذر
+    document.getElementById("mrExcField").style.display = type === "work" ? "" : "none";
+    const excNo = type === "work" && document.getElementById("mrExcSelect").value === "no";
+    if (excNo) records = records.filter(r => !((r.status === "late" || r.status === "early_leave") && r.record && r.record.excuse === "yes"));
     const mergeWork = type === "work" && (!statusFilter || statusFilter === "present");
     if (statusFilter && !mergeWork) records = records.filter(r => r.status === statusFilter);
     if (dayFilter) records = records.filter(r => r.day === dayFilter);
@@ -6009,6 +6017,7 @@
       });
       if (statusFilter === "present") records = records.filter(r => r.status === "present");
     }
+    if (type === "work") records = records.map(r => (r.status === "late" || r.status === "early_leave") && !r.note && r.record ? Object.assign({}, r, { note: r.record.excuse === "yes" ? "بعذر" : "بدون عذر" }) : r);
 
     if (records.length === 0) {
       wrap.innerHTML = '<div class="empty-state">لا توجد سجلات مطابقة</div>';
@@ -6018,7 +6027,7 @@
     const typeLabel = document.getElementById("mrTypeSelect").selectedOptions[0].textContent;
     // عند اختيار معلم: يُكتب اسمه أعلى الجدول، ويحل التاريخ الهجري محل عمود المعلم
     const gregTxt = d => { if (!d) return "—"; const [y, m, dd] = d.split("-"); return +dd + "/" + +m + "/" + y + " م"; };
-    let html = '<div id="mrTableWrapContent"><div class="table-caption">تقرير المتابعة — ' + typeLabel + (teacherFilter ? " — المعلم: " + acEsc(teacherFilter) : "") + '</div>' +
+    let html = '<div id="mrTableWrapContent"><div class="table-caption">تقرير المتابعة — ' + typeLabel + (excNo ? " — التأخير والانصراف بدون عذر" : "") + (teacherFilter ? " — المعلم: " + acEsc(teacherFilter) : "") + '</div>' +
       '<div class="mr-table-wrap"><table class="mr-table"><thead><tr>' +
       (teacherFilter ? '<th>اليوم</th><th>التاريخ الهجري</th><th>التاريخ الميلادي</th>' : '<th>اليوم</th><th>التاريخ الهجري</th><th>التاريخ الميلادي</th><th>المعلم</th>') +
       '<th>الحالة</th><th>تفاصيل</th><th>الإجراء</th><th>الملاحظات</th>' +
@@ -6055,8 +6064,8 @@
       if (counts.unavailable) parts.push("غير متواجد: " + counts.unavailable + " يوم");
       let extra = "";
       if (type === "work") {
-        if (totalLateMin > 0) extra += " — إجمالي دقائق التأخير: " + formatDurationBadge(totalLateMin);
-        if (totalEarlyMin > 0) extra += " — إجمالي دقائق الانصراف المبكر: " + formatDurationBadge(totalEarlyMin);
+        if (totalLateMin > 0) extra += " — إجمالي دقائق التأخير بدون عذر: " + formatDurationBadge(totalLateMin);
+        if (totalEarlyMin > 0) extra += " — إجمالي دقائق الانصراف المبكر بدون عذر: " + formatDurationBadge(totalEarlyMin);
       }
       html += `<tfoot><tr><td colspan="7">إجمالي ${teacher}: ${parts.join(" — ") || "لا شيء"}${extra}</td></tr></tfoot>`;
     }
@@ -12536,6 +12545,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   });
   document.getElementById("mrTeacherSelect").addEventListener("change", renderMonitorReport);
   document.getElementById("mrStatusSelect").addEventListener("change", renderMonitorReport);
+  document.getElementById("mrExcSelect").addEventListener("change", renderMonitorReport);
   document.getElementById("mrDaySelect").addEventListener("change", renderMonitorReport);
   document.getElementById("mrDateInput").addEventListener("change", renderMonitorReport);
   document.getElementById("mrDateTo").addEventListener("change", renderMonitorReport);
@@ -13635,7 +13645,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-29-10";
+window.APP_BUILD = "2026-11-29-11";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
