@@ -1927,7 +1927,7 @@
       </button>
       <button class="tile schedule" id="openInqSaved">
         <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
-        <h2>المساءلات المحفوظة</h2>
+        <h2>المسائلات الرسمية المحفوظة</h2>
         <div class="count" id="inqSavedTileCount">0 مساءلة</div>
       </button>
       <button class="tile reports" id="openInqAck">
@@ -2368,7 +2368,8 @@
     <div class="back-row">
       <button class="back-btn" data-back="inquiries"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>المسائلات</button>
     </div>
-    <div class="detail-header"><h2>مساءلات رسمية</h2><button class="export-btn" id="ioGoSaved" style="padding:6px 12px;">📁 المحفوظة</button></div>
+    <div class="detail-header"><h2 style="font-size:18px;">📁 المسائلات الرسمية المحفوظة</h2><button class="export-btn" id="ioNewModal" style="padding:6px 12px; width:auto; flex:none; background:#174a59; color:#fff; border-color:#174a59;">➕ مساءلة جديدة</button><button class="export-btn" id="ioGoSaved" style="display:none;">📁</button></div>
+    <div class="dem-wrap" id="ioFormWrap">
     <div class="sched-form">
       <div class="field" style="margin-bottom:10px;">
         <label for="ioType">نوع المساءلة</label>
@@ -2449,7 +2450,9 @@
       <div id="ioFlow"></div>
       <div class="sched-hint" style="text-align:right; margin-top:8px;">يُطبع عنوان المساءلة أسفل الترويسة، ثم جدول: اسم المعلم وسجله المدني، ثم البيانات المختارة، ثم عبارة المساءلة. عند الطباعة تُحفظ المساءلة تلقائيًا في مجلد المعلم.</div>
     </div>
-    <div class="detail-header" id="ioSavedHead" style="margin-top:18px;"><h2 style="font-size:18px;">📁 المساءلات المحفوظة</h2><span class="count-pill" id="ioSavedCount">0</span></div>
+    </div>
+    <div class="sched-hint" style="text-align:right; margin:0 0 8px;">مجلد لكل معلم، والمسائلات داخله مرتبة بتاريخ المخالفة. لإنشاء مساءلة اضغط «➕ مساءلة جديدة»، وللتعديل «✏️ فتح وتعديل».</div>
+    <div class="detail-header" id="ioSavedHead" style="margin-top:6px;"><h2 style="font-size:15px;">📂 مجلدات المعلمين</h2><span class="count-pill" id="ioSavedCount">0</span></div>
     <div class="field" style="margin:4px 0 10px;"><input type="search" id="ioSearch" class="date-input" style="width:100%;" placeholder="بحث باسم المعلم…"></div>
     <div id="ioSaved"></div>
   </div>
@@ -10466,7 +10469,7 @@ ${contentEl.innerHTML}
     const s = data.schedule.find(x => x.day === day && x.teacher === tch && Number(x.period) === per);
     if (s && [...ioEl("ioClass").options].some(o => o.value === s.className)) ioEl("ioClass").value = s.className;
   }
-  function ioOpen() {
+  function ioOpen(noView) {
     const sel = ioEl("ioTeacher"), cur = sel.value;
     sel.innerHTML = '<option value="">اختيار</option>' + data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => ioOpt(t, t)).join("");
     if (data.teachers.includes(cur)) sel.value = cur; else sel.value = "";
@@ -10485,9 +10488,17 @@ ${contentEl.innerHTML}
     ioFillDates(); ioFillAbsent();
     ioSync(!ioEl("ioBody").value.trim());
     ioRenderSaved(); ioEditNote();
-    showView("inqOfficial");
+    if (noView !== true) showView("inqOfficial");
     linkSyncAll(true);
   }
+  /* نافذة منبثقة لإدخال المساءلة الرسمية — والصفحة للمسائلات المحفوظة فقط */
+  const ioModal = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "ioModal"; m.hidden = true;
+    m.innerHTML = '<div class="wem-box"><div class="wem-head"><div class="wem-top"><b>📝 مساءلة رسمية</b><button type="button" class="wem-x" data-io-close aria-label="إغلاق">✕</button></div><div class="wem-info">بعد «💾 حفظ المساءلة» تُحفظ في «المسائلات الرسمية المحفوظة» داخل مجلد المعلم.</div></div><div class="wem-body"></div><div class="wem-foot"><button type="button" class="export-btn" data-io-close>إغلاق</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-io-close]")) ioModalClose(); });
+    return m; })();
+  function ioModalOpen() { ioModal.querySelector(".wem-body").appendChild(ioEl("ioFormWrap")); ioModal.hidden = false; document.body.classList.add("wem-on"); }
+  function ioModalClose() { ioEl("ioSavedHead").previousElementSibling.before(ioEl("ioFormWrap")); ioModal.hidden = true; document.body.classList.remove("wem-on"); try { ioRenderSaved(); } catch (e) {} }
   let ioCurId = "";
   function ioCollect() {
     const v = ioVals();
@@ -10615,7 +10626,8 @@ ${contentEl.innerHTML}
   });
   ioEl("ioReset").addEventListener("click", () => ioSync(true));
   ioEl("ioPrint").addEventListener("click", ioPrint);
-  ioEl("openInqOfficial").addEventListener("click", ioOpen);
+  ioEl("openInqOfficial").addEventListener("click", () => { ioClearForm(); ioOpen(true); ioModalOpen(); });
+  ioEl("ioNewModal").addEventListener("click", () => { ioClearForm(); ioOpen(true); ioModalOpen(); });
   const goSaved = id => setTimeout(() => document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   ioEl("openInqSaved").addEventListener("click", () => { ioOpen(); goSaved("ioSavedHead"); });
   ioEl("ioGoSaved").addEventListener("click", () => goSaved("ioSavedHead"));
@@ -10674,7 +10686,7 @@ ${contentEl.innerHTML}
     if (!btn) { if (e.target.closest(".hd") && !e.target.closest(".ack-item")) { const t = card.dataset.t; card.classList.toggle("open"); if (card.classList.contains("open")) ioOpenFolders.add(t); else ioOpenFolders.delete(t); } return; }
     const id = btn.closest(".ack-item").dataset.id, r = (data.officialInq || []).find(x => x.id === id); if (!r) return;
     if (btn.dataset.act === "print") { ioPrintRec(r); ioMarkPrinted(id); }
-    else if (btn.dataset.act === "edit") ioLoad(id);
+    else if (btn.dataset.act === "edit") { ioLoad(id); ioModalOpen(); }
     else if (btn.dataset.act === "mgr") { let files = []; try { const at = docAttachment("inq", r); if (at) files = [at]; } catch (e) {} apprSend("inq", r, files, "mgr"); }
     else if (btn.dataset.act === "sync") linkSyncAll(false);
     else if (btn.dataset.act === "savefinal") { apprSnapSave(r); saveData(); ioRenderSaved(); try { ioFlowRender(); laRender(); } catch (e) {} showToast("حُفظت المساءلة في مجلد " + r.teacher + " بسجل المسائلات"); }
@@ -10692,7 +10704,7 @@ ${contentEl.innerHTML}
     saveData(); ioRenderSaved();
   });
   ioEl("ioSearch").addEventListener("input", ioRenderSaved);
-  ioEl("ioSave").addEventListener("click", () => ioSave(false));
+  ioEl("ioSave").addEventListener("click", () => { if (ioSave(false) && !ioModal.hidden) { ioModalClose(); showToast("حُفظت المساءلة في «المسائلات الرسمية المحفوظة» — مجلد " + (ioEl("ioTeacher").value || "المعلم")); } });
   ioEl("ioNew").addEventListener("click", ioClearForm);
 
   /* ===== التنبيهات (خطاب رسمي + واتساب) ===== */
@@ -11452,7 +11464,7 @@ ${contentEl.innerHTML}
     const btn = e.target.closest("button[data-act]"); if (!btn) return;
     const r = laRecords().find(x => x.id === btn.closest(".ack-item").dataset.id); if (!r) return;
     if (btn.dataset.act === "save") { const upd = !!r.savedAt; apprSnapSave(r); saveData(); laRender(); showToast("حُفظت المساءلة" + " في مجلد " + r.teacher + " بسجل المسائلات"); return; }
-    if (btn.dataset.act === "edit") { if (!apprStartEdit(r, "inq")) return; ioOpen(); setTimeout(() => { ioLoad(r.id); showToast("وضع التعديل — عدّل المساءلة واحفظها ثم أرسل الرابط للمعلم"); }, 50); return; }
+    if (btn.dataset.act === "edit") { if (!apprStartEdit(r, "inq")) return; ioOpen(); setTimeout(() => { ioLoad(r.id); ioModalOpen(); showToast("وضع التعديل — عدّل المساءلة واحفظها ثم أرسل الرابط للمعلم"); }, 50); return; }
     if (btn.dataset.act === "mgr") { let files = []; try { const at = docAttachment("inq", r); if (at) files = [at]; } catch (e) {} apprSend("inq", r, files, "mgr"); return; }
     if (btn.dataset.act === "print") { if (la.kind === "alert") { alPrintRec(r); alMark(r.id, "printed"); } else { ioPrintRec(r); ioMarkPrinted(r.id); } }
     else if (btn.dataset.act === "resend") {
@@ -12635,6 +12647,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     try { const wm = document.getElementById("workEntryModal"); if (wm && !wm.hidden) wemClose(); } catch (e) {}
     try { const lm = document.getElementById("lineupEntryModal"); if (lm && !lm.hidden) lemClose(); } catch (e) {}
     try { Object.values(DEM).forEach(x => { if (x.isOpen()) x.close(); }); } catch (e) {}
+    try { if (!ioModal.hidden) ioModalClose(); } catch (e) {}
     try { const tm = document.getElementById("wtEntryModal"); if (tm && !tm.hidden && view !== "waitTable") wtmClose(); } catch (e) {}
     document.getElementById("homeView").classList.toggle("hidden", view !== "home");
     document.getElementById("teachersView").classList.toggle("active", view === "teachers");
@@ -14057,7 +14070,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-30-09";
+window.APP_BUILD = "2026-11-30-10";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
