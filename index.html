@@ -86,7 +86,18 @@
   .wem-body { flex: 1; overflow: auto; padding: 10px; -webkit-overflow-scrolling: touch; }
   .wem-foot { padding: 8px 10px; border-top: 1px solid var(--line); background: #fff; } .wem-foot .export-btn { width: 100%; }
   body.wem-on { overflow: hidden; }
-  #workAttendanceView > #workAttendanceList { display: none; }
+  #workAttendanceView > #workAttendanceList, #lineupView > #lineupList, .detail > .dem-wrap { display: none; }
+  #waitTableView > .detail-header { flex-wrap: wrap; gap: 6px; } #waitTableView > .detail-header h2 { white-space: nowrap; margin-left: auto; }
+  #waitTableView > .detail-header .export-btn { width: auto; flex: none; font-size: 12.5px; padding: 6px 10px !important; white-space: nowrap; }
+  .wtp-nav { display: flex; gap: 6px; align-items: center; margin: 4px 0 6px; } .wtp-nav input { flex: 1; min-width: 0; }
+  .wtp-nav button { border: 1px solid var(--line); background: #fff; color: #174a59; width: 40px; height: 40px; border-radius: 10px; font-size: 18px; cursor: pointer; flex: none; }
+  .wtp-day { font-size: 13.5px; font-weight: 700; color: #174a59; margin: 0 0 8px; }
+  .wtp-card { border: 1px solid var(--line); border-radius: 14px; background: #fff; margin-bottom: 10px; overflow: hidden; }
+  .wtp-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 11px; background: #f1f6f5; }
+  .wtp-h b { color: #174a59; } .wtp-h small { color: #66736f; font-size: 12px; display: block; }
+  .wtp-h .export-btn { width: auto; flex: none; padding: 5px 12px; }
+  .wtp-card table { width: 100%; border-collapse: collapse; font-size: 13.5px; } .wtp-card th, .wtp-card td { border-top: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .wtp-card th { background: #fafcfb; color: #174a59; font-size: 12.5px; } .wtp-card td.none { color: #b42318; font-weight: 700; }
   .qnav-ver { font-size: 11px; color: #889; text-align: center; padding: 6px 4px 2px; border-top: 1px dashed #ddd; margin-top: 4px; direction: rtl; }
   .pwa-help { position: fixed; inset: 0; background: rgba(15, 30, 35, .55); z-index: 99999; display: grid; place-items: center; padding: 18px; }
   .pwa-box { background: #FAF6EE; border-radius: 18px; padding: 18px 18px 14px; max-width: 380px; width: 100%; font-family: Tajawal, sans-serif; color: #174a59; text-align: right; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
@@ -1951,9 +1962,22 @@
       <label for="lineupDateInput">التاريخ</label>
       <input type="date" id="lineupDateInput" class="date-input">
     </div>
+    <button type="button" class="wem-open" id="lineupEntryBtn">📝 إدخال حضور الطابور</button>
+    <div class="sched-hint" style="text-align:right; margin:-4px 0 10px;">يظهر أدناه فقط من أُدخل له تأخر أو غياب أو استئذان عن الطابور، وبقية المعلمين حاضرون.</div>
     <div id="lineupHolidayBar"></div>
     <div class="name-list" id="lineupList"></div>
     <div id="lineupTable"></div>
+    <div class="wem" id="lineupEntryModal" hidden>
+      <div class="wem-box">
+        <div class="wem-head">
+          <div class="wem-top"><b>📝 متابعة الطابور</b><button type="button" class="wem-x" id="lineupEntryClose" aria-label="إغلاق">✕</button></div>
+          <div class="wem-info" id="lineupEntryInfo"></div>
+          <div class="wem-nav"><button type="button" id="lemPrev" aria-label="اليوم السابق">→</button><input type="date" id="lemDate" class="date-input"><button type="button" id="lemNext" aria-label="اليوم التالي">←</button></div>
+        </div>
+        <div class="wem-body" id="lineupEntryBody"></div>
+        <div class="wem-foot"><button type="button" class="export-btn" id="lineupEntryDone">✔️ تم — إغلاق</button></div>
+      </div>
+    </div>
   </div>
 
   <!-- Recess duty -->
@@ -1985,11 +2009,14 @@
         <button class="export-btn" id="recessTplDelete">🗑️ حذف النموذج</button>
       </div>
     </div>
-    <div style="margin-bottom:10px;">
-      <select class="select-styled" id="recessAddSelect"></select>
+    <button type="button" class="wem-open" id="recessEntryBtn">📝 إدخال مناوبة الفسحة</button>
+    <div class="dem-wrap" id="recessEntryWrap">
+      <div style="margin-bottom:10px;">
+        <select class="select-styled" id="recessAddSelect"></select>
+      </div>
+      <div class="sched-hint" id="recessHint"></div>
+      <div class="name-list" id="recessRosterList"></div>
     </div>
-    <div class="sched-hint" id="recessHint"></div>
-    <div class="name-list" id="recessRosterList"></div>
     <div id="recessTable"></div>
   </div>
 
@@ -2022,11 +2049,14 @@
         <button class="export-btn" id="endOfDayTplDelete">🗑️ حذف النموذج</button>
       </div>
     </div>
-    <div style="margin-bottom:10px;">
-      <select class="select-styled" id="endAddSelect"></select>
+    <button type="button" class="wem-open" id="endEntryBtn">📝 إدخال مناوبة نهاية الدوام</button>
+    <div class="dem-wrap" id="endEntryWrap">
+      <div style="margin-bottom:10px;">
+        <select class="select-styled" id="endAddSelect"></select>
+      </div>
+      <div class="sched-hint" id="endHint"></div>
+      <div class="name-list" id="endRosterList"></div>
     </div>
-    <div class="sched-hint" id="endHint"></div>
-    <div class="name-list" id="endRosterList"></div>
     <div id="endTable"></div>
   </div>
 
@@ -2656,7 +2686,11 @@
     <div class="back-row">
       <button class="back-btn" data-back="waitHub"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>سجل الانتظار</button>
     </div>
-    <div class="detail-header"><h2>جدول الانتظار</h2><button class="export-btn" id="wtGoAck" style="padding:6px 12px;">👁️ الاطلاع</button></div>
+    <div class="detail-header"><h2>جدول الانتظار</h2><button class="export-btn" id="wtmOpenBtn" style="padding:6px 12px; background:#174a59; color:#fff; border-color:#174a59;">📝 إعداد الجدول</button><button class="export-btn" id="wtGoAck" style="padding:6px 12px;">👁️ الاطلاع</button></div>
+    <div class="wtp-nav"><button type="button" id="wtpPrev" aria-label="اليوم السابق">→</button><input type="date" id="wtpDate" class="date-input"><button type="button" id="wtpNext" aria-label="اليوم التالي">←</button></div>
+    <div class="wtp-day" id="wtpDay"></div>
+    <div id="wtpList"></div>
+    <div class="dem-wrap" id="wtEntryWrap">
     <div class="sched-form">
       <div class="sched-grid">
         <div class="field">
@@ -2689,6 +2723,14 @@
       <div class="export-row" id="wtAfterSave" style="margin-top:10px; display:none;">
         <button class="export-btn" id="wtPrint">🖨️ طباعة جدول الانتظار</button>
         <button class="export-btn" id="wtOpenLog">📋 الجداول المحفوظة</button>
+      </div>
+    </div>
+    </div>
+    <div class="wem" id="wtEntryModal" hidden>
+      <div class="wem-box">
+        <div class="wem-head"><div class="wem-top"><b>📝 إعداد جدول الانتظار</b><button type="button" class="wem-x" id="wtmClose" aria-label="إغلاق">✕</button></div><div class="wem-info" id="wtmInfo">اختر التاريخ ثم المعلم الغائب أو المستأذن، وحدّد المنتظرين، ثم اضغط «حفظ جدول الانتظار».</div></div>
+        <div class="wem-body" id="wtmBody"></div>
+        <div class="wem-foot"><button type="button" class="export-btn" id="wtmDone">إغلاق</button></div>
       </div>
     </div>
   </div>
@@ -7687,17 +7729,21 @@ ${bodyHTML}
   function ptActions(rec) { return rec ? getMonitorActionSummary({ record: rec }) : "—"; }
   function ptLineup(dateStr) {
     // الصفوف تُحسب عند الطباعة أيضًا ليظهر آخر ما كُتب (مثل سبب الاستئذان)
-    const build = () => data.teachers.map((name, i) => {
-      const r = data.lineupAttendance.find(x => x.date === dateStr && x.teacher === name);
-      return [i + 1, name, r && r.status ? stWithReason(r) : "حاضر", ptActions(r)];
+    // تظهر فقط البيانات المُدخلة — بقية المعلمين حاضرون
+    const recOf = name => data.lineupAttendance.find(x => x.date === dateStr && x.teacher === name);
+    const withData = data.teachers.filter(name => { const r = recOf(name); return r && r.status && r.status !== "present"; });
+    if (!withData.length) { document.getElementById("lineupTable").innerHTML = '<div class="empty-state">✅ لم يُدخل تأخر أو غياب عن الطابور لهذا اليوم — جميع المعلمين (' + data.teachers.length + ') حاضرون.<br><small>للإدخال اضغط «📝 إدخال حضور الطابور».</small></div>'; return; }
+    const build = () => data.teachers.filter(name => { const r = recOf(name); return r && r.status && r.status !== "present"; }).map((name, i) => {
+      const r = recOf(name);
+      return [i + 1, name, stWithReason(r), ptActions(r)];
     });
-    ptRender("lineupTable", { title: "متابعة حضور الطابور — " + (dayNameFromDate(dateStr) || "") + " " + wpDateParts(dateStr).hijri, headers: ["م", "المعلم", "الحالة", "الإجراء المتخذ"], get rows() { return build(); }, date: dateStr, fileBase: "الطابور_" + dateStr, sheet: "الطابور" });
+    ptRender("lineupTable", { title: "متابعة حضور الطابور — " + (dayNameFromDate(dateStr) || "") + " " + wpDateParts(dateStr).hijri + " (بقية المعلمين حاضرون: " + (data.teachers.length - withData.length) + ")", headers: ["م", "المعلم", "الحالة", "الإجراء المتخذ"], get rows() { return build(); }, date: dateStr, fileBase: "الطابور_" + dateStr, sheet: "الطابور" });
   }
   function ptDuty(type, date) {
     const label = type === "recess" ? "مناوبة الفسحة" : "مناوبة نهاية الدوام";
     const day = dayNameFromDate(date) || "";
     const roster = dutyRosterFor(type, day);
-    const build = () => roster.map((t, i) => { const r = dutyRecord(type, date, t); return [i + 1, t, r && r.status ? stWithReason(r) : "لم يُسجَّل", ptActions(r), ""]; });
+    const build = () => roster.map((t, i) => { const r = dutyRecord(type, date, t); return [i + 1, t, r && r.status ? stWithReason(r) : "حاضر", ptActions(r), ""]; });
     ptRender(type === "recess" ? "recessTable" : "endTable", {
       title: label + " — " + day + " " + wpDateParts(date).hijri, headers: ["م", "المعلم", "الحالة", "الإجراء المتخذ", "التوقيع"], get rows() { return build(); },
       date, fileBase: (type === "recess" ? "مناوبة_الفسحة_" : "مناوبة_نهاية_الدوام_") + date, sheet: label,
@@ -8692,7 +8738,7 @@ ${contentEl.innerHTML}
     wt.date = sheet.date; wt.kind = kind; wt.absent = sheet.absentTeacher;
     wtFillDates(); wtFillAbsent();
     wt._editing = new Set(); wtInitChoices(); wtSetSaved(true); wtRenderSlots();
-    showView("waitTable");
+    showView("waitTable"); wtp.date = sheet.date; wtpRender(); wtmOpen();
   }
   function renderDeletedSheets() {
     const box = document.getElementById("assignmentLogViewer");
@@ -9910,7 +9956,7 @@ ${contentEl.innerHTML}
     if (resetChoices) { wt._editing = new Set(); wtInitChoices(); wtSetSaved(false); }
     wtRenderSlots();
   }
-  function wtOpen() { wt.date = ""; wt.absent = ""; wt.kind = "absence"; wtRefresh(true); showView("waitTable"); }
+  function wtOpen() { wt.date = ""; wt.absent = ""; wt.kind = "absence"; wtRefresh(true); wtp.date = ""; showView("waitTable"); wtpRender(); }
   function waitHubOpen() {
     try { syncAssignmentLog(); autoArchiveSheets(); } catch (e) {}
     const n = (data.assignmentSheets || []).filter(s => !s.archived && !s.deleted).length;
@@ -12569,6 +12615,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
 
   function showView(view) {
     try { const wm = document.getElementById("workEntryModal"); if (wm && !wm.hidden) wemClose(); } catch (e) {}
+    try { const lm = document.getElementById("lineupEntryModal"); if (lm && !lm.hidden) lemClose(); } catch (e) {}
+    try { Object.values(DEM).forEach(x => { if (x.isOpen()) x.close(); }); } catch (e) {}
+    try { const tm = document.getElementById("wtEntryModal"); if (tm && !tm.hidden && view !== "waitTable") wtmClose(); } catch (e) {}
     document.getElementById("homeView").classList.toggle("hidden", view !== "home");
     document.getElementById("teachersView").classList.toggle("active", view === "teachers");
     document.getElementById("classesView").classList.toggle("active", view === "classes");
@@ -12865,7 +12914,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       if (!Object.keys(rec.cover).length) delete rec.cover;
       saveData(); showToast("تم الحفظ");
     }));
-    document.getElementById("phGoWait").addEventListener("click", () => { wt.date = d; wt.absent = t; wt.kind = "permission"; wtRefresh(true); showView("waitTable"); window.scrollTo(0, 0); });
+    document.getElementById("phGoWait").addEventListener("click", () => { wt.date = d; wt.absent = t; wt.kind = "permission"; wtRefresh(true); showView("waitTable"); wtp.date = d; wtpRender(); wtmOpen(); window.scrollTo(0, 0); });
   }
   // صورة الاستمارة لإرفاقها في رابط المعلم
   function permDocSpec(d, t, r) {
@@ -13479,7 +13528,39 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   };
   document.getElementById("wtAbsent").addEventListener("change", e => wtPick("absence", e.target.value));
   document.getElementById("wtPerm").addEventListener("change", e => wtPick("permission", e.target.value));
-  document.getElementById("wtSave").addEventListener("click", wtSave);
+  document.getElementById("wtSave").addEventListener("click", () => { if (wtSave() && !document.getElementById("wtEntryModal").hidden) { wtp.date = wt.date || wtp.date; wtmClose(); } });
+  /* جدول الانتظار: الإعداد في نافذة منبثقة، والصفحة تعرض جداول اليوم المحفوظة مع زر تعديل لكل جدول */
+  const wtp = { date: "" };
+  function wtpRender() {
+    const di = document.getElementById("wtpDate"); if (!wtp.date) wtp.date = wt.date || schoolDayISO(); di.value = wtp.date;
+    const p = wpDateParts(wtp.date);
+    document.getElementById("wtpDay").textContent = "📅 " + (p.dayName || dayNameFromDate(wtp.date) || "") + " — " + p.hijri + " — " + wtp.date.split("-").reverse().join("/") + " م";
+    const sheets = (data.assignmentSheets || []).filter(sh => sh.date === wtp.date && !sh.deleted).sort((a, b) => String(a.absentTeacher).localeCompare(String(b.absentTeacher), "ar"));
+    const box = document.getElementById("wtpList");
+    if (!sheets.length) { box.innerHTML = '<div class="empty-state">لا توجد جداول انتظار محفوظة لهذا اليوم.<br><small>لإعداد جدول اضغط «📝 إعداد جدول الانتظار».</small></div>'; return; }
+    box.innerHTML = sheets.map((sh, i) => { const recs = (sh.records || []).slice().sort((a, b) => a.period - b.period);
+      return '<div class="wtp-card"><div class="wtp-h"><div><b>' + acEsc(sh.absentTeacher) + "</b><small>" + (kindOf(sh) === "permission" ? "مستأذن" : "غائب") + " — " + recs.length + " حصة</small></div>" +
+        '<button type="button" class="export-btn" data-wtp-edit="' + i + '">✏️ تعديل</button></div>' +
+        "<table><thead><tr><th>الحصة</th><th>الفصل</th><th>المنتظر</th></tr></thead><tbody>" +
+        recs.map(r => "<tr><td>" + acEsc(PERIODS[r.period - 1] || r.period) + "</td><td>" + acEsc(r.className) + "</td>" + (r.subTeacher ? "<td>" + acEsc(r.subTeacher) + "</td>" : '<td class="none">بدون منتظر</td>') + "</tr>").join("") + "</tbody></table></div>"; }).join("");
+    box.querySelectorAll("[data-wtp-edit]").forEach(b => b.addEventListener("click", () => { const sh = sheets[+b.dataset.wtpEdit]; if (sh) { wtLoadSheet(sh); wtmOpen(); } }));
+  }
+  function wtmOpen() {
+    document.getElementById("wtmBody").appendChild(document.getElementById("wtEntryWrap"));
+    document.getElementById("wtEntryModal").hidden = false; document.body.classList.add("wem-on");
+  }
+  function wtmClose() {
+    document.getElementById("wtpList").after(document.getElementById("wtEntryWrap"));
+    document.getElementById("wtEntryModal").hidden = true; document.body.classList.remove("wem-on"); wtpRender();
+  }
+  document.getElementById("wtmOpenBtn").addEventListener("click", () => { if (!wt.date && wtp.date) { wt.date = wtp.date; wt.absent = ""; wtRefresh(true); } wtmOpen(); });
+  ["wtmClose", "wtmDone"].forEach(id => document.getElementById(id).addEventListener("click", wtmClose));
+  document.getElementById("wtEntryModal").addEventListener("click", e => { if (e.target.id === "wtEntryModal") wtmClose(); });
+  document.getElementById("wtpDate").addEventListener("change", e => { if (e.target.value) { wtp.date = e.target.value; wtpRender(); } });
+  const wtpStep = k => { const x = new Date((wtp.date || todayISODate()) + "T12:00:00");
+    for (let i = 0; i < 7; i++) { x.setDate(x.getDate() + k); if (x.getDay() !== 5 && x.getDay() !== 6) { wtp.date = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); wtpRender(); return; } } };
+  document.getElementById("wtpPrev").addEventListener("click", () => wtpStep(-1));
+  document.getElementById("wtpNext").addEventListener("click", () => wtpStep(1));
   document.getElementById("wtPrint").addEventListener("click", () => {
     const recs = wtRecordsForPrint();
     if (!recs.length) { showToast("لا توجد حصص لهذا المعلم"); return; }
@@ -13655,7 +13736,34 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     renderLineupList(dateInput.value);
     showView("lineup");
   });
-  document.getElementById("lineupDateInput").addEventListener("change", e => renderLineupList(e.target.value));
+  document.getElementById("lineupDateInput").addEventListener("change", e => { renderLineupList(e.target.value); lemInfo(); });
+  /* نافذة متابعة الطابور: نفس قائمة المعلمين داخل نافذة منبثقة، وفي أعلاها نوع الدوام واليوم والتاريخان */
+  function lemInfo() {
+    const box = document.getElementById("lineupEntryInfo"); if (!box) return;
+    const d = document.getElementById("lineupDateInput").value; if (!d) { box.textContent = ""; return; }
+    const p = wpDateParts(d), rr = workTimesRange(d), w = workTimesFor(d);
+    box.innerHTML = (rr ? (WTR_IC[rr.kind] || "📅") + " <b>" + acEsc(wtrName(rr)) + "</b>" : "⏱️ <b>الوقت الافتراضي</b>") + " — بداية الدوام " + acEsc(w.checkIn || "—") +
+      "<br>📅 <b>" + acEsc(p.dayName || dayNameFromDate(d) || "") + "</b> — " + acEsc(p.hijri) + " — " + acEsc(d.split("-").reverse().join("/")) + " م";
+    document.getElementById("lemDate").value = d;
+  }
+  function lemSetDate(d) { const di = document.getElementById("lineupDateInput"); di.value = d; di.dispatchEvent(new Event("change")); }
+  function lemOpen() {
+    if (!document.getElementById("lineupDateInput").value) lemSetDate(schoolDayISO());
+    document.getElementById("lineupEntryBody").appendChild(document.getElementById("lineupList")); lemInfo();
+    document.getElementById("lineupEntryModal").hidden = false; document.body.classList.add("wem-on");
+  }
+  function lemClose() {
+    document.getElementById("lineupTable").before(document.getElementById("lineupList"));
+    document.getElementById("lineupEntryModal").hidden = true; document.body.classList.remove("wem-on");
+  }
+  document.getElementById("lineupEntryBtn").addEventListener("click", lemOpen);
+  ["lineupEntryClose", "lineupEntryDone"].forEach(id => document.getElementById(id).addEventListener("click", lemClose));
+  document.getElementById("lineupEntryModal").addEventListener("click", e => { if (e.target.id === "lineupEntryModal") lemClose(); });
+  document.getElementById("lemDate").addEventListener("change", e => { if (e.target.value) lemSetDate(e.target.value); });
+  const lemStep = k => { const d0 = document.getElementById("lineupDateInput").value || todayISODate(), x = new Date(d0 + "T12:00:00");
+    for (let i = 0; i < 7; i++) { x.setDate(x.getDate() + k); if (x.getDay() !== 5 && x.getDay() !== 6) { lemSetDate(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0")); return; } } };
+  document.getElementById("lemPrev").addEventListener("click", () => lemStep(-1));
+  document.getElementById("lemNext").addEventListener("click", () => lemStep(1));
 
   document.getElementById("openRecessTile").addEventListener("click", () => {
     fillDutyDaySelect("recess");
@@ -13677,6 +13785,36 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     showView("endDuty");
   });
   document.getElementById("endDateInput").addEventListener("change", e => renderDutyDay("endOfDay", e.target.value || dutyCurrentDate("endOfDay")));
+  /* نوافذ منبثقة لمناوبة الفسحة ونهاية الدوام — مثل متابعة الدوام والطابور */
+  const DEM = {};
+  function demSetup(k, type, title) {
+    const view = document.getElementById(k === "recess" ? "recessDutyView" : "endDutyView");
+    const m = document.createElement("div"); m.className = "wem"; m.id = k + "EntryModal"; m.hidden = true;
+    m.innerHTML = '<div class="wem-box"><div class="wem-head"><div class="wem-top"><b>📝 ' + title + '</b><button type="button" class="wem-x" data-dem-close aria-label="إغلاق">✕</button></div>' +
+      '<div class="wem-info"></div><div class="wem-nav"><button type="button" data-dem-step="-1" aria-label="اليوم السابق">→</button><input type="date" class="date-input"><button type="button" data-dem-step="1" aria-label="اليوم التالي">←</button></div></div>' +
+      '<div class="wem-body"></div><div class="wem-foot"><button type="button" class="export-btn" data-dem-close>✔️ تم — إغلاق</button></div></div>';
+    view.appendChild(m);
+    const di = document.getElementById(k + "DateInput"), wrap = document.getElementById(k + "EntryWrap"), table = document.getElementById(k + "Table");
+    const info = () => { const d = di.value; if (!d) return; const p = wpDateParts(d), rr = workTimesRange(d), w = workTimesFor(d);
+      m.querySelector(".wem-info").innerHTML = (rr ? (WTR_IC[rr.kind] || "📅") + " <b>" + acEsc(wtrName(rr)) + "</b>" : "⏱️ <b>الوقت الافتراضي</b>") + (type === "endOfDay" ? " — الانصراف " + acEsc(w.checkOut || "—") : " — الحضور " + acEsc(w.checkIn || "—")) +
+        "<br>📅 <b>" + acEsc(p.dayName || dayNameFromDate(d) || "") + "</b> — " + acEsc(p.hijri) + " — " + acEsc(d.split("-").reverse().join("/")) + " م";
+      m.querySelector(".wem-nav input").value = d; };
+    const setDate = d => { di.value = d; di.dispatchEvent(new Event("change")); info(); };
+    const open = () => { if (!di.value) setDate(dutyCurrentDate(type)); m.querySelector(".wem-body").appendChild(wrap); info(); m.hidden = false; document.body.classList.add("wem-on"); };
+    const close = () => { table.before(wrap); m.hidden = true; document.body.classList.remove("wem-on"); };
+    document.getElementById(k + "EntryBtn").addEventListener("click", open);
+    m.addEventListener("click", e => {
+      if (e.target === m || e.target.closest("[data-dem-close]")) { close(); return; }
+      const st = e.target.closest("[data-dem-step]"); if (!st) return;
+      const x = new Date((di.value || todayISODate()) + "T12:00:00"), dir = +st.dataset.demStep;
+      for (let i = 0; i < 7; i++) { x.setDate(x.getDate() + dir); if (x.getDay() !== 5 && x.getDay() !== 6) { setDate(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0")); return; } }
+    });
+    m.querySelector(".wem-nav input").addEventListener("change", e => { if (e.target.value) setDate(e.target.value); });
+    di.addEventListener("change", info);
+    DEM[k] = { close, isOpen: () => !m.hidden };
+  }
+  demSetup("recess", "recess", "مناوبة الفسحة");
+  demSetup("end", "endOfDay", "مناوبة نهاية الدوام");
   document.getElementById("endAddSelect").addEventListener("change", e => {
     if (e.target.value) {
       addDutyRoster("endOfDay", dutyCurrentDate("endOfDay"), e.target.value);
@@ -13894,7 +14032,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-30-05";
+window.APP_BUILD = "2026-11-30-08";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
