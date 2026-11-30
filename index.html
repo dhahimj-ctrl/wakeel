@@ -655,6 +655,7 @@
   .ack-form .ack-opt { display: flex !important; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; margin: 0; }
   .ack-form .ack-opt input { width: 20px !important; height: 20px; min-width: 20px; flex: none; margin: 0; padding: 0; accent-color: #1F7A6D; }
   .ack-form .ack-opt:has(input:checked) { border-color: #1F7A6D; background: #eef7f5; }
+  .ack-time { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; margin-bottom: 10px; direction: ltr; text-align: center; }
   .ack-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; margin-bottom: 10px; resize: vertical; }
   .er-sec { font-weight: 800; color: #174a59; font-size: 16px; margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #d8e6e3; }
   .er-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -719,6 +720,7 @@
   .tk-ih b { display: block; color: #174a59; } .tk-ih small { color: #66736f; font-size: 12px; }
   .tk-chips { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; } .tk-chip { font-size: 11.5px; border: 1px solid #ddd; border-radius: 20px; padding: 2px 9px; color: #889; } .tk-chip.ok { border-color: #9fd3b0; background: #eef8f1; color: #146c3a; font-weight: 700; }
   .tk-acts { display: flex; gap: 6px; } .tk-acts button { border: 1px solid var(--line); background: #f7fbfa; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .hud-ans { margin: -2px 0 8px; border: 1px dashed #9fd3b0; background: #f6fbf8; border-radius: 10px; padding: 7px 10px; font-size: 13px; color: #174a59; line-height: 1.8; }
   .apw-done { margin-top: 8px; border: 1.5px solid #2f9e5a; background: #e9f7ee; border-radius: 10px; padding: 9px 11px; font-size: 14px; color: #146c3a; display: flex; flex-direction: column; gap: 6px; }
   .apw-done small { font-size: 12px; color: #2b6b45; } .apw-saved { font-size: 12.5px; color: #174a59; font-weight: 700; }
   .apw-done .export-btn { align-self: flex-start; width: auto; flex: none; padding: 6px 14px; display: inline-block; margin-left: 6px; }
@@ -1157,6 +1159,7 @@
       <button data-go="inq"><span class="qi" style="--c:#C0392B">⚠️</span>المسائلات</button>
       <button data-go="alert"><span class="qi" style="--c:#D35400">🔔</span>التنبيهات</button>
       <button data-go="taklif"><span class="qi" style="--c:#B5651D">📝</span>إنشاء تكليف</button>
+      <button data-go="hud"><span class="qi" style="--c:#1F6F8B">🕘</span>محضر حضوري</button>
       <button data-go="erec"><span class="qi" style="--c:#1F6F8B">🗂️</span>السجلات الإلكترونية</button>
       <button id="pwaInstall" type="button"><span class="qi" style="--c:#174a59">📲</span>تثبيت التطبيق</button>
       <button id="appUpdateBtn" type="button" onclick="window.__forceUpdate && window.__forceUpdate()"><span class="qi" style="--c:#2f8c5a">🔄</span>تحديث التطبيق</button>
@@ -2482,6 +2485,31 @@
   </div>
 
   <!-- إنشاء تكليف -->
+  <div class="detail" id="hudView">
+    <div class="back-row">
+      <button class="back-btn" data-back="home"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>الرئيسية</button>
+    </div>
+    <div class="detail-header"><h2 style="font-size:18px;">محضر عدم تسجيل حضور «حضوري»</h2></div>
+    <div class="sched-form">
+      <div class="sched-grid">
+        <div class="field"><label for="hudTeacher">المعلم</label><select id="hudTeacher" class="select-styled"></select></div>
+        <div class="field"><label for="hudDate">تاريخ الواقعة</label><input type="date" id="hudDate" class="date-input"><div class="wc-hijri" id="hudDateH"></div></div>
+        <div class="field"><label for="hudFullName">الاسم الرباعي</label><input type="text" id="hudFullName" class="date-input" placeholder="يُطبع في المحضر"></div>
+        <div class="field"><label for="hudSpec">التخصص</label><input type="text" id="hudSpec" class="date-input" placeholder="مثال: رياضيات"></div>
+        <div class="field"><label for="hudJob">المسمى الوظيفي</label><input type="text" id="hudJob" class="date-input" value="معلم"></div>
+        <div class="field"><label for="hudTime">وقت تحرير المحضر</label><input type="time" id="hudTime" class="date-input"></div>
+      </div>
+      <div class="export-row" style="margin-top:8px;">
+        <button class="export-btn" id="hudSave" style="background:#174a59; color:#fff; border-color:#174a59;">💾 حفظ المحضر وإنشاء الروابط</button>
+        <button class="export-btn" id="hudNew" style="display:none;">➕ محضر جديد</button>
+      </div>
+      <div class="sched-hint" style="text-align:right; margin-top:6px;">المعلم يختار السبب ويُدخل وقت حضوره الفعلي ويوقّع من الرابط، ثم يُرسل للوكيل للاعتماد، ثم للمدير. السجل المدني يُطبع من بيانات المعلم.</div>
+      <div id="hudFlow" style="margin-top:10px;"></div>
+    </div>
+    <div class="detail-header" style="margin-top:16px;"><h2 style="font-size:17px;">📁 المحاضر المحفوظة</h2><span class="count-pill" id="hudSavedN">0</span></div>
+    <div id="hudSaved"></div>
+  </div>
+
   <div class="detail" id="taklifView">
     <div class="back-row">
       <button class="back-btn" data-back="home"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>الرئيسية</button>
@@ -2984,7 +3012,7 @@
     const hashes = ((f.hashes || {}).mapValue || {}).fields || {};
     const mode = (f.mode || {}).stringValue || "";
     const ropts = (((f.options || {}).arrayValue || {}).values || []).map(v => v.stringValue || "").filter(Boolean);
-    const askLabel = (f.askLabel || {}).stringValue || "";
+    const askLabel = (f.askLabel || {}).stringValue || "", askTime = (f.askTime || {}).stringValue || "", needSig = (f.needSig || {}).booleanValue === true;
     const optLabel = (f.optLabel || {}).stringValue || "", replyLabel = (f.replyLabel || {}).stringValue || "", sendLabel = (f.sendLabel || {}).stringValue || "";
     const locked = (f.locked || {}).booleanValue === true, lockedSt = (f.lockedStatus || {}).stringValue || "";
     const atts = (((f.attachments || {}).arrayValue || {}).values || []).map(v => { const m = (v.mapValue || {}).fields || {}; return { name: (m.name || {}).stringValue || "مرفق", type: (m.type || {}).stringValue || "", data: (m.data || {}).stringValue || "" }; }).filter(a => a.data);
@@ -2999,6 +3027,7 @@
         ? '<div class="ack-form">' +
           (ropts.length ? '<label>' + esc(optLabel || "اختر سبب الغياب") + '</label><div class="ack-opts">' + ropts.map((o, i) => '<label class="ack-opt"><input type="radio" name="ackOpt" value="' + i + '"><span>' + esc(o) + "</span></label>").join("") +
             (optLabel ? "" : '<label class="ack-opt"><input type="radio" name="ackOpt" value=""><span>بدون اختيار</span></label>') + '</div>' : "") +
+          (askTime ? '<label for="ackTime">' + esc(askTime) + '</label><input id="ackTime" type="time" class="ack-time">' : "") +
           '<label for="ackReply">' + esc(replyLabel || (ropts.length ? "إفادة إضافية (اختياري)" : "إفادة المعلم")) + '</label>' +
           '<textarea id="ackReply" rows="' + (ropts.length ? 3 : 5) + '" maxlength="2800" placeholder="اكتب إفادتك هنا…"></textarea>' +
           '<div class="ack-pad"><div class="ack-pad-h">✍️ التوقيع — وقّع بإصبعك داخل المربع</div><canvas id="ackPad"></canvas><button type="button" id="ackPadClear" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' +
@@ -3090,7 +3119,12 @@
         const optEl = document.querySelector('input[name="ackOpt"]:checked');
         const opt = optEl && optEl.value !== "" ? ropts[Number(optEl.value)] : "";
         const txt = document.getElementById("ackReply").value.trim();
-        const reply = [opt, txt].filter(Boolean).join("\n"), signed = !!(pad && pad.has());
+        const tEl = document.getElementById("ackTime"), tv = tEl ? tEl.value : "";
+        if (tEl && !tv) { msg("أدخل " + askTime); tEl.focus(); return; }
+        if (needSig && !opt) { msg("اختر السبب أولاً"); return; }
+        if (needSig && opt === "سبب آخر" && !txt) { msg("اكتب السبب الآخر في خانة التفاصيل"); return; }
+        const reply = [opt, txt, tv ? "وقت الحضور الفعلي: " + tv : ""].filter(Boolean).join("\n"), signed = !!(pad && pad.has());
+        if (needSig && !signed) { msg("وقّع بإصبعك داخل مربع التوقيع أولاً"); return; }
         if (!reply) { msg(ropts.length ? "اختر سبب الغياب أو اكتب إفادتك" : "اكتب إفادتك أولاً"); return; }
         if (!/^\d{10}$/.test(civil)) { msg("أدخل رقم السجل المدني كاملاً (10 أرقام)"); return; }
         const btn = document.getElementById("ackBtn"); btn.disabled = true; msg("جاري الإرسال…", true);
@@ -3102,7 +3136,7 @@
           if (res.ok) {
             msg("شكراً " + (hashes[h].stringValue || "") + " — تم إرسال إفادتك" + (signed ? " وتوقيعها ✓" : " (بدون توقيع)"), true);
             document.querySelectorAll('input[name="ackOpt"]').forEach(x => x.disabled = true);
-            document.getElementById("ackReply").disabled = true; if (pad) pad.lock(); document.getElementById("ackCivil").disabled = true; return;
+            document.getElementById("ackReply").disabled = true; if (tEl) tEl.disabled = true; if (pad) pad.lock(); document.getElementById("ackCivil").disabled = true; return;
           }
           if (res.status === 409) { msg("سبق إرسال إفادتك على هذه المساءلة — لا يمكن إرسالها مرة أخرى", true); return; }
           msg(res.status === 403 ? "تعذر الإرسال (403) — أبلغ إدارة المدرسة بتحديث إعدادات المنصة" : "تعذر الإرسال (" + res.status + ") — حاول لاحقاً");
@@ -3349,6 +3383,7 @@
     if (!out.erFiles || typeof out.erFiles !== "object" || Array.isArray(out.erFiles)) out.erFiles = {};
     if (!out.approvers || typeof out.approvers !== "object" || Array.isArray(out.approvers)) out.approvers = {};
     if (!Array.isArray(out.taklifs)) out.taklifs = [];
+    if (!Array.isArray(out.hudForms)) out.hudForms = [];
     if (!Array.isArray(out.adminStaff)) {
       out.adminStaff = [{ id: "as1", name: "موسى آل عبيد", role: "مدير المدرسة", civil: "", phone: "" }, { id: "as2", name: "موسى آل ضاحي", role: "وكيل الشؤون التعليمية", civil: "", phone: "" }];
       const ap = out.approvers.perm;
@@ -11021,6 +11056,7 @@ ${contentEl.innerHTML}
   }
   function linkBody(kind, r) {
     const lines = [];
+    if (kind === "hud") return "المكرم المعلم / " + r.teacher + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nنأمل تعبئة محضر واقعة عدم تسجيل حضوركم في نظام «حضوري» ليوم " + (r.day || "") + " " + (r.hijri || "") + "، وذلك باختيار سبب عدم التسجيل، وإدخال وقت حضوركم الفعلي للمدرسة، ثم التوقيع داخل المربع.\n\nإفادة المعلم: " + HUD_DECL;
     if (kind === "taklif") return "المكرم المعلم / " + r.teacher + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\n" + (r.body || "") + "\n\nشاكرين لكم تعاونكم، والله يحفظكم ويرعاكم.\n\nنأمل الاطلاع على التكليف المرفق، والتوقيع داخل المربع ثم اختيار «تم العلم والتوقيع».";
     if (kind === "perm") {
       const q = wpDateParts(r.date);
@@ -11058,14 +11094,14 @@ ${contentEl.innerHTML}
     if (files && files.reduce((n, a) => n + a.data.length, 0) > LINK_MAX) { showToast("حجم المرفقات مع الورقة كبير — أزل بعض المرفقات أو ألغِ إرفاق الورقة"); return; }
     const title = linkTitle(kind, r);
     const msg = link => "السلام عليكم ورحمة الله وبركاته\nالمكرم المعلم / " + r.teacher + " وفقه الله\n\nنفيدكم بصدور (" + title + ")" + (r.hijri ? " بتاريخ " + r.hijri : "") +
-      (kind === "perm" ? "، نأمل الاطلاع عليها وتوقيعها برقم السجل المدني عبر الرابط:\n" : kind === "taklif" ? "، نأمل الاطلاع عليه وتوقيعه برقم السجل المدني عبر الرابط:\n" : linkIsReply(kind, r) ? "، نأمل الاطلاع عليها وكتابة إفادتكم وتوقيعها برقم السجل المدني عبر الرابط:\n" : "، نأمل الاطلاع عليها وتأكيد الاستلام برقم السجل المدني عبر الرابط:\n") + link + "\n\nإدارة مدرسة عطاء بن أبي رباح المتوسطة";
+      (kind === "perm" ? "، نأمل الاطلاع عليها وتوقيعها برقم السجل المدني عبر الرابط:\n" : kind === "hud" ? "، نأمل تعبئة المحضر وتوقيعه برقم السجل المدني عبر الرابط:\n" : kind === "taklif" ? "، نأمل الاطلاع عليه وتوقيعه برقم السجل المدني عبر الرابط:\n" : linkIsReply(kind, r) ? "، نأمل الاطلاع عليها وكتابة إفادتكم وتوقيعها برقم السجل المدني عبر الرابط:\n" : "، نأمل الاطلاع عليها وتأكيد الاستلام برقم السجل المدني عبر الرابط:\n") + link + "\n\nإدارة مدرسة عطاء بن أبي رباح المتوسطة";
     let w = null; try { w = window.open("", "_blank"); } catch (e) {}
     const go = url => { if (w && !w.closed) w.location.href = url; else openExternalLink(url); };
     const wa = link => "https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent(msg(link));
     const done = (id, link) => {
       r.ackId = id; r.ackIds = [...new Set([...(r.ackIds || []), id])]; r.linkSentAt = Date.now(); r.linkSentCount = (r.linkSentCount || 0) + 1;
       if (files && files.length) r.attachNames = files.map(a => a.name);
-      saveData(); try { ioRenderSaved(); alRenderSaved(); laRender(); ioFlowRender(); } catch (e) {} try { if (kind === "perm") phRender(); if (kind === "taklif") tkRender(); } catch (e) {}
+      saveData(); try { ioRenderSaved(); alRenderSaved(); laRender(); ioFlowRender(); } catch (e) {} try { if (kind === "perm") phRender(); if (kind === "taklif") tkRender(); if (kind === "hud") hudRender(); } catch (e) {}
       go(wa(link));
     };
     const n = r.ackId && (data.notices || []).find(x => x.id === r.ackId);
@@ -11078,6 +11114,7 @@ ${contentEl.innerHTML}
       if (files && files.length) doc.attachments = files.map(a => ({ name: a.name, type: a.type, data: a.data }));
       if ((kind === "alert" && isLH(r.type)) || kind === "perm" || kind === "taklif") doc.mode = "sign";
       if (kind === "perm") doc.askLabel = "سبب الاستئذان — اكتبه بنفسك ليظهر في الاستمارة";
+      if (kind === "hud") Object.assign(doc, { mode: "reply", options: HUD_REASONS.slice(), optLabel: "ثانياً: سبب عدم التسجيل في «حضوري»", replyLabel: "تفاصيل إضافية أو السبب الآخر (اختياري)", sendLabel: "📤 إرسال المحضر والتوقيع", askTime: "وقت الحضور الفعلي للمدرسة", needSig: true });
       if (linkIsReply(kind, r)) { doc.mode = "reply"; if (r.type === "absence") doc.options = IO_ABSENCE_OPTIONS.slice(); }
       await window.__fbdb.collection("notices").doc(id).set(doc);
       if (!Array.isArray(data.notices)) data.notices = [];
@@ -11119,7 +11156,7 @@ ${contentEl.innerHTML}
     data.approvers[kind] = rec; apprEditing[kind] = false; saveData(); apprRefresh(); showToast("تم حفظ المعتمِد");
   });
   function apprRefresh() { try { ioFlowRender(); ioRenderSaved(); } catch (e) {} apprRefresh0(); }
-  function apprRefresh0() { try { if (document.getElementById("permHubView").classList.contains("active")) phRender(); } catch (e) {} try { if (document.getElementById("taklifView").classList.contains("active")) tkRender(); } catch (e) {} try { if (laRecords().length) laRender(); } catch (e) {} }
+  function apprRefresh0() { try { if (document.getElementById("hudView").classList.contains("active")) hudRender(); } catch (e) {} try { if (document.getElementById("permHubView").classList.contains("active")) phRender(); } catch (e) {} try { if (document.getElementById("taklifView").classList.contains("active")) tkRender(); } catch (e) {} try { if (laRecords().length) laRender(); } catch (e) {} }
   function apprOptions(kind, r, who) {
     if (kind === "perm") return who === "mgr" ? ["يُعتمد", "لا يُعتمد"] : ["موافق", "غير موافق"];
     const T = IO_TYPES[r.type] || {};
@@ -11129,9 +11166,10 @@ ${contentEl.innerHTML}
     const a = apprGet(kind, who), P = APPR_P(who);
     if (!a || !/^\d{10}$/.test(a.civil) || !a.phone) { showToast("أكمل بيانات " + APPR_ROLE(who) + " (السجل المدني والجوال) في «بيانات الهيئة الإدارية»"); asOpen(a && a.id); if (!a) { const sel = document.getElementById("asRole"); sel.value = APPR_ROLE(who); } return; }
     if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { showToast("إرسال الرابط يحتاج الاتصال بالسحابة وتسجيل الدخول"); return; }
-    if (kind === "taklif") { if (who === "mgr" && !(r.apprAt && r.apprSigned)) { showToast("لم يوقّع وكيل الشؤون التعليمية بعد — حدّث حالة التوقيع أولاً"); return; } }
+    if (kind === "hud") { if (!(r.replyAt && r.teacherSig)) { showToast("لم يعبّئ المعلم المحضر ويوقّعه بعد — حدّث حالة التوقيع أولاً"); return; } if (who === "mgr" && !(r.apprAt && r.apprSigned)) { showToast("لم يعتمد وكيل الشؤون التعليمية بعد — حدّث حالة التوقيع أولاً"); return; } }
+    else if (kind === "taklif") { if (who === "mgr" && !(r.apprAt && r.apprSigned)) { showToast("لم يوقّع وكيل الشؤون التعليمية بعد — حدّث حالة التوقيع أولاً"); return; } }
     else if (!r.replyAt && !r.teacherSig) { showToast("لم يوقّع المعلم بعد — حدّث حالة التوقيع أولاً"); return; }
-    const title = kind === "taklif" ? "توقيع تكليف — " + r.subject + " — " + r.teacher : (kind === "perm" ? "اعتماد استمارة استئذان" : "اعتماد " + (r.title || ioTitleOf(r))) + " — " + r.teacher;
+    const title = kind === "hud" ? "اعتماد محضر عدم تسجيل حضور «حضوري» — " + r.teacher : kind === "taklif" ? "توقيع تكليف — " + r.subject + " — " + r.teacher : (kind === "perm" ? "اعتماد استمارة استئذان" : "اعتماد " + (r.title || ioTitleOf(r))) + " — " + r.teacher;
     let w = null; try { w = window.open("", "_blank"); } catch (e) {}
     const go = url => { if (w && !w.closed) w.location.href = url; else openExternalLink(url); };
     (async () => {
@@ -11144,6 +11182,8 @@ ${contentEl.innerHTML}
         (who === "mgr" && r.apprAt ? "\nرأي وكيل الشؤون التعليمية: " + String(r.apprReply || "").split("\n")[0] : "") +
         "\n\nنأمل اختيار القرار والتوقيع داخل المربع.";
       const doc = { title, body, dateText: (dp.dayName || "") + " " + dp.hijri + " — " + dp.greg, hashes: { [h]: a.name }, createdAt: new Date().toISOString(), mode: "reply", options: apprOptions(kind, r, who), optLabel: "القرار", replyLabel: "ملاحظات (اختياري)", sendLabel: "📤 إرسال القرار والتوقيع" };
+      if (kind === "hud") { doc.mode = "sign"; ["options", "optLabel", "replyLabel", "sendLabel"].forEach(k => delete doc[k]);
+        const P = hudParse(r); doc.body = "المكرم " + a.role + " / " + a.name + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nنرفق لكم محضر واقعة عدم تسجيل حضور المعلم ( " + (r.fullName || r.teacher) + " ) في نظام «حضوري» ليوم " + (r.day || "") + " " + (r.hijri || "") + "\n\nوقت الحضور الفعلي: " + (hud12(P.time) || "—") + " صباحاً\nالسبب: " + (P.reason || "—") + (P.other ? "\nتفاصيل: " + P.other : "") + "\n\nوقّع المعلم ✓" + (who === "mgr" ? "\nاعتمد وكيل الشؤون التعليمية ✓" : "") + "\n\nنأمل الاعتماد والتوقيع داخل المربع ثم اختيار «تم العلم والتوقيع»."; }
       if (kind === "taklif") { doc.mode = "sign"; ["options", "optLabel", "replyLabel", "sendLabel"].forEach(k => delete doc[k]);
         doc.body = "المكرم " + a.role + " / " + a.name + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nنرفق لكم تكليف المعلم ( " + r.teacher + " ) بشأن: " + r.subject + (r.hijri ? "\nالتاريخ: " + (r.day ? r.day + " " : "") + r.hijri : "") + "\n\nنص التكليف:\n" + (r.body || "") + (who === "mgr" ? "\n\nوقّع وكيل الشؤون التعليمية ✓" : "") + "\n\nنأمل الاطلاع والتوقيع داخل المربع ثم اختيار «تم العلم والتوقيع»."; }
       if (files && files.length) doc.attachments = files.map(x => ({ name: x.name, type: x.type, data: x.data }));
@@ -11153,7 +11193,7 @@ ${contentEl.innerHTML}
       r[P + "AckId"] = id; r[P + "AckIds"] = [...new Set([...(r[P + "AckIds"] || []), id])]; r[P + "SentAt"] = Date.now();
       saveData(); apprRefresh(); try { if (document.getElementById("inqAckView") && document.getElementById("inqAckView").classList.contains("active")) laRender(); } catch (e) {}
       const link = ackBaseUrl() + "?ack=" + id;
-      const msg = "السلام عليكم ورحمة الله وبركاته\nالمكرم " + a.role + " / " + a.name + "\n\nنأمل الاطلاع على (" + (kind === "perm" ? "استمارة استئذان" : kind === "taklif" ? "تكليف: " + r.subject : (r.title || ioTitleOf(r))) + ") للمعلم " + r.teacher + (kind === "taklif" ? " والتوقيع عليه عبر الرابط:\n" : " واعتمادها والتوقيع عبر الرابط:\n") + link;
+      const msg = "السلام عليكم ورحمة الله وبركاته\nالمكرم " + a.role + " / " + a.name + "\n\nنأمل الاطلاع على (" + (kind === "perm" ? "استمارة استئذان" : kind === "hud" ? "محضر عدم تسجيل حضور «حضوري»" : kind === "taklif" ? "تكليف: " + r.subject : (r.title || ioTitleOf(r))) + ") للمعلم " + r.teacher + (kind === "taklif" || kind === "hud" ? " والتوقيع عليه عبر الرابط:\n" : " واعتمادها والتوقيع عبر الرابط:\n") + link;
       go("https://wa.me/" + nfWaPhone(a.phone) + "?text=" + encodeURIComponent(msg));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء رابط الاعتماد — تحقق من الاتصال"); });
   }
@@ -11240,14 +11280,14 @@ ${contentEl.innerHTML}
     const ids = new Set();
     const permRecs = (data.workAttendance || []).filter(r => r.status === "permission" && (r.ackId || r.ackIds));
     const permRecs2 = (data.workAttendance || []).filter(r => r.status === "permission" && (r.apprAckId || r.apprAckIds || r.mgrAckId || r.mgrAckIds));
-    [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || [])].forEach(r => { linkIds(r).forEach(i => ids.add(i)); apprAllIds(r).forEach(i => ids.add(i)); });
+    [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || [])].forEach(r => { linkIds(r).forEach(i => ids.add(i)); apprAllIds(r).forEach(i => ids.add(i)); });
     if (!ids.size) return;
     linkSyncBusy = true;
     let fail = null;
     try {
       const owner = {};
       const apprOwner = {};
-      [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || [])].forEach(r => { linkIds(r).forEach(i => owner[i] = r); apprIds(r, "dep").forEach(i => apprOwner[i] = [r, "appr"]); apprIds(r, "mgr").forEach(i => apprOwner[i] = [r, "mgr"]); });
+      [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || [])].forEach(r => { linkIds(r).forEach(i => owner[i] = r); apprIds(r, "dep").forEach(i => apprOwner[i] = [r, "appr"]); apprIds(r, "mgr").forEach(i => apprOwner[i] = [r, "mgr"]); });
       for (const id of ids) {
         let n = (data.notices || []).find(x => x.id === id);
         if (!n) continue;
@@ -12185,6 +12225,138 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   });
   /* ===== إنشاء تكليف ===== */
   const TK_DEFAULT_BODY = "بناءً على الصلاحيات الممنوحة لمدير المدرسة، وعلمنا بأنكم على قدر المسئولية، لذا تم تكليفكم ";
+  /* ===== محضر واقعة عدم تسجيل حضور في نظام «حضوري»: المعلم يعبّئ ويوقّع ← الوكيل ← المدير ===== */
+  const HUD_TITLE = "محضر واقعة (تعذّر / عدم تسجيل حضور في نظام «حضوري»)";
+  const HUD_REASONS = ["تعطل أو تعليق في نظام «حضوري» يمنع تسجيل الدخول.", "عدم ظهور أيقونة أو خيار تسجيل الحضور داخل التطبيق.", "خلل تقني في تحديد الموقع الجغرافي (GPS) أو التحقق من البصمة الحيوية رغم التواجد داخل نطاق المدرسة.", "مشكلة تقنية في جهاز الجوال أو شبكة الإنترنت.", "نسيان تسجيل الدخول في التطبيق في الموعد المحدد مع إثبات التواجد الفعلي في المدرسة.", "سبب آخر"];
+  const HUD_DECL = "أقر أنا الموقع أدناه بصحة البيانات المذكورة أعلاه، وبأنني حضرت إلى مقر عملي في الوقت المحدد، وقد تعذّر عليّ إثبات الحضور إلكترونياً للسبب الموضح أعلاه، وتم إبلاغ إدارة المدرسة بذلك في حينه.";
+  let hudCurId = "";
+  const hudCur = () => hudCurId && (data.hudForms || []).find(x => x.id === hudCurId);
+  const hud12 = t => { if (!t) return ""; const [h, m] = String(t).split(":").map(Number); return isNaN(h) ? t : (h % 12 || 12) + ":" + String(m || 0).padStart(2, "0"); };
+  // يُستخرج من رد المعلم: السبب المختار، وقت الحضور الفعلي، والتفاصيل
+  function hudParse(r) {
+    const lines = String(r.teacherReply || "").split("\n").map(x => x.trim()).filter(Boolean);
+    let reason = "", time = "", other = [];
+    lines.forEach(l => { const m = /^وقت الحضور الفعلي:\s*(\d{1,2}:\d{2})/.exec(l); if (m) time = m[1]; else if (!reason && HUD_REASONS.includes(l)) reason = l; else other.push(l); });
+    return { reason, time, other: other.join(" — ") };
+  }
+  const hudSigned = r => ({ tch: !!(r.replyAt && r.teacherSig), dep: !!(r.apprAt && r.apprSigned), mgr: !!(r.mgrAt && r.mgrSigned) });
+  function hudOpen() {
+    const sel = document.getElementById("hudTeacher"), cur = sel.value;
+    sel.innerHTML = '<option value="">اختر</option>' + data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => '<option value="' + acEsc(t) + '">' + acEsc(t) + "</option>").join("");
+    if (data.teachers.includes(cur)) sel.value = cur;
+    const d = document.getElementById("hudDate"); if (!d.value) d.value = schoolDayISO();
+    const tm = document.getElementById("hudTime"); if (!tm.value) { const n = new Date(); tm.value = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); }
+    hudDateHint(); hudRender(); showView("hud");
+  }
+  function hudDateHint() { const v = document.getElementById("hudDate").value, p = v ? wpDateParts(v) : null; document.getElementById("hudDateH").textContent = p ? (p.dayName || "") + " — " + p.hijri : ""; }
+  function hudCollect() {
+    const g = id => document.getElementById(id).value.trim();
+    return { teacher: document.getElementById("hudTeacher").value, fullName: g("hudFullName"), spec: g("hudSpec"), job: g("hudJob") || "معلم", date: g("hudDate") || todayISODate(), time: g("hudTime") };
+  }
+  function hudSave() {
+    const v = hudCollect();
+    if (!v.teacher) { showToast("اختر المعلم أولاً"); return null; }
+    if (!Array.isArray(data.hudForms)) data.hudForms = [];
+    let r = hudCur(); const p = wpDateParts(v.date);
+    const fields = Object.assign({}, v, { fullName: v.fullName || v.teacher, title: "محضر عدم تسجيل حضور «حضوري»", hijri: p.hijri, day: p.dayName || "" });
+    if (r) {
+      const changed = ["teacher", "date"].some(k => r[k] !== v[k]);
+      if (changed && (apprAllIds(r).length || linkIds(r).length)) {
+        if (!confirm("تغيير المعلم أو التاريخ بعد إرسال الرابط يلغي الردود والتوقيعات الحالية. متابعة؟")) return null;
+        r.prevRounds = (r.prevRounds || []).concat([{ at: Date.now(), ids: linkIds(r), appr: apprIds(r, "dep"), mgr: apprIds(r, "mgr") }]);
+        APPR_FIELDS.forEach(k => delete r[k]);
+      }
+      Object.assign(r, fields, { updatedAt: Date.now() });
+    } else {
+      r = Object.assign({ id: "hd" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: Date.now() }, fields);
+      data.hudForms.push(r); hudCurId = r.id;
+    }
+    saveData(); hudRender(); return r;
+  }
+  function hudLoad(id) {
+    const r = (data.hudForms || []).find(x => x.id === id); if (!r) return;
+    hudCurId = r.id;
+    const sel = document.getElementById("hudTeacher"); if (r.teacher && ![...sel.options].some(o => o.value === r.teacher)) sel.insertAdjacentHTML("beforeend", '<option value="' + acEsc(r.teacher) + '">' + acEsc(r.teacher) + "</option>");
+    sel.value = r.teacher; ["fullName:hudFullName", "spec:hudSpec", "job:hudJob", "date:hudDate", "time:hudTime"].forEach(x => { const [k, id2] = x.split(":"); document.getElementById(id2).value = r[k] || ""; });
+    hudDateHint(); hudRender(); window.scrollTo(0, 0);
+  }
+  function hudBodyHtml(r) {
+    const P = hudParse(r), civ = String((data.teacherCivil || {})[r.teacher] || "").padEnd(10, " ").slice(0, 10).split("");
+    const ap = (data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية"), mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
+    const sig = s => s ? '<img src="' + s + '" alt="توقيع" style="height:44px; vertical-align:middle;">' : "....................";
+    const td = 'border:1px solid #333; padding:6px 8px;', th = td + 'background:#f2f2f2 !important; color:#000 !important; font-weight:700; text-align:center;';
+    const rh = r.replyAt ? wpDateParts(String(r.replyAt).slice(0, 10)).hijri : "";
+    return `<div style="font-size:15px; line-height:2; text-align:justify;">
+      <p style="margin:0 0 6px;">إنه في يوم <b>${wpEsc(r.day || "........")}</b> الموافق <b>${wpEsc(r.hijri || "......")}</b>، في تمام الساعة ( <b>${wpEsc(hud12(r.time) || "   :   ")}</b> ) صباحاً، تم تحرير هذا المحضر لإثبات واقعة عدم تمكن المعلم الموضحة بياناته أدناه من تسجيل حضوره عبر تطبيق حضوري رغم تواجده الفعلي في مقر المدرسة في الوقت المحدد لبداية الدوام الرسمي.</p>
+      <b>أولاً: بيانات المعلم</b>
+      <table style="width:100%; border-collapse:collapse; margin:4px 0 8px; font-size:14px;"><tr><th style="${th}">الاسم الرباعي</th><th style="${th}" colspan="10">السجل المدني</th><th style="${th}">التخصص</th><th style="${th}">المسمى الوظيفي</th></tr>
+        <tr><td style="${td}">${wpEsc(r.fullName || r.teacher)}</td>${civ.slice().reverse().map(c => '<td style="' + td + 'width:22px; text-align:center; padding:6px 2px;">' + wpEsc(c.trim()) + "</td>").join("")}<td style="${td}">${wpEsc(r.spec || "")}</td><td style="${td}">${wpEsc(r.job || "معلم")}</td></tr></table>
+      <div>وقت الحضور الفعلي للمدرسة: الساعة ( <b>${wpEsc(hud12(P.time) || "   :   ")}</b> ) صباحاً.</div>
+      <b>ثانياً: تفاصيل الواقعة وسبب عدم التسجيل</b>
+      <div style="padding-right:10px;">${HUD_REASONS.map(o => '<div>' + (P.reason === o ? "☑" : "☐") + " " + wpEsc(o === "سبب آخر" ? "سبب آخر: " + (P.reason === o ? P.other : "........................................") : o) + "</div>").join("")}</div>
+      ${P.other && P.reason !== "سبب آخر" ? '<div>تفاصيل: ' + wpEsc(P.other) + "</div>" : ""}
+      <div style="margin-top:6px;"><b>إفادة المعلم:</b> ${HUD_DECL}</div>
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;"><span>الاسم: <b>${wpEsc(r.fullName || r.teacher)}</b></span><span>التوقيع: ${sig(r.teacherSig)}</span><span>التاريخ: ${wpEsc(rh || "...... / ...... / ......")}</span></div>
+      <hr style="border:0; border-top:1.5px solid #333; margin:8px 0;">
+      <b>ثالثاً: مصادقة إدارة المدرسة والشهود</b>
+      <p style="margin:2px 0;">بناءً على متابعة سجل الحضور اليومي والتأكد من تواجد المعلم المذكور أعلاه في المدرسة ومباشرته لمهامه التعليمية منذ بداية الدوام في تمام الساعة ( <b>${wpEsc(hud12(P.time) || "   :   ")}</b> ) صباحاً جرى تحرير هذا المحضر وإرفاقه بملف المتابعة لرفع الإشكال إدارياً وتقنياً وحفظ حق المعلم.</p>
+      <div style="display:flex; justify-content:space-between; text-align:center; margin-top:16px; break-inside:avoid;">
+        <div style="flex:1;"><b>وكيل المدرسة للشؤون التعليمية</b><div>${wpEsc(ap ? ap.name : "موسى جعفر آل ضاحي")}</div><div>${sig(r.apprSigned && r.apprSig)}</div></div>
+        <div style="flex:.6;"><b>الختم</b></div>
+        <div style="flex:1;"><b>مدير المدرسة</b><div>${wpEsc(mp ? mp.name : "موسى جعفر آل اعبيد")}</div><div>${sig(r.mgrSigned && r.mgrSig)}</div></div>
+      </div></div>`;
+  }
+  function hudPrint(r) { wpOpenDoc(wpShellDoc(HUD_TITLE, wpGenericPage(HUD_TITLE, hudBodyHtml(r), r.date), { fitOnePage: true }), "محضر_حضوري_" + r.teacher); }
+  function hudDocSpec(r) {
+    return { title: "محضر واقعة عدم تسجيل حضور في «حضوري»", dateIso: r.date, blocks: [
+      { t: "table", rows: [["المعلم", r.fullName || r.teacher], ["التخصص", r.spec || "—"], ["المسمى الوظيفي", r.job || "معلم"], ["اليوم والتاريخ", (r.day || "") + " " + (r.hijri || "")]] },
+      { t: "text", text: "نأمل اختيار سبب عدم التسجيل، وإدخال وقت حضورك الفعلي للمدرسة، ثم التوقيع داخل المربع." },
+      { t: "text", text: "إفادة المعلم: " + HUD_DECL }
+    ] };
+  }
+  function hudFiles(r) { try { const cv = docCanvas(hudDocSpec(r)); return [{ name: "محضر حضوري.jpg", type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.8).split(",")[1] }]; } catch (e) { console.error(e); return []; } }
+  function hudRender() {
+    const box = document.getElementById("hudFlow"), r = hudCur();
+    document.getElementById("hudNew").style.display = r ? "" : "none";
+    if (!r) { box.innerHTML = '<div class="sched-hint" style="text-align:right;">احفظ المحضر أولاً، ثم أرسل الرابط للمعلم ليعبّئه ويوقّع، وبعدها للوكيل ثم المدير.</div>'; hudSavedRender(); return; }
+    const s = hudSigned(r), P = hudParse(r);
+    box.innerHTML = '<div class="tk-flow"><div class="tk-title">🔗 مسار المحضر: <b>' + acEsc(r.teacher) + "</b> — " + acEsc((r.day ? r.day + " " : "") + (r.hijri || "")) + "</div>" +
+      tkStep(1, "المعلم (يعبّئ ويوقّع)", linkIds(r).length, r.replyAt, s.tch, r.teacherSig, true, "hudSendTch", "إرسال الرابط للمعلم") +
+      (r.replyAt ? '<div class="hud-ans">⏰ وقت الحضور الفعلي: <b>' + acEsc(hud12(P.time) || "—") + "</b><br>📌 السبب: <b>" + acEsc(P.reason || "—") + "</b>" + (P.other ? "<br>📝 " + acEsc(P.other) : "") + "</div>" : "") +
+      tkStep(2, "وكيل الشؤون التعليمية (اعتماد)", apprIds(r, "dep").length, r.apprAt, s.dep, r.apprSigned && r.apprSig, s.tch, "hudSendDep", "إرساله لوكيل الشؤون التعليمية") +
+      tkStep(3, "مدير المدرسة (اعتماد)", apprIds(r, "mgr").length, r.mgrAt, s.mgr, r.mgrSigned && r.mgrSig, s.dep, "hudSendMgr", "إرساله لمدير المدرسة") +
+      '<div class="export-row" style="margin-top:8px;">' + (linkIds(r).length || apprAllIds(r).length ? '<button type="button" class="export-btn" id="hudSync">🔄 تحديث حالة التوقيع</button>' : "") + '<button type="button" class="export-btn" id="hudPrintBtn">🖨️ طباعة المحضر</button></div>' +
+      (s.tch && s.dep && s.mgr ? '<div class="apw-done"><div>✅ <b>اكتمل المحضر</b> — وقّع المعلم والوكيل والمدير</div></div>' : "") + "</div>";
+    const on = (id, f) => { const el = document.getElementById(id); if (el) el.addEventListener("click", f); };
+    on("hudSendTch", () => linkSend("hud", r, hudFiles(r)));
+    on("hudSendDep", () => apprSend("hud", r, [], "dep"));
+    on("hudSendMgr", () => apprSend("hud", r, [], "mgr"));
+    on("hudSync", () => Promise.resolve(linkSyncAll(false)).then(hudRender));
+    on("hudPrintBtn", () => hudPrint(r));
+    hudSavedRender();
+  }
+  function hudSavedRender() {
+    const L = (data.hudForms || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.createdAt - a.createdAt), box = document.getElementById("hudSaved");
+    document.getElementById("hudSavedN").textContent = L.length;
+    box.innerHTML = L.length ? L.map(r => { const s = hudSigned(r), c = (ok, t) => '<span class="tk-chip' + (ok ? " ok" : "") + '">' + (ok ? "✓ " : "") + t + "</span>";
+      return '<div class="tk-item' + (r.id === hudCurId ? " cur" : "") + '" data-id="' + r.id + '"><div class="tk-ih"><b>' + acEsc(r.teacher) + "</b><small>" + acEsc((r.day ? r.day + " " : "") + (r.hijri || "")) + "</small></div>" +
+        '<div class="tk-chips">' + c(s.tch, "المعلم") + c(s.dep, "الوكيل") + c(s.mgr, "المدير") + "</div>" +
+        '<div class="tk-acts"><button type="button" data-hd="open">📂 فتح</button><button type="button" data-hd="print">🖨️ طباعة</button><button type="button" data-hd="del" style="color:#b42318;">🗑️</button></div></div>'; }).join("") : '<div class="empty-state">لا توجد محاضر محفوظة بعد</div>';
+  }
+  document.getElementById("hudSave").addEventListener("click", () => { const isNew = !hudCur(); if (hudSave()) showToast(isNew ? "حُفظ المحضر — أرسل الرابط الآن للمعلم" : "حُفظ المحضر"); });
+  document.getElementById("hudNew").addEventListener("click", () => { hudCurId = ""; ["hudFullName", "hudSpec"].forEach(id => document.getElementById(id).value = ""); document.getElementById("hudJob").value = "معلم"; document.getElementById("hudTeacher").value = ""; hudRender(); });
+  document.getElementById("hudDate").addEventListener("change", hudDateHint);
+  document.getElementById("hudTeacher").addEventListener("change", e => {
+    const t = e.target.value, last = (data.hudForms || []).filter(x => x.teacher === t).sort((a, b) => b.createdAt - a.createdAt)[0];
+    document.getElementById("hudFullName").value = last ? last.fullName || t : t; if (last) { document.getElementById("hudSpec").value = last.spec || ""; document.getElementById("hudJob").value = last.job || "معلم"; }
+  });
+  document.getElementById("hudSaved").addEventListener("click", e => {
+    const b = e.target.closest("[data-hd]"); if (!b) return;
+    const id = b.closest(".tk-item").dataset.id, r = (data.hudForms || []).find(x => x.id === id); if (!r) return;
+    if (b.dataset.hd === "open") hudLoad(id);
+    else if (b.dataset.hd === "print") hudPrint(r);
+    else if (b.dataset.hd === "del") { if (!confirm("حذف محضر " + r.teacher + " — " + (r.hijri || "") + "؟")) return; data.hudForms = data.hudForms.filter(x => x.id !== id); if (hudCurId === id) hudCurId = ""; saveData(); hudRender(); }
+  });
   function tkOpen() {
     const sel = document.getElementById("tkTeacher"), cur = sel.value;
     sel.innerHTML = '<option value="">اختر</option>' + data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => '<option value="' + acEsc(t) + '">' + acEsc(t) + "</option>").join("");
@@ -12388,6 +12560,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("shiftArchView").classList.toggle("active", view === "shiftArch");
     document.getElementById("permHubView").classList.toggle("active", view === "permHub");
     document.getElementById("adminStaffView").classList.toggle("active", view === "adminStaff");
+    document.getElementById("hudView").classList.toggle("active", view === "hud");
     document.getElementById("waitDesignView").classList.toggle("active", view === "waitDesign");
     document.getElementById("waitCountView").classList.toggle("active", view === "waitCount");
     document.getElementById("ackView").classList.toggle("active", view === "ack");
@@ -12436,6 +12609,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       else if (go === "wait") document.getElementById("openCoverage").click();
       else if (go === "ack") ackOpenView();
       else if (go === "taklif") tkOpen();
+      else if (go === "hud") hudOpen();
       else if (go === "inq") document.getElementById("openInquiries").click();
       else if (go === "alert") alOpen();
       else if (go === "erec") erOpen();
@@ -13646,7 +13820,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-29-12";
+window.APP_BUILD = "2026-11-30-01";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
