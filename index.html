@@ -720,6 +720,7 @@
   .tk-ih b { display: block; color: #174a59; } .tk-ih small { color: #66736f; font-size: 12px; }
   .tk-chips { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; } .tk-chip { font-size: 11.5px; border: 1px solid #ddd; border-radius: 20px; padding: 2px 9px; color: #889; } .tk-chip.ok { border-color: #9fd3b0; background: #eef8f1; color: #146c3a; font-weight: 700; }
   .tk-acts { display: flex; gap: 6px; } .tk-acts button { border: 1px solid var(--line); background: #f7fbfa; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .hud-st { font-size: 11.5px; font-weight: 700; color: #1f4f7a; align-self: center; }
   .hud-ans { margin: -2px 0 8px; border: 1px dashed #9fd3b0; background: #f6fbf8; border-radius: 10px; padding: 7px 10px; font-size: 13px; color: #174a59; line-height: 1.8; }
   .apw-done { margin-top: 8px; border: 1.5px solid #2f9e5a; background: #e9f7ee; border-radius: 10px; padding: 9px 11px; font-size: 14px; color: #146c3a; display: flex; flex-direction: column; gap: 6px; }
   .apw-done small { font-size: 12px; color: #2b6b45; } .apw-saved { font-size: 12.5px; color: #174a59; font-weight: 700; }
@@ -2489,7 +2490,7 @@
     <div class="back-row">
       <button class="back-btn" data-back="home"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>الرئيسية</button>
     </div>
-    <div class="detail-header"><h2 style="font-size:18px;">محضر عدم تسجيل حضور «حضوري»</h2></div>
+    <div class="detail-header"><h2 style="font-size:18px;">محضر عدم تسجيل حضور «حضوري»</h2><button type="button" class="export-btn" id="hudGoSaved" style="width:auto; flex:none; padding:6px 12px;">📁 المحاضر المحفوظة (<span id="hudSavedN2">0</span>)</button></div>
     <div class="sched-form">
       <div class="sched-grid">
         <div class="field"><label for="hudTeacher">المعلم</label><select id="hudTeacher" class="select-styled"></select></div>
@@ -2506,7 +2507,7 @@
       <div class="sched-hint" style="text-align:right; margin-top:6px;">المعلم يختار السبب ويُدخل وقت حضوره الفعلي ويوقّع من الرابط، ثم يُرسل للوكيل للاعتماد، ثم للمدير. السجل المدني يُطبع من بيانات المعلم.</div>
       <div id="hudFlow" style="margin-top:10px;"></div>
     </div>
-    <div class="detail-header" style="margin-top:16px;"><h2 style="font-size:17px;">📁 المحاضر المحفوظة</h2><span class="count-pill" id="hudSavedN">0</span></div>
+    <div class="detail-header" id="hudSavedHead" style="margin-top:16px;"><h2 style="font-size:17px;">📁 المحاضر المحفوظة</h2><span class="count-pill" id="hudSavedN">0</span></div>
     <div id="hudSaved"></div>
   </div>
 
@@ -12240,7 +12241,23 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     return { reason, time, other: other.join(" — ") };
   }
   const hudSigned = r => ({ tch: !!(r.replyAt && r.teacherSig), dep: !!(r.apprAt && r.apprSigned), mgr: !!(r.mgrAt && r.mgrSigned) });
+  // استرجاع محاضر استُبدلت بالخطأ (عند حفظ معلم آخر فوق محضر مفتوح): تُعاد من روابطها المرسلة
+  function hudRecover() {
+    if (!Array.isArray(data.hudForms)) data.hudForms = [];
+    const known = new Set(); data.hudForms.forEach(r => linkIds(r).forEach(i => known.add(i)));
+    let n = 0;
+    (data.notices || []).filter(x => x.src === "hud" && !known.has(x.id)).forEach(x => {
+      const teacher = Object.keys(x.recipients || {})[0]; if (!teacher) return;
+      const src = data.hudForms.find(r => r.id === x.srcId);
+      if (src) { if (src.teacher === teacher) return; (src.prevRounds || []).forEach(pr => { pr.ids = (pr.ids || []).filter(i => i !== x.id); }); }
+      const p = wpDateParts(x.date || todayISODate()), last = data.hudForms.filter(r => r.teacher === teacher && r.spec).slice(-1)[0];
+      data.hudForms.push({ id: "hd" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: x.createdAt || Date.now(), teacher, fullName: (last && last.fullName) || teacher, spec: (last && last.spec) || "", job: (last && last.job) || "معلم", date: x.date || todayISODate(), time: "", title: "محضر عدم تسجيل حضور «حضوري»", hijri: p.hijri, day: p.dayName || "", ackId: x.id, ackIds: [x.id], linkSentAt: x.createdAt || Date.now(), restored: true });
+      known.add(x.id); n++;
+    });
+    if (n) { saveData(); try { linkSyncAll(false); } catch (e) {} showToast("استُرجع " + n + " محضر سابق — تأكد من تاريخه وبياناته ثم احفظ"); }
+  }
   function hudOpen() {
+    hudRecover();
     const sel = document.getElementById("hudTeacher"), cur = sel.value;
     sel.innerHTML = '<option value="">اختر</option>' + data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => '<option value="' + acEsc(t) + '">' + acEsc(t) + "</option>").join("");
     if (data.teachers.includes(cur)) sel.value = cur;
@@ -12259,14 +12276,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (!Array.isArray(data.hudForms)) data.hudForms = [];
     let r = hudCur(); const p = wpDateParts(v.date);
     const fields = Object.assign({}, v, { fullName: v.fullName || v.teacher, title: "محضر عدم تسجيل حضور «حضوري»", hijri: p.hijri, day: p.dayName || "" });
+    // اختيار معلم آخر = محضر جديد دائمًا (لا يُستبدل المحضر السابق)
+    if (r && r.teacher !== v.teacher) r = null;
     if (r) {
-      const changed = ["teacher", "date"].some(k => r[k] !== v[k]);
-      if (changed && (apprAllIds(r).length || linkIds(r).length)) {
-        if (!confirm("تغيير المعلم أو التاريخ بعد إرسال الرابط يلغي الردود والتوقيعات الحالية. متابعة؟")) return null;
-        r.prevRounds = (r.prevRounds || []).concat([{ at: Date.now(), ids: linkIds(r), appr: apprIds(r, "dep"), mgr: apprIds(r, "mgr") }]);
-        APPR_FIELDS.forEach(k => delete r[k]);
-      }
-      Object.assign(r, fields, { updatedAt: Date.now() });
+      Object.assign(r, fields, { updatedAt: Date.now() }); delete r.restored;
     } else {
       r = Object.assign({ id: "hd" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: Date.now() }, fields);
       data.hudForms.push(r); hudCurId = r.id;
@@ -12321,6 +12334,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (!r) { box.innerHTML = '<div class="sched-hint" style="text-align:right;">احفظ المحضر أولاً، ثم أرسل الرابط للمعلم ليعبّئه ويوقّع، وبعدها للوكيل ثم المدير.</div>'; hudSavedRender(); return; }
     const s = hudSigned(r), P = hudParse(r);
     box.innerHTML = '<div class="tk-flow"><div class="tk-title">🔗 مسار المحضر: <b>' + acEsc(r.teacher) + "</b> — " + acEsc((r.day ? r.day + " " : "") + (r.hijri || "")) + "</div>" +
+      (r.restored ? '<div class="apw-st" style="border-color:#7aa7c9; background:#eef5fb; color:#1f4f7a;">♻️ محضر مُسترجع — تأكد من تاريخ الواقعة والاسم الرباعي والتخصص ووقت التحرير، ثم اضغط «حفظ المحضر»</div>' : "") +
       tkStep(1, "المعلم (يعبّئ ويوقّع)", linkIds(r).length, r.replyAt, s.tch, r.teacherSig, true, "hudSendTch", "إرسال الرابط للمعلم") +
       (r.replyAt ? '<div class="hud-ans">⏰ وقت الحضور الفعلي: <b>' + acEsc(hud12(P.time) || "—") + "</b><br>📌 السبب: <b>" + acEsc(P.reason || "—") + "</b>" + (P.other ? "<br>📝 " + acEsc(P.other) : "") + "</div>" : "") +
       tkStep(2, "وكيل الشؤون التعليمية (اعتماد)", apprIds(r, "dep").length, r.apprAt, s.dep, r.apprSigned && r.apprSig, s.tch, "hudSendDep", "إرساله لوكيل الشؤون التعليمية") +
@@ -12337,15 +12351,17 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
   function hudSavedRender() {
     const L = (data.hudForms || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.createdAt - a.createdAt), box = document.getElementById("hudSaved");
-    document.getElementById("hudSavedN").textContent = L.length;
+    document.getElementById("hudSavedN").textContent = L.length; document.getElementById("hudSavedN2").textContent = L.length;
+    const stTxt = r => { const s = hudSigned(r); return s.tch && s.dep && s.mgr ? "✅ مكتمل" : s.dep ? "⏳ بانتظار اعتماد المدير" : s.tch ? "⏳ بانتظار اعتماد الوكيل" : r.replyAt ? "👁️ اطّلع المعلم ولم يوقّع" : linkIds(r).length ? "⏳ أُرسل للمعلم — بانتظار التعبئة" : "📝 لم يُرسل للمعلم بعد"; };
     box.innerHTML = L.length ? L.map(r => { const s = hudSigned(r), c = (ok, t) => '<span class="tk-chip' + (ok ? " ok" : "") + '">' + (ok ? "✓ " : "") + t + "</span>";
       return '<div class="tk-item' + (r.id === hudCurId ? " cur" : "") + '" data-id="' + r.id + '"><div class="tk-ih"><b>' + acEsc(r.teacher) + "</b><small>" + acEsc((r.day ? r.day + " " : "") + (r.hijri || "")) + "</small></div>" +
-        '<div class="tk-chips">' + c(s.tch, "المعلم") + c(s.dep, "الوكيل") + c(s.mgr, "المدير") + "</div>" +
+        '<div class="tk-chips">' + c(s.tch, "المعلم") + c(s.dep, "الوكيل") + c(s.mgr, "المدير") + '<span class="hud-st">' + stTxt(r) + "</span></div>" +
         '<div class="tk-acts"><button type="button" data-hd="open">📂 فتح</button><button type="button" data-hd="print">🖨️ طباعة</button><button type="button" data-hd="del" style="color:#b42318;">🗑️</button></div></div>'; }).join("") : '<div class="empty-state">لا توجد محاضر محفوظة بعد</div>';
   }
-  document.getElementById("hudSave").addEventListener("click", () => { const isNew = !hudCur(); if (hudSave()) showToast(isNew ? "حُفظ المحضر — أرسل الرابط الآن للمعلم" : "حُفظ المحضر"); });
+  document.getElementById("hudSave").addEventListener("click", () => { const isNew = !hudCur(); if (hudSave()) showToast(isNew ? "حُفظ المحضر في «المحاضر المحفوظة» — أرسل الرابط الآن للمعلم" : "حُفظ المحضر"); });
   document.getElementById("hudNew").addEventListener("click", () => { hudCurId = ""; ["hudFullName", "hudSpec"].forEach(id => document.getElementById(id).value = ""); document.getElementById("hudJob").value = "معلم"; document.getElementById("hudTeacher").value = ""; hudRender(); });
   document.getElementById("hudDate").addEventListener("change", hudDateHint);
+  document.getElementById("hudGoSaved").addEventListener("click", () => document.getElementById("hudSavedHead").scrollIntoView({ behavior: "smooth", block: "start" }));
   document.getElementById("hudTeacher").addEventListener("change", e => {
     const t = e.target.value, last = (data.hudForms || []).filter(x => x.teacher === t).sort((a, b) => b.createdAt - a.createdAt)[0];
     document.getElementById("hudFullName").value = last ? last.fullName || t : t; if (last) { document.getElementById("hudSpec").value = last.spec || ""; document.getElementById("hudJob").value = last.job || "معلم"; }
@@ -13820,7 +13836,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-30-01";
+window.APP_BUILD = "2026-11-30-03";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
