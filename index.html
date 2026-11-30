@@ -86,6 +86,7 @@
   .wem-body { flex: 1; overflow: auto; padding: 10px; -webkit-overflow-scrolling: touch; }
   .wem-foot { padding: 8px 10px; border-top: 1px solid var(--line); background: #fff; } .wem-foot .export-btn { width: 100%; }
   body.wem-on { overflow: hidden; }
+  #workAttendanceView > #workAttendanceList { display: none; }
   .qnav-ver { font-size: 11px; color: #889; text-align: center; padding: 6px 4px 2px; border-top: 1px dashed #ddd; margin-top: 4px; direction: rtl; }
   .pwa-help { position: fixed; inset: 0; background: rgba(15, 30, 35, .55); z-index: 99999; display: grid; place-items: center; padding: 18px; }
   .pwa-box { background: #FAF6EE; border-radius: 18px; padding: 18px 18px 14px; max-width: 380px; width: 100%; font-family: Tajawal, sans-serif; color: #174a59; text-align: right; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
@@ -2068,6 +2069,7 @@
       </div>
     </div>
     <button type="button" class="wem-open" id="workEntryBtn">📝 إدخال الغياب والتأخر والاستئذان</button>
+    <div class="sched-hint" style="text-align:right; margin:-4px 0 10px;">يظهر أدناه فقط من أُدخل له غياب أو تأخر أو استئذان أو انصراف مبكر، وبقية المعلمين حاضرون.</div>
     <div id="workHolidayBar"></div>
     <div id="workAttendanceList"></div>
     <div id="workTable"></div>
@@ -7732,9 +7734,12 @@ ${bodyHTML}
     });
   }
   function ptWork(dateStr) {
-    const rows = data.teachers.map((name, i) => {
-      const L = data.workAttendance.filter(x => x.date === dateStr && x.teacher === name);
-      if (!L.length) return [i + 1, name, "حاضر", "—", "—", "—"];
+    // تظهر فقط البيانات المُدخلة (غياب/تأخر/استئذان/انصراف) — بقية المعلمين حاضرون
+    const withData = data.teachers.filter(name => data.workAttendance.some(x => x.date === dateStr && x.teacher === name && x.status !== "present"));
+    const presentN = data.teachers.length - withData.length;
+    if (!withData.length) { document.getElementById("workTable").innerHTML = '<div class="empty-state">✅ لم يُدخل غياب أو تأخر أو استئذان لهذا اليوم — جميع المعلمين (' + data.teachers.length + ') حاضرون.<br><small>للإدخال اضغط «📝 إدخال الغياب والتأخر والاستئذان».</small></div>'; return; }
+    const rows = withData.map((name, i) => {
+      const L = data.workAttendance.filter(x => x.date === dateStr && x.teacher === name && x.status !== "present");
       const diffs = L.map(r => {
         if (r.status === "permission") return (r.time || r.timeTo ? "استئذان " + permRangeTxt(r) : "استئذان") + (r.reason ? " (" + r.reason + ")" : "");
         if (r.time && (r.status === "late" || r.status === "early_leave")) { const m = r.status === "late" ? computeLateDiff(r.time, r.date) : computeEarlyDiff(r.time, r.date); return m > 0 ? formatDurationBadge(m) + (r.excuse === "yes" ? " بعذر" : "") : ""; }
@@ -7742,7 +7747,7 @@ ${bodyHTML}
       }).filter(Boolean);
       return [i + 1, name, L.map(r => statusLabel(r.status)).join(" + "), L.map(r => r.time).filter(Boolean).join(" / ") || "—", diffs.join(" — ") || "—", L.map(r => ptActions(r)).filter(x => x && x !== "—").join(" — ") || "—"];
     });
-    ptRender("workTable", { title: "متابعة الدوام — " + (dayNameFromDate(dateStr) || "") + " " + wpDateParts(dateStr).hijri, headers: ["م", "المعلم", "الحالة", "الوقت", "مدة التأخير / الخروج", "الإجراء المتخذ"], rows, date: dateStr, fileBase: "الدوام_" + dateStr, sheet: "الدوام" });
+    ptRender("workTable", { title: "متابعة الدوام — " + (dayNameFromDate(dateStr) || "") + " " + wpDateParts(dateStr).hijri + " (بقية المعلمين حاضرون: " + presentN + ")", headers: ["م", "المعلم", "الحالة", "الوقت", "مدة التأخير / الخروج", "الإجراء المتخذ"], rows, date: dateStr, fileBase: "الدوام_" + dateStr, sheet: "الدوام" });
   }
   function ptClassLog(dateStr) {
     const rows = getCalRows(dateStr).map(e => {
@@ -13889,7 +13894,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-30-04";
+window.APP_BUILD = "2026-11-30-05";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
