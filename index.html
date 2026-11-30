@@ -74,6 +74,18 @@
   .upd-bar button { border: 0; background: #fff; color: #174a59; font: inherit; font-weight: 800; border-radius: 10px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
   .lv-exc { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: #fff7e6; border: 1px solid #e3c98f; border-radius: 12px; padding: 8px 10px; margin: 6px 0; font-size: 13.5px; font-weight: 700; color: #6b4a00; }
   .lv-exc label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-weight: 700; } .lv-exc input { margin: 0; }
+  .wem-open { display: block; width: 100%; margin: 0 0 12px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #174a59, #1F6F8B); color: #fff; font: inherit; font-size: 16px; font-weight: 800; padding: 13px; cursor: pointer; box-shadow: 0 6px 16px rgba(23,74,89,.25); }
+  .wem { position: fixed; inset: 0; z-index: 9000; background: rgba(15,30,35,.55); display: flex; align-items: stretch; justify-content: center; padding: 10px; }
+  .wem-box { background: var(--bg, #FAF6EE); width: 100%; max-width: 760px; border-radius: 18px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .wem-head { background: #174a59; color: #fff; padding: 10px 12px 10px; position: sticky; top: 0; }
+  .wem-top { display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
+  .wem-x { border: 0; background: rgba(255,255,255,.15); color: #fff; width: 34px; height: 34px; border-radius: 10px; font-size: 16px; cursor: pointer; }
+  .wem-info { font-size: 13.5px; line-height: 1.8; margin-top: 4px; } .wem-info b { color: #ffe7a8; }
+  .wem-nav { display: flex; gap: 6px; align-items: center; margin-top: 6px; } .wem-nav input { flex: 1; min-width: 0; background: #fff; color: #174a59; }
+  .wem-nav button { border: 0; background: rgba(255,255,255,.18); color: #fff; width: 38px; height: 38px; border-radius: 10px; font-size: 18px; cursor: pointer; flex: none; }
+  .wem-body { flex: 1; overflow: auto; padding: 10px; -webkit-overflow-scrolling: touch; }
+  .wem-foot { padding: 8px 10px; border-top: 1px solid var(--line); background: #fff; } .wem-foot .export-btn { width: 100%; }
+  body.wem-on { overflow: hidden; }
   .qnav-ver { font-size: 11px; color: #889; text-align: center; padding: 6px 4px 2px; border-top: 1px dashed #ddd; margin-top: 4px; direction: rtl; }
   .pwa-help { position: fixed; inset: 0; background: rgba(15, 30, 35, .55); z-index: 99999; display: grid; place-items: center; padding: 18px; }
   .pwa-box { background: #FAF6EE; border-radius: 18px; padding: 18px 18px 14px; max-width: 380px; width: 100%; font-family: Tajawal, sans-serif; color: #174a59; text-align: right; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
@@ -2055,9 +2067,21 @@
         <span id="workDateHijri" class="date-hj-txt"></span>
       </div>
     </div>
+    <button type="button" class="wem-open" id="workEntryBtn">📝 إدخال الغياب والتأخر والاستئذان</button>
     <div id="workHolidayBar"></div>
     <div id="workAttendanceList"></div>
     <div id="workTable"></div>
+    <div class="wem" id="workEntryModal" hidden>
+      <div class="wem-box">
+        <div class="wem-head">
+          <div class="wem-top"><b>📝 إدخال الغياب</b><button type="button" class="wem-x" id="workEntryClose" aria-label="إغلاق">✕</button></div>
+          <div class="wem-info" id="workEntryInfo"></div>
+          <div class="wem-nav"><button type="button" id="wemPrev" aria-label="اليوم السابق">→</button><input type="date" id="wemDate" class="date-input"><button type="button" id="wemNext" aria-label="اليوم التالي">←</button></div>
+        </div>
+        <div class="wem-body" id="workEntryBody"></div>
+        <div class="wem-foot"><button type="button" class="export-btn" id="workEntryDone">✔️ تم — إغلاق</button></div>
+      </div>
+    </div>
   </div>
 
   <!-- Duty teacher management -->
@@ -12539,6 +12563,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
 
   function showView(view) {
+    try { const wm = document.getElementById("workEntryModal"); if (wm && !wm.hidden) wemClose(); } catch (e) {}
     document.getElementById("homeView").classList.toggle("hidden", view !== "home");
     document.getElementById("teachersView").classList.toggle("active", view === "teachers");
     document.getElementById("classesView").classList.toggle("active", view === "classes");
@@ -13590,7 +13615,35 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     renderWorkAttendanceList(dateInput.value);
     showView("workAttendance");
   });
-  document.getElementById("workDateInput").addEventListener("change", e => { renderWorkAttendanceList(e.target.value); wtrRender(); });
+  document.getElementById("workDateInput").addEventListener("change", e => { renderWorkAttendanceList(e.target.value); wtrRender(); wemInfo(); });
+  /* نافذة إدخال الغياب: تنقل قوائم المعلمين نفسها إلى نافذة منبثقة، وفي أعلاها نوع الدوام واليوم والتاريخان */
+  function wemInfo() {
+    const box = document.getElementById("workEntryInfo"); if (!box) return;
+    const d = document.getElementById("workDateInput").value; if (!d) { box.textContent = ""; return; }
+    const p = wpDateParts(d), rr = workTimesRange(d), w = workTimesFor(d);
+    box.innerHTML = (rr ? (WTR_IC[rr.kind] || "📅") + " <b>" + acEsc(wtrName(rr)) + "</b>" : "⏱️ <b>الوقت الافتراضي</b>") + " — الحضور " + acEsc(w.checkIn || "—") + " · الانصراف " + acEsc(w.checkOut || "—") +
+      "<br>📅 <b>" + acEsc(p.dayName || dayNameFromDate(d) || "") + "</b> — " + acEsc(p.hijri) + " — " + acEsc(d.split("-").reverse().join("/")) + " م";
+    document.getElementById("wemDate").value = d;
+  }
+  function wemSetDate(d) { const di = document.getElementById("workDateInput"); di.value = d; di.dispatchEvent(new Event("change")); }
+  function wemOpen() {
+    const m = document.getElementById("workEntryModal"), list = document.getElementById("workAttendanceList");
+    if (!document.getElementById("workDateInput").value) wemSetDate(schoolDayISO());
+    document.getElementById("workEntryBody").appendChild(list); wemInfo();
+    m.hidden = false; document.body.classList.add("wem-on");
+  }
+  function wemClose() {
+    const m = document.getElementById("workEntryModal"), list = document.getElementById("workAttendanceList");
+    document.getElementById("workTable").before(list); m.hidden = true; document.body.classList.remove("wem-on");
+  }
+  document.getElementById("workEntryBtn").addEventListener("click", wemOpen);
+  ["workEntryClose", "workEntryDone"].forEach(id => document.getElementById(id).addEventListener("click", wemClose));
+  document.getElementById("workEntryModal").addEventListener("click", e => { if (e.target.id === "workEntryModal") wemClose(); });
+  document.getElementById("wemDate").addEventListener("change", e => { if (e.target.value) wemSetDate(e.target.value); });
+  const wemStep = k => { const d0 = document.getElementById("workDateInput").value || todayISODate(), x = new Date(d0 + "T12:00:00");
+    for (let i = 0; i < 7; i++) { x.setDate(x.getDate() + k); const iso = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); if (x.getDay() !== 5 && x.getDay() !== 6) { wemSetDate(iso); return; } } };
+  document.getElementById("wemPrev").addEventListener("click", () => wemStep(-1));
+  document.getElementById("wemNext").addEventListener("click", () => wemStep(1));
   document.getElementById("openLineupTile").addEventListener("click", () => {
     const dateInput = document.getElementById("lineupDateInput");
     if (!dateInput.value) dateInput.value = schoolDayISO();
@@ -13836,7 +13889,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-30-03";
+window.APP_BUILD = "2026-11-30-04";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
