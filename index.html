@@ -89,6 +89,8 @@
   #workAttendanceView > #workAttendanceList, #lineupView > #lineupList, .detail > .dem-wrap { display: none; }
   #waitTableView > .detail-header { flex-wrap: wrap; gap: 6px; } #waitTableView > .detail-header h2 { white-space: nowrap; margin-left: auto; }
   #waitTableView > .detail-header .export-btn { width: auto; flex: none; font-size: 12.5px; padding: 6px 10px !important; white-space: nowrap; }
+  .wtp-foot { padding: 8px 10px; border-top: 1px solid var(--line); background: #fafcfb; } .wtp-foot .export-btn { width: 100%; }
+  .wtp-all { margin: 0 0 10px; }
   .wtp-nav { display: flex; gap: 6px; align-items: center; margin: 4px 0 6px; } .wtp-nav input { flex: 1; min-width: 0; }
   .wtp-nav button { border: 1px solid var(--line); background: #fff; color: #174a59; width: 40px; height: 40px; border-radius: 10px; font-size: 18px; cursor: pointer; flex: none; }
   .wtp-day { font-size: 13.5px; font-weight: 700; color: #174a59; margin: 0 0 8px; }
@@ -7483,6 +7485,22 @@ ${auto ? '<script>window.addEventListener("load", function () { var go = functio
     }).join("");
     return wpShellDoc(title + " - " + date, pages);
   }
+  // طباعة جدولين في الصفحة: ترويسة واحدة لكل صفحة، ولكل جدول عبارته ومعلمه الغائب
+  function wpDocHTML2(title, date, groups) {
+    const p = wpDateParts(date), pages = [];
+    for (let i = 0; i < groups.length; i += 2) pages.push(groups.slice(i, i + 2));
+    const one = g => {
+      const rows = g.records.map(r => `<tr><td class="c-p">${wpEsc(PERIODS[r.period - 1] || r.period)}</td><td class="c-cls">${wpEsc(r.className)}</td><td class="c-name">${wpEsc(r.subTeacher || "-")}</td><td class="c-sign">${wpEsc(wsLabel(date, r))}</td><td class="c-done"></td><td class="c-note"></td></tr>`).join("");
+      return `<div class="duo-blk"><div class="letter"><p class="salam">السلام عليكم ورحمة الله وبركاته</p><p class="to">إخواني المعلمين</p>
+        <p class="body">نظرًا ${kindVerb(g.kind || kindOf(g.records && g.records[0]))} الزميل المعلم ( <b>${wpEsc(g.absentTeacher)}</b> ) فقد تم تكليفكم بسد الحصص حسب الجدول التالي:</p></div>
+        <table class="grid"><thead><tr><th class="c-p">الحصة</th><th class="c-cls">الفصل</th><th class="c-name">المنتظر</th><th class="c-sign">التوقيع</th><th class="c-done">ما تم تنفيذه في الحصة</th><th class="c-note">ملاحظات</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    };
+    const css = `<style>.duo .letter{margin:4px 0 4px !important}.duo .letter p{margin:2px 0 !important;line-height:1.7 !important;font-size:14px !important}.duo .grid th,.duo .grid td{padding:4px 4px !important;font-size:12.5px !important}.duo-blk{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}.duo-blk + .duo-blk{border-top:1.5px dashed #9bb;padding-top:8px}.duo .sigs{margin-top:14px !important}</style>`;
+    const html = pages.map(pg => `<section class="page duo">${wpBandHTML()}<div class="when"><div><b>اليوم:</b> ${wpEsc(p.dayName)}</div><div><b>التاريخ:</b> ${wpEsc(p.hijri)}</div></div>
+      ${pg.map(one).join("")}
+      <div class="sigs"><div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">موسى آل ضاحي</div></div><div class="sig"><div class="t">مدير المدرسة</div><div class="n">موسى آل عبيد</div></div></div></section>`).join("");
+    return wpShellDoc(title + " - " + date, css + html, { fitOnePage: true });
+  }
   // صفحة عامة بالترويسة لأي محتوى (تقارير، جداول...)
   function wpGenericPage(title, innerHTML, date) {
     const p = wpDateParts(date || todayISODate());
@@ -13538,11 +13556,18 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const sheets = (data.assignmentSheets || []).filter(sh => sh.date === wtp.date && !sh.deleted).sort((a, b) => String(a.absentTeacher).localeCompare(String(b.absentTeacher), "ar"));
     const box = document.getElementById("wtpList");
     if (!sheets.length) { box.innerHTML = '<div class="empty-state">لا توجد جداول انتظار محفوظة لهذا اليوم.<br><small>لإعداد جدول اضغط «📝 إعداد جدول الانتظار».</small></div>'; return; }
-    box.innerHTML = sheets.map((sh, i) => { const recs = (sh.records || []).slice().sort((a, b) => a.period - b.period);
+    const grp = sh => ({ absentTeacher: sh.absentTeacher, kind: kindOf(sh), records: (sh.records || []).slice().sort((a, b) => a.period - b.period).map(r => Object.assign({}, r, { subTeacher: r.subTeacher || "" })) });
+    box.innerHTML = (sheets.length > 1 ? '<div class="export-row wtp-all"><button type="button" class="export-btn" id="wtpPrint2">🖨️ طباعة الكل — جدولان في الصفحة</button><button type="button" class="export-btn" id="wtpPrint1">🖨️ طباعة الكل — كل جدول في صفحة</button></div>' : "") +
+      sheets.map((sh, i) => { const recs = (sh.records || []).slice().sort((a, b) => a.period - b.period);
       return '<div class="wtp-card"><div class="wtp-h"><div><b>' + acEsc(sh.absentTeacher) + "</b><small>" + (kindOf(sh) === "permission" ? "مستأذن" : "غائب") + " — " + recs.length + " حصة</small></div>" +
         '<button type="button" class="export-btn" data-wtp-edit="' + i + '">✏️ تعديل</button></div>' +
         "<table><thead><tr><th>الحصة</th><th>الفصل</th><th>المنتظر</th></tr></thead><tbody>" +
-        recs.map(r => "<tr><td>" + acEsc(PERIODS[r.period - 1] || r.period) + "</td><td>" + acEsc(r.className) + "</td>" + (r.subTeacher ? "<td>" + acEsc(r.subTeacher) + "</td>" : '<td class="none">بدون منتظر</td>') + "</tr>").join("") + "</tbody></table></div>"; }).join("");
+        recs.map(r => "<tr><td>" + acEsc(PERIODS[r.period - 1] || r.period) + "</td><td>" + acEsc(r.className) + "</td>" + (r.subTeacher ? "<td>" + acEsc(r.subTeacher) + "</td>" : '<td class="none">بدون منتظر</td>') + "</tr>").join("") + "</tbody></table>" +
+        '<div class="wtp-foot"><button type="button" class="export-btn" data-wtp-print="' + i + '">🖨️ طباعة</button></div></div>'; }).join("");
+    box.querySelectorAll("[data-wtp-print]").forEach(b => b.addEventListener("click", () => { const sh = sheets[+b.dataset.wtpPrint]; if (sh) wpPrint("نموذج تكليف بحصص الانتظار", sh.date, [grp(sh)], "تكليف_انتظار_" + sh.absentTeacher); }));
+    const p1 = document.getElementById("wtpPrint1"), p2 = document.getElementById("wtpPrint2");
+    if (p1) p1.addEventListener("click", () => wpPrint("نموذج تكليف بحصص الانتظار", wtp.date, sheets.map(grp), "تكليف_انتظار"));
+    if (p2) p2.addEventListener("click", () => wpOpenDoc(wpDocHTML2("نموذج تكليف بحصص الانتظار", wtp.date, sheets.map(grp)), "تكليف_انتظار_" + wtp.date));
     box.querySelectorAll("[data-wtp-edit]").forEach(b => b.addEventListener("click", () => { const sh = sheets[+b.dataset.wtpEdit]; if (sh) { wtLoadSheet(sh); wtmOpen(); } }));
   }
   function wtmOpen() {
@@ -14032,7 +14057,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-30-08";
+window.APP_BUILD = "2026-11-30-09";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
