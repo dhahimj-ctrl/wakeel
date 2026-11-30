@@ -101,6 +101,17 @@
   .wtp-card table { width: 100%; border-collapse: collapse; font-size: 13.5px; } .wtp-card th, .wtp-card td { border-top: 1px solid var(--line); padding: 6px 8px; text-align: center; }
   .wtp-card th { background: #fafcfb; color: #174a59; font-size: 12.5px; } .wtp-card td.none { color: #b42318; font-weight: 700; }
   .hub-sec { font-size: 14px; font-weight: 800; color: #174a59; margin: 4px 2px 8px; }
+  #erSrcBox #erSIntroEdit { display: none !important; }
+  .er-home { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 12px; }
+  .er-big { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; border: 1.5px solid #c9dcd8; border-radius: 16px; background: linear-gradient(160deg, #fff, #eef6f4); padding: 16px 10px; cursor: pointer; font: inherit; color: #174a59; }
+  .er-big.up { background: linear-gradient(160deg, #fff, #fbf3e6); border-color: #e6cf9f; }
+  .er-big .ei { font-size: 34px; } .er-big b { font-size: 16px; } .er-big small { font-size: 12px; color: #66736f; line-height: 1.6; }
+  .er-big .count-pill { position: absolute; top: 8px; left: 8px; }
+  .er-back { border: 0; background: none; color: #1f5fa8; font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 4px 0; margin-bottom: 4px; }
+  .er-row { display: flex; gap: 6px; align-items: stretch; margin: 6px 0; } .er-row select { flex: 1 1 auto !important; min-width: 0; width: auto !important; } .er-row .er-rb { width: auto !important; flex: 0 0 auto !important; min-width: 0 !important; padding: 8px 14px !important; white-space: nowrap; }
+  .erc-form { display: flex; flex-direction: column; gap: 7px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+  .erc-form label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 700; color: #174a59; }
+  .erc-form input, .erc-form textarea { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }
   .qnav-ver { font-size: 11px; color: #889; text-align: center; padding: 6px 4px 2px; border-top: 1px dashed #ddd; margin-top: 4px; direction: rtl; }
   .pwa-help { position: fixed; inset: 0; background: rgba(15, 30, 35, .55); z-index: 99999; display: grid; place-items: center; padding: 18px; }
   .pwa-box { background: #FAF6EE; border-radius: 18px; padding: 18px 18px 14px; max-width: 380px; width: 100%; font-family: Tajawal, sans-serif; color: #174a59; text-align: right; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
@@ -1727,12 +1738,22 @@
     </div>
     <div class="detail-header"><h2>🗂️ السجلات الإلكترونية</h2></div>
     <div class="er-grid" id="erPlatform" hidden></div>
-    <div class="er-sec" style="display:flex; justify-content:space-between; align-items:center;"><span>📑 سجلات وكيل الشؤون التعليمية</span><span class="count-pill" id="erRegCount">0</span></div>
+    <div class="er-home" id="erHome">
+      <button type="button" class="er-big" id="erTilePlat"><span class="ei">📑</span><b>سجلات المنصة</b><small>تُجمع تلقائيًا من المنصة — تعديل الغلاف والتعريف، وعرض السجل</small></button>
+      <button type="button" class="er-big up" id="erTileUp"><span class="ei">📎</span><b>السجلات المرفوعة</b><small>سجلات بملفات Word وPDF وExcel ترفعها بنفسك</small><span class="count-pill" id="efCount2">0</span></button>
+    </div>
+    <div id="erPlatSec" hidden>
+      <button type="button" class="er-back" data-er-home>↩ السجلات الإلكترونية</button>
+      <div class="er-sec">📑 سجلات المنصة</div>
+      <div class="er-row"><button type="button" class="export-btn er-rb" id="erEditGo">✏️ تعديل</button><select class="select-styled" id="erEditSel"></select></div>
+      <div class="er-row"><button type="button" class="export-btn er-rb" id="erViewGo">👁️ عرض</button><select class="select-styled" id="erViewSel"></select></div>
+      <div style="display:none;">    <div class="er-sec" style="display:flex; justify-content:space-between; align-items:center;"><span>📑 سجلات وكيل الشؤون التعليمية</span><span class="count-pill" id="erRegCount">0</span></div>
     <div class="sched-hint" style="text-align:right;">اختر السجل من القائمة: سجلات تُجلب تلقائيًا من المنصة، أو سجلات تُعبّأ يدويًا وتُطبع بالترويسة.</div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin:8px 0;">
       <select class="select-styled" id="erNewType" style="flex:1; min-width:180px;"></select>
       <button class="export-btn" id="erNewBtn" style="display:none;">➕ إنشاء سجل</button>
     </div>
+      </div>
     <div id="erSrcBox" class="er-box" style="display:none; margin-bottom:10px;">
       <div class="er-box-h"><b id="erSrcTitle">السجل</b>
         <div class="er-acts"><button type="button" class="export-btn" data-act="print">🖨️ طباعة</button><button type="button" class="export-btn" data-act="pdf">📄 PDF</button><button type="button" class="export-btn" data-act="word">📝 Word</button></div>
@@ -1760,10 +1781,17 @@
       <div class="sched-hint" style="text-align:right;">عمود اسمه «التاريخ» يصبح خانة تاريخ، و«المعلم» قائمة بالمعلمين، و«التوقيع» يبقى فارغًا للتوقيع عند الطباعة.</div>
     </div>
     <div id="erRegList"></div>
+    </div>
 
-    <div class="er-sec" style="display:flex; justify-content:space-between; align-items:center;"><span>📎 الملفات المرفوعة (وورد · PDF · إكسل)</span><span class="count-pill" id="efCount">0</span></div>
+    <div id="erUpSec" hidden>
+    <button type="button" class="er-back" data-er-home>↩ السجلات الإلكترونية</button>
+    <div class="er-sec" style="display:flex; justify-content:space-between; align-items:center;"><span>📎 السجلات المرفوعة</span><span class="count-pill" id="efCount">0</span></div>
+    <div class="er-row"><button type="button" class="export-btn er-rb" id="efAddBtn" style="flex:1; background:#174a59; color:#fff; border-color:#174a59;">➕ إضافة سجل جديد</button></div>
+    <div class="er-row"><button type="button" class="export-btn er-rb" id="efViewGo">👁️ عرض</button><select class="select-styled" id="efViewSel"></select></div>
+    <div class="dem-wrap" id="efUpWrap">
     <div class="sched-hint" style="text-align:right;">تُحفظ الملفات في سحابة المنصة الخاصة بك (يلزم تسجيل الدخول)، بحد أقصى 15 ميجابايت للملف.</div>
     <div class="ef-up">
+      <label style="display:block; font-size:12.5px; font-weight:700; color:#174a59; margin-bottom:4px;">اسم السجل<input type="text" id="efReg" class="date-input" list="efRegList" placeholder="مثال: سجل الاجتماعات" style="width:100%; margin-top:3px;"><datalist id="efRegList"></datalist></label>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <select class="select-styled" id="efCat" style="flex:1; min-width:140px;">
           <option>عام</option><option>تعاميم وخطابات</option><option>خطط</option><option>تقارير</option><option>محاضر واجتماعات</option><option>جداول</option><option>نماذج</option><option>أخرى</option>
@@ -1774,8 +1802,10 @@
       <button class="export-btn" id="efUpload" style="width:100%;">⬆️ رفع الملفات</button>
       <div id="efProg" class="sched-hint" style="text-align:right; display:none;"></div>
     </div>
+    </div>
     <input type="text" id="efSearch" class="date-input" placeholder="🔎 بحث في الملفات" style="width:100%; margin:8px 0 4px;">
     <div id="efList"><div class="empty-state">—</div></div>
+    </div>
   </div>
 
   <div class="detail" id="erRegView">
@@ -3479,6 +3509,8 @@
     if (!out.approvers || typeof out.approvers !== "object" || Array.isArray(out.approvers)) out.approvers = {};
     if (!Array.isArray(out.taklifs)) out.taklifs = [];
     if (!Array.isArray(out.hudForms)) out.hudForms = [];
+    if (!out.erCovers || typeof out.erCovers !== "object" || Array.isArray(out.erCovers)) out.erCovers = {};
+    if (!Array.isArray(out.efRegs)) out.efRegs = [];
     if (!Array.isArray(out.adminStaff)) {
       out.adminStaff = [{ id: "as1", name: "موسى آل عبيد", role: "مدير المدرسة", civil: "", phone: "" }, { id: "as2", name: "موسى آل ضاحي", role: "وكيل الشؤون التعليمية", civil: "", phone: "" }];
       const ap = out.approvers.perm;
@@ -11644,6 +11676,7 @@ ${contentEl.innerHTML}
     if (data.teachers.includes(tv)) ts.value = tv;
     if (sel.value.startsWith("src:")) { erSIntroShow(); erSrcRender(); }
     erList(); showView("erec"); window.scrollTo(0, 0); efLoad();
+    erSection(document.getElementById("erPlatSec").hidden && document.getElementById("erUpSec").hidden ? "" : (document.getElementById("erUpSec").hidden ? "plat" : "up"));
   }
   function erList() {
     const L = erRegs().slice().sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -11672,7 +11705,7 @@ ${contentEl.innerHTML}
   // عرض التعريف على الشاشة كصفحة أولى مطابقة للطباعة (بالترويسة)
   function erIntroPaper(box, title, h) {
     box.innerHTML = "";
-    if (!h) return;
+    if (!h && !erCoverOf()) return;
     const fr = document.createElement("iframe");
     fr.className = "er-intro-paper"; fr.setAttribute("title", "تعريف السجل");
     fr.srcdoc = wpShellDoc(title, erIntroPage(title, h), { autoPrint: false });
@@ -11700,7 +11733,25 @@ ${contentEl.innerHTML}
   const erSIntroShow = erIntroWire("erS", () => (data.erIntro || {})[erIntroKey()] || "", h => { if (!data.erIntro || typeof data.erIntro !== "object") data.erIntro = {}; if (h) data.erIntro[erIntroKey()] = h; else delete data.erIntro[erIntroKey()]; }, () => { const S = ER_SRC[erIntroKey().slice(4)]; return S ? S.t : "السجل"; });
   const erMIntroShow = erIntroWire("erM", () => (erCur && erCur.intro) || "", h => { if (!erCur) return; if (h) erCur.intro = h; else delete erCur.intro; erCur.at = Date.now(); }, () => (erCur && erCur.title) || "السجل");
   // صفحة التعريف الأولى (مرة واحدة في بداية السجل)
-  const erIntroPage = (title, html) => html ? `<section class="page gen">${wpBandHTML()}<h2>${wpEsc(title)}</h2><style>.er-intro-print table{border-collapse:collapse;max-width:100%}.er-intro-print th,.er-intro-print td{color:inherit;background:transparent;border:1px solid #777;padding:4px 6px;text-align:inherit;font-size:inherit}.er-intro-print th{font-weight:700}.er-intro-print img{max-width:100%;height:auto}</style><div class="er-intro-print" style="font-size:14.5px; line-height:1.9;">${html}</div></section>` : "";
+  // غلاف السجل (يُطبع صفحةً أولى قبل التعريف)
+  const erCoverOf = () => { const k = erIntroKey(); return k && k.startsWith("src:") ? ((data.erCovers || {})[k] || null) : null; };
+  function erCoverPage(title, c) {
+    c = c === undefined ? erCoverOf() : c; if (!c) return "";
+    const ap = (data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية"), mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
+    return `<section class="page gen">${wpBandHTML()}<div style="min-height:780px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:18px; padding:20px;">
+      <div style="border:3px double #174a59; border-radius:18px; padding:46px 30px; width:86%;">
+        <div style="font-size:15px; color:#555;">مدرسة عطاء بن أبي رباح المتوسطة</div>
+        <div style="font-size:34px; font-weight:800; color:#174a59; margin:18px 0 10px; line-height:1.5;">${wpEsc(c.title || title)}</div>
+        ${c.sub ? '<div style="font-size:19px; color:#8a5200; font-weight:700;">' + wpEsc(c.sub) + "</div>" : ""}
+        ${c.year ? '<div style="font-size:17px; margin-top:16px;">' + wpEsc(c.year) + "</div>" : ""}
+        ${c.note ? '<div style="font-size:14.5px; margin-top:16px; white-space:pre-line; color:#333;">' + wpEsc(c.note) + "</div>" : ""}
+      </div>
+      <div style="display:flex; justify-content:space-around; width:86%; font-size:15px; margin-top:30px;">
+        <div><b style="color:#174a59;">إعداد</b><br>${wpEsc(c.by || ("وكيل الشؤون التعليمية / " + (ap ? ap.name : "موسى آل ضاحي")))}</div>
+        <div><b style="color:#174a59;">اعتماد</b><br>${wpEsc(c.appr || ("مدير المدرسة / " + (mp ? mp.name : "موسى آل عبيد")))}</div>
+      </div></div></section>`;
+  }
+  const erIntroPage = (title, html) => erCoverPage(title) + (html ? `<section class="page gen">${wpBandHTML()}<h2>${wpEsc(title)}</h2><style>.er-intro-print table{border-collapse:collapse;max-width:100%}.er-intro-print th,.er-intro-print td{color:inherit;background:transparent;border:1px solid #777;padding:4px 6px;text-align:inherit;font-size:inherit}.er-intro-print th{font-weight:700}.er-intro-print img{max-width:100%;height:auto}</style><div class="er-intro-print" style="font-size:14.5px; line-height:1.9;">${html}</div></section>` : "");
   // ===== تصدير PDF وWord =====
   const ER_PDF_LIB = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
   function erLoadPdfLib() {
@@ -12283,20 +12334,103 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     try {
       const snap = await efCol("items").get();
       efItems = []; snap.forEach(d => efItems.push(Object.assign({ id: d.id }, d.data())));
-      efItems.sort((a, b) => (b.at || 0) - (a.at || 0)); efRender();
+      efItems.sort((a, b) => (b.at || 0) - (a.at || 0)); efRender(); try { efFillSels(); } catch (x) {}
     } catch (e) { console.error("efLoad", e); box.innerHTML = '<div class="empty-state">تعذر تحميل الملفات — تحقق من الاتصال</div>'; }
   }
   function efRender() {
     document.getElementById("efCount").textContent = efItems.length;
-    const q = document.getElementById("efSearch").value.trim();
-    const L = efItems.filter(f => !q || (f.name + " " + (f.title || "") + " " + (f.cat || "")).includes(q));
+    const q = document.getElementById("efSearch").value.trim(), rsel = (document.getElementById("efViewSel") || {}).value || "";
+    const L = efItems.filter(f => (!rsel || efRegOf(f) === rsel) && (!q || (f.name + " " + (f.title || "") + " " + (f.cat || "") + " " + (f.reg || "")).includes(q)));
+    try { document.getElementById("efCount2").textContent = efItems.length; } catch (e) {}
     const box = document.getElementById("efList");
     if (!L.length) { box.innerHTML = '<div class="empty-state">' + (efItems.length ? "لا توجد نتائج" : "لا توجد ملفات مرفوعة بعد") + "</div>"; return; }
-    const cats = [...new Set(L.map(f => f.cat || "عام"))];
-    box.innerHTML = cats.map(c => '<div class="ef-cat">📁 ' + acEsc(c) + " (" + L.filter(f => (f.cat || "عام") === c).length + ")</div>" + L.filter(f => (f.cat || "عام") === c).map(f =>
+    const cats = [...new Set(L.map(efRegOf))];
+    box.innerHTML = cats.map(c => '<div class="ef-cat">📁 ' + acEsc(c) + " (" + L.filter(f => efRegOf(f) === c).length + ")</div>" + L.filter(f => efRegOf(f) === c).map(f =>
       '<div class="ef-item" data-id="' + acEsc(f.id) + '"><span class="fi">' + efIcon(f.name, f.type) + '</span><span class="ft"><b>' + acEsc(f.title || f.name) + "</b><small>" + (f.title ? acEsc(f.name) + " · " : "") + efSize(f.size || 0) + " · " + acEsc(ioStamp(f.at)) + '</small></span><button data-a="open">' + (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? "👁️ فتح" : "⬇️ تنزيل") + '</button><button class="del" data-a="del">🗑️</button></div>').join("")).join("");
   }
   document.getElementById("efSearch").addEventListener("input", efRender);
+  /* ===== السجلات الإلكترونية: قسمان (سجلات المنصة / السجلات المرفوعة) ===== */
+  function erSection(which) {
+    document.getElementById("erHome").hidden = !!which;
+    document.getElementById("erPlatSec").hidden = which !== "plat";
+    document.getElementById("erUpSec").hidden = which !== "up";
+    if (which === "plat") erFillSels(); if (which === "up") efFillSels();
+    window.scrollTo(0, 0);
+  }
+  document.getElementById("erTilePlat").addEventListener("click", () => erSection("plat"));
+  document.getElementById("erTileUp").addEventListener("click", () => erSection("up"));
+  document.querySelectorAll("[data-er-home]").forEach(b => b.addEventListener("click", () => { erEditClose(true); erSection(""); }));
+  function erFillSels() {
+    const src = document.getElementById("erNewType");
+    const es = document.getElementById("erEditSel"), ev = document.getElementById("erViewSel"), ec = es.value, vc = ev.value;
+    es.innerHTML = '<option value="">اختر السجل لتعديل غلافه وتعريفه</option>' + Object.keys(ER_SRC).map(k => '<option value="src:' + k + '">' + acEsc(ER_SRC[k].t) + ((data.erCovers || {})["src:" + k] ? " ✓" : "") + "</option>").join("");
+    ev.innerHTML = src.innerHTML.replace('<option value="">اختر</option>', '<option value="">اختر السجل لعرضه</option>');
+    es.value = ec; ev.value = vc || (src.value.startsWith("src:") ? src.value : "");
+  }
+  function erPick(v) { const src = document.getElementById("erNewType"); src.value = v; src.dispatchEvent(new Event("change")); }
+  document.getElementById("erViewSel").addEventListener("change", e => { erEditClose(true); erPick(e.target.value); if (e.target.value.startsWith("go:")) e.target.value = ""; });
+  document.getElementById("erViewGo").addEventListener("click", () => { const v = document.getElementById("erViewSel").value; if (!v) { showToast("اختر السجل من القائمة"); document.getElementById("erViewSel").focus(); return; } erPick(v); });
+  // نافذة التعديل: الغلاف + التعريف
+  const erEM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "erEditModal"; m.hidden = true;
+    m.innerHTML = '<div class="wem-box"><div class="wem-head"><div class="wem-top"><b id="erEMTitle">✏️ تعديل السجل</b><button type="button" class="wem-x" data-erem-close aria-label="إغلاق">✕</button></div><div class="wem-info">الغلاف يُطبع صفحةً أولى، ثم التعريف، ثم محتويات السجل.</div></div>' +
+      '<div class="wem-body"><div class="er-sec" style="margin-top:0;">🖼️ غلاف السجل</div><div class="erc-form">' +
+      '<label>عنوان الغلاف<input type="text" id="ercTitle"></label><label>عنوان فرعي (اختياري)<input type="text" id="ercSub" placeholder="مثال: الفصل الدراسي الأول"></label>' +
+      '<label>العام الدراسي<input type="text" id="ercYear" placeholder="مثال: العام الدراسي 1448هـ"></label><label>إعداد<input type="text" id="ercBy"></label><label>اعتماد<input type="text" id="ercAppr"></label>' +
+      '<label>ملاحظة تظهر في الغلاف (اختياري)<textarea id="ercNote" rows="2"></textarea></label>' +
+      '<div class="export-row"><button type="button" class="export-btn" id="ercSave">💾 حفظ الغلاف</button><button type="button" class="export-btn" id="ercDel">🗑️ حذف الغلاف</button><button type="button" class="export-btn" id="ercPrev">👁️ معاينة الغلاف</button></div></div>' +
+      '<div class="er-sec">📝 تعريف السجل</div><div id="erEMIntroHost"></div></div>' +
+      '<div class="wem-foot"><button type="button" class="export-btn" data-erem-close>✔️ تم — إغلاق</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-erem-close]")) erEditClose(); });
+    return m; })();
+  function erEditOpen(key) {
+    if (!key) { showToast("اختر السجل من القائمة"); document.getElementById("erEditSel").focus(); return; }
+    erPick(key);
+    const S = ER_SRC[key.slice(4)] || {}, c = (data.erCovers || {})[key] || {}, ap = (data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية"), mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
+    const hy = (wpDateParts(todayISODate()).hijri.match(/(\d{4})/) || [])[1];
+    document.getElementById("erEMTitle").textContent = "✏️ تعديل: " + (S.t || "السجل");
+    document.getElementById("ercTitle").value = c.title || S.t || "";
+    document.getElementById("ercSub").value = c.sub || "";
+    document.getElementById("ercYear").value = c.year || (hy ? "العام الدراسي " + hy + "هـ" : "");
+    document.getElementById("ercBy").value = c.by || ("وكيل الشؤون التعليمية / " + (ap ? ap.name : "موسى آل ضاحي"));
+    document.getElementById("ercAppr").value = c.appr || ("مدير المدرسة / " + (mp ? mp.name : "موسى آل عبيد"));
+    document.getElementById("ercNote").value = c.note || "";
+    document.getElementById("erEMIntroHost").appendChild(document.getElementById("erSIntro"));
+    erEM.hidden = false; document.body.classList.add("wem-on");
+  }
+  function erEditClose(silent) {
+    if (erEM.hidden) return;
+    const box = document.getElementById("erSrcBox"); box.querySelector(".er-box-h").after(document.getElementById("erSIntro"));
+    erEM.hidden = true; document.body.classList.remove("wem-on");
+    if (!silent) { erSIntroShow(); erFillSels(); }
+  }
+  document.getElementById("erEditSel").addEventListener("change", e => { if (e.target.value) erEditOpen(e.target.value); });
+  document.getElementById("erEditGo").addEventListener("click", () => erEditOpen(document.getElementById("erEditSel").value));
+  const ercVals = () => ({ title: document.getElementById("ercTitle").value.trim(), sub: document.getElementById("ercSub").value.trim(), year: document.getElementById("ercYear").value.trim(), by: document.getElementById("ercBy").value.trim(), appr: document.getElementById("ercAppr").value.trim(), note: document.getElementById("ercNote").value.trim() });
+  document.getElementById("ercSave").addEventListener("click", () => { const k = erIntroKey(); if (!k.startsWith("src:")) return; if (!data.erCovers || typeof data.erCovers !== "object") data.erCovers = {}; data.erCovers[k] = ercVals(); saveData(); erSIntroShow(); showToast("حُفظ غلاف السجل"); });
+  document.getElementById("ercDel").addEventListener("click", () => { const k = erIntroKey(); if (data.erCovers && data.erCovers[k]) { delete data.erCovers[k]; saveData(); erSIntroShow(); showToast("حُذف الغلاف"); } });
+  document.getElementById("ercPrev").addEventListener("click", () => { const k = erIntroKey(), S = ER_SRC[k.slice(4)] || {}; wpOpenDoc(wpShellDoc("غلاف " + (S.t || ""), erCoverPage(S.t || "", ercVals()), { autoPrint: false }), "غلاف_السجل"); });
+  // ===== السجلات المرفوعة =====
+  const efRegOf = f => f.reg || f.cat || "عام";
+  function efFillSels() {
+    const regs = [...new Set([...(data.efRegs || []), ...efItems.map(efRegOf)])].filter(Boolean).sort((a, b) => a.localeCompare(b, "ar"));
+    const sel = document.getElementById("efViewSel"), cur = sel.value;
+    sel.innerHTML = '<option value="">كل السجلات المرفوعة</option>' + regs.map(r => '<option value="' + acEsc(r) + '">' + acEsc(r) + " (" + efItems.filter(f => efRegOf(f) === r).length + ")</option>").join("");
+    sel.value = regs.includes(cur) ? cur : "";
+    document.getElementById("efRegList").innerHTML = regs.map(r => '<option value="' + acEsc(r) + '">').join("");
+    document.getElementById("efCount2").textContent = efItems.length;
+  }
+  document.getElementById("efViewSel").addEventListener("change", efRender);
+  document.getElementById("efViewGo").addEventListener("click", efRender);
+  const efM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "efUpModal"; m.hidden = true;
+    m.innerHTML = '<div class="wem-box"><div class="wem-head"><div class="wem-top"><b>➕ إضافة سجل جديد</b><button type="button" class="wem-x" data-efm-close aria-label="إغلاق">✕</button></div><div class="wem-info">اكتب اسم السجل (أو اختر سجلًا موجودًا لإضافة ملفات إليه)، ثم اختر الملفات واضغط «رفع الملفات».</div></div><div class="wem-body"></div><div class="wem-foot"><button type="button" class="export-btn" data-efm-close>إغلاق</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-efm-close]")) efUpClose(); });
+    return m; })();
+  function efUpOpen() { efFillSels(); efM.querySelector(".wem-body").appendChild(document.getElementById("efUpWrap")); efM.hidden = false; document.body.classList.add("wem-on"); }
+  function efUpClose() { if (efM.hidden) return; document.getElementById("efSearch").before(document.getElementById("efUpWrap")); efM.hidden = true; document.body.classList.remove("wem-on"); efFillSels(); efRender(); }
+  document.getElementById("efAddBtn").addEventListener("click", efUpOpen);
+
   document.getElementById("efFile").addEventListener("change", e => {
     const fs = [...e.target.files]; document.getElementById("efPickTx").textContent = fs.length ? "📎 " + fs.map(f => f.name).join("، ") : "📂 اختر ملفًا أو أكثر (Word / PDF / Excel)";
   });
@@ -12309,7 +12443,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const big = files.find(f => f.size > EF_MAX); if (big) { showToast("الملف أكبر من 15 ميجابايت: " + big.name); return; }
     const btn = document.getElementById("efUpload"), prog = document.getElementById("efProg");
     btn.disabled = true; prog.style.display = "";
-    const cat = document.getElementById("efCat").value, title = document.getElementById("efTitle").value.trim();
+    const cat = document.getElementById("efCat").value, title = document.getElementById("efTitle").value.trim(), reg = document.getElementById("efReg").value.trim();
+    if (!reg) { showToast("اكتب اسم السجل أولاً"); document.getElementById("efReg").focus(); return; }
+    if (!Array.isArray(data.efRegs)) data.efRegs = []; if (!data.efRegs.includes(reg)) { data.efRegs.push(reg); saveData(); }
     try {
       for (let k = 0; k < files.length; k++) {
         const f = files[k], b64 = await efRead(f), n = Math.max(1, Math.ceil(b64.length / EF_CHUNK));
@@ -12318,11 +12454,12 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
           prog.textContent = "⬆️ جاري رفع «" + f.name + "» (" + (k + 1) + "/" + files.length + ") — " + Math.round((i / n) * 100) + "%";
           await efCol("chunks").doc(id + "_" + i).set({ d: b64.slice(i * EF_CHUNK, (i + 1) * EF_CHUNK) });
         }
-        const meta = { name: f.name, type: f.type || "", size: f.size, chunks: n, cat, title: files.length === 1 ? title : "", at: Date.now() };
+        const meta = { name: f.name, type: f.type || "", size: f.size, chunks: n, cat, reg, title: files.length === 1 ? title : "", at: Date.now() };
         await efCol("items").doc(id).set(meta);
         efItems.unshift(Object.assign({ id }, meta)); efRender();
       }
-      showToast("✅ تم رفع " + (files.length === 1 ? "الملف" : files.length + " ملفات"));
+      showToast("✅ تم رفع " + (files.length === 1 ? "الملف" : files.length + " ملفات") + " في سجل «" + reg + "»");
+      document.getElementById("efViewSel").value = reg; efUpClose();
       inp.value = ""; document.getElementById("efTitle").value = ""; document.getElementById("efPickTx").textContent = "📂 اختر ملفًا أو أكثر (Word / PDF / Excel)";
     } catch (e) { console.error("efUpload", e); showToast("تعذر رفع الملف — تحقق من الاتصال وحاول مرة أخرى"); }
     btn.disabled = false; prog.style.display = "none";
@@ -12672,6 +12809,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     try { const lm = document.getElementById("lineupEntryModal"); if (lm && !lm.hidden) lemClose(); } catch (e) {}
     try { Object.values(DEM).forEach(x => { if (x.isOpen()) x.close(); }); } catch (e) {}
     try { if (!ioModal.hidden) ioModalClose(); } catch (e) {}
+    try { erEditClose(true); efUpClose(); } catch (e) {}
     try { const tm = document.getElementById("wtEntryModal"); if (tm && !tm.hidden && view !== "waitTable") wtmClose(); } catch (e) {}
     document.getElementById("homeView").classList.toggle("hidden", view !== "home");
     document.getElementById("teachersView").classList.toggle("active", view === "teachers");
@@ -14095,7 +14233,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-11-30-11";
+window.APP_BUILD = "2026-12-01-01";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
