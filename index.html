@@ -2477,6 +2477,10 @@
         <select id="ioTeacher" class="select-styled"></select>
       </div>
       <div class="field" style="margin-bottom:10px;">
+        <label for="ioFull">الاسم الرباعي (يُحفظ ويظهر تلقائيًا، ويمكن تعديله)</label>
+        <input type="text" id="ioFull" class="date-input full-name" style="width:100%;" placeholder="اكتب الاسم الرباعي للمعلم">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
         <label for="ioCivil">السجل المدني (يظهر تلقائيًا عند اختيار المعلم)</label>
         <input type="text" id="ioCivil" class="date-input" inputmode="numeric" maxlength="10" style="width:100%; letter-spacing:1px;" placeholder="—">
         <div class="wc-hijri" id="ioCivilH"></div>
@@ -2587,6 +2591,10 @@
         <select id="alTeacher" class="select-styled"></select>
       </div>
       <div class="field" style="margin-bottom:10px;">
+        <label for="alFull">الاسم الرباعي (يُحفظ ويظهر تلقائيًا، ويمكن تعديله)</label>
+        <input type="text" id="alFull" class="date-input full-name" style="width:100%;" placeholder="اكتب الاسم الرباعي للمعلم">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
         <label for="alCivil">السجل المدني (يظهر تلقائيًا عند اختيار المعلم)</label>
         <input type="text" id="alCivil" class="date-input" inputmode="numeric" maxlength="10" style="width:100%; letter-spacing:1px;" placeholder="—">
         <div class="wc-hijri" id="alInfo"></div>
@@ -2668,6 +2676,10 @@
       <div class="field" style="margin-bottom:10px;">
         <label for="tkTeacher">المعلم المكلف</label>
         <select id="tkTeacher" class="select-styled"></select>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="tkFull">الاسم الرباعي (يُحفظ ويظهر تلقائيًا، ويمكن تعديله)</label>
+        <input type="text" id="tkFull" class="date-input full-name" style="width:100%;" placeholder="اكتب الاسم الرباعي للمعلم">
       </div>
       <div class="field" style="margin-bottom:10px;">
         <label for="tkDate">التاريخ</label>
@@ -3604,6 +3616,7 @@
     if (!Array.isArray(out.waitUncovered)) out.waitUncovered = [];
     if (!Array.isArray(out.dutyTemplates)) out.dutyTemplates = [];
     if (!out.teacherCivil || typeof out.teacherCivil !== "object") out.teacherCivil = {};
+    if (!out.teacherFull || typeof out.teacherFull !== "object") out.teacherFull = {};
     if (!Array.isArray(out.officialInq)) out.officialInq = [];
     if (!Array.isArray(out.officialAlerts)) out.officialAlerts = [];
     if (!out.waitSigns || typeof out.waitSigns !== "object" || Array.isArray(out.waitSigns)) out.waitSigns = {};
@@ -3825,6 +3838,7 @@
       data.teacherPhones[newName] = data.teacherPhones[oldName];
       delete data.teacherPhones[oldName];
     }
+    if (data.teacherFull && data.teacherFull[oldName] !== undefined) { data.teacherFull[newName] = data.teacherFull[oldName]; delete data.teacherFull[oldName]; }
     if (data.teacherCivil && data.teacherCivil[oldName] !== undefined) {
       data.teacherCivil[newName] = data.teacherCivil[oldName];
       delete data.teacherCivil[oldName];
@@ -10534,7 +10548,9 @@ ${contentEl.innerHTML}
   function ioDateList() {
     const out = [], base = new Date(todayISODate() + "T12:00:00");
     const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    for (let i = -60; i <= 14; i++) { const d = new Date(base); d.setDate(d.getDate() + i); const v = iso(d); if (dayNameFromDate(v)) out.push(v); }
+    // من بداية العام الدراسي (منتصف أغسطس ≈ ربيع الأول) أو 60 يومًا للخلف أيهما أبعد، وحتى 14 يومًا للأمام
+    const ys = new Date(base.getMonth() >= 7 ? base.getFullYear() : base.getFullYear() - 1, 7, 16, 12), back = Math.max(60, Math.round((base - ys) / 864e5));
+    for (let i = -back; i <= 14; i++) { const d = new Date(base); d.setDate(d.getDate() + i); const v = iso(d); if (dayNameFromDate(v)) out.push(v); }
     return out.reverse();
   }
   function ioFillDates() {
@@ -10550,10 +10566,20 @@ ${contentEl.innerHTML}
     sel.innerHTML = '<option value="">اختيار</option>' + abs.map(t => ioOpt(t, t + "  (غائب في هذا اليوم)")).join("") + rest.map(t => ioOpt(t, t)).join("");
     sel.value = [...sel.options].some(o => o.value === cur) ? cur : "";
   }
+  // الاسم الرباعي للمعلم: يُحفظ مرة ويظهر تلقائيًا في المسائلات والتنبيهات والتكليفات
+  function tFull(name) { return (name && (data.teacherFull || {})[name]) || name || ""; }
+  function withFull(v) { if (!v || !v.teacher) return v; return Object.assign({}, v, { teacher: v.fullName || tFull(v.teacher) }); }
+  function fullBind(pre) {
+    const sel = document.getElementById(pre + "Teacher"), inp = document.getElementById(pre + "Full");
+    const fill = () => { const t = sel.value; inp.value = t ? ((data.teacherFull || {})[t] || "") : ""; inp.placeholder = t ? "اكتب الاسم الرباعي لـ " + t : "اختر المعلم أولاً"; };
+    sel.addEventListener("change", fill);
+    inp.addEventListener("change", () => { const t = sel.value; if (!t) return; const val = inp.value.trim().replace(/\s+/g, " "); inp.value = val; if (!data.teacherFull) data.teacherFull = {}; if (val && val !== t) data.teacherFull[t] = val; else delete data.teacherFull[t]; saveData(); showToast(val ? "حُفظ الاسم الرباعي — سيظهر تلقائيًا مستقبلاً" : "حُذف الاسم الرباعي"); try { inp.dispatchEvent(new Event("fullsaved", { bubbles: true })); } catch (e) {} });
+    return fill;
+  }
   function ioVals() {
     const date = ioEl("ioDate").value, p = date ? wpDateParts(date) : null;
     return {
-      type: ioEl("ioType").value, teacher: ioEl("ioTeacher").value,
+      type: ioEl("ioType").value, teacher: ioEl("ioTeacher").value, fullName: ioEl("ioTeacher").value ? ioEl("ioFull").value.trim() : "",
       civil: ackNormCivil(ioEl("ioCivil").value),
       day: ioEl("ioDay").value || (p && p.dayName) || "",
       hijri: p ? p.hijri : "", greg: date ? ioGreg(date) : "",
@@ -10724,7 +10750,8 @@ ${contentEl.innerHTML}
   }
 
   function ioPrintRec(v, asPage, draft) {
-    if (!draft && v && v.editAt && v.savedSnap) v = Object.assign({}, v.savedSnap, { id: v.id });
+    if (!draft && v && v.editAt && v.savedSnap) v = Object.assign({}, v.savedSnap, { id: v.id, fullName: v.savedSnap.fullName || v.fullName });
+    v = withFull(v);
     const T = Object.assign({}, IO_TYPES[v.type] || { cls: false }, { title: ioTitleOf(v) }), body = v.body || "";
     const rsrc = v.replyAt ? v : (data.officialInq || []).find(x => x.id === (v.id || ioCurId));
     const rp = rsrc && rsrc.replyAt ? rsrc : null;
@@ -10782,6 +10809,7 @@ ${contentEl.innerHTML}
   });
   ["ioTime", "ioClass", "ioAbsent", "ioGClass", "ioSubject", "ioExam", "ioCount", "ioPurpose"].forEach(id => ioEl(id).addEventListener("change", () => ioSync(true)));
   ioEl("ioPeriod").addEventListener("change", () => { ioAutoClass(); ioSync(true); });
+  const ioFullFill = fullBind("io");
   ioEl("ioTeacher").addEventListener("change", () => { ioEl("ioCivil").value = (data.teacherCivil || {})[ioEl("ioTeacher").value] || ""; ioAutoClass(); ioFillAbsent(); ioPrefillTime(); ioSync(true); });
   ioEl("ioCivil").addEventListener("change", () => {
     const t = ioEl("ioTeacher").value, c = ackNormCivil(ioEl("ioCivil").value);
@@ -10800,7 +10828,7 @@ ${contentEl.innerHTML}
     ioCurId = "";
     linkFiles.inq = []; ioEl("ioFiles").value = ""; ioEl("ioFilesInfo").textContent = "";
     ["ioType", "ioTeacher", "ioCivil", "ioDay", "ioPeriod", "ioClass", "ioTime", "ioAbsent", "ioBody", "ioSubject", "ioGClass", "ioExam", "ioCount", "ioPurpose"].forEach(id => ioEl(id).value = "");
-    ioFillDates(); ioEl("ioDate").value = ""; ioFillAbsent(); ioSync(true); ioEditNote();
+    ioFillDates(); ioEl("ioDate").value = ""; ioFillAbsent(); ioSync(true); ioEditNote(); ioEl("ioFull").value = "";
   }
   function ioLoad(id) {
     const r = (data.officialInq || []).find(x => x.id === id); if (!r) return;
@@ -10808,6 +10836,7 @@ ${contentEl.innerHTML}
     ioEl("ioType").value = r.type || "";
     ioEl("ioTeacher").value = data.teachers.includes(r.teacher) ? r.teacher : "";
     ioEl("ioCivil").value = r.civil || "";
+    ioEl("ioFull").value = r.fullName || (tFull(r.teacher) !== r.teacher ? tFull(r.teacher) : "");
     ioEl("ioDay").value = r.day || ""; ioFillDates();
     if (r.dateIso && ![...ioEl("ioDate").options].some(o => o.value === r.dateIso)) ioEl("ioDate").insertAdjacentHTML("beforeend", ioOpt(r.dateIso, (r.hijri || "") + "  —  " + (r.greg || "")));
     ioEl("ioDate").value = r.dateIso || "";
@@ -10935,7 +10964,7 @@ ${contentEl.innerHTML}
   }
   function alVals() {
     const d = alEl("alDate").value, p = d ? wpDateParts(d) : null, t = alEl("alType").value;
-    const v = { type: t, typeName: t ? AL_TYPES[t][0] : "", teacher: alEl("alTeacher").value, civil: ackNormCivil(alEl("alCivil").value),
+    const v = { type: t, typeName: t ? AL_TYPES[t][0] : "", teacher: alEl("alTeacher").value, fullName: alEl("alTeacher").value ? alEl("alFull").value.trim() : "", civil: ackNormCivil(alEl("alCivil").value),
       day: alEl("alDay").value || (p && p.dayName) || "", dateIso: d, hijri: p ? p.hijri : "", greg: d ? ioGreg(d) : "",
       body: alEl("alBody").value.trim(), prev: alPrevCount() };
     if (isLH(t)) { v.lateRows = alLate.map(r => Object.assign({}, r)); v.lateTotal = alLateTotal(); v.lateFrom = alEl("alLFrom").value; v.lateTo = alEl("alLTo").value; }
@@ -10982,6 +11011,7 @@ ${contentEl.innerHTML}
     r[key + "At"] = Date.now(); r[key + "Count"] = (r[key + "Count"] || 0) + 1; saveData(); alRenderSaved();
   }
   function alPrintLate(v) {
+    v = withFull(v);
     const title = v.typeName || "التنبيه الأول عن ساعات التأخير";
     const B = "border:1.5px solid #174a59; padding:7px 6px; text-align:center; font-size:15px;";
     const H = B + " background:#174a59; color:#fff; font-weight:700;";
@@ -11011,6 +11041,7 @@ ${contentEl.innerHTML}
   const AL_SHORT = { late: "التأخر" };
   function alTitle(v) { const t = AL_SHORT[v.type] || v.typeName || ""; return "خطاب تنبيه" + (t ? " - " + t : ""); }
   function alPrintRec(v) {
+    v = withFull(v);
     if (isLH(v.type)) return alPrintLate(v);
     const title = alTitle(v);
     const B = "border:1.5px solid #174a59; padding:8px 6px; text-align:center; font-size:15px;";
@@ -11059,12 +11090,12 @@ ${contentEl.innerHTML}
     linkFiles.alert = []; alEl("alFiles").value = ""; alEl("alFilesInfo").textContent = "";
     ["alType", "alTeacher", "alCivil", "alDay", "alBody", "alLFrom", "alLTo"].forEach(id => alEl(id).value = "");
     alLate = []; alLateRender();
-    alFillDates(); alEl("alDate").value = ""; alSync(true); alEditNote();
+    alFillDates(); alEl("alDate").value = ""; alSync(true); alEditNote(); alEl("alFull").value = "";
   }
   function alLoad(id) {
     const r = (data.officialAlerts || []).find(x => x.id === id); if (!r) return;
     alCurId = r.id; alEl("alType").value = r.type || ""; alEl("alTeacher").value = data.teachers.includes(r.teacher) ? r.teacher : "";
-    alEl("alCivil").value = r.civil || ""; alEl("alDay").value = r.day || ""; alFillDates();
+    alEl("alCivil").value = r.civil || ""; alEl("alFull").value = r.fullName || (tFull(r.teacher) !== r.teacher ? tFull(r.teacher) : ""); alEl("alDay").value = r.day || ""; alFillDates();
     if (r.dateIso && ![...alEl("alDate").options].some(o => o.value === r.dateIso)) alEl("alDate").insertAdjacentHTML("beforeend", ioOpt(r.dateIso, (r.hijri || "") + "  —  " + (r.greg || "")));
     alEl("alLFrom").value = r.lateFrom || ""; alEl("alLTo").value = r.lateTo || ""; alLate = (r.lateRows || []).map(x => Object.assign({}, x)); alLateHints(); alLateRender();
     alEl("alDate").value = r.dateIso || ""; alSync(false); alEl("alBody").value = r.body || ""; alEditNote(); window.scrollTo(0, 0);
@@ -11133,6 +11164,7 @@ ${contentEl.innerHTML}
     if (el.dataset.f !== "note") setTimeout(() => { alLateRender(); alSync(true); }, 0);
   });
   alEl("alLateRows").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (!b) return; alLate.splice(Number(b.dataset.del), 1); alLateRender(); alSync(true); });
+  const alFullFill = fullBind("al");
   alEl("alTeacher").addEventListener("change", () => { alEl("alCivil").value = (data.teacherCivil || {})[alEl("alTeacher").value] || ""; if (isLH(alEl("alType").value)) alLateLoad(); alSync(true); });
   alEl("alCivil").addEventListener("change", () => {
     const t = alEl("alTeacher").value, c = ackNormCivil(alEl("alCivil").value); alEl("alCivil").value = c;
@@ -11251,6 +11283,7 @@ ${contentEl.innerHTML}
     return cv;
   }
   function ioDocSpec(v) {
+    v = withFull(v);
     const T = Object.assign({}, IO_TYPES[v.type] || { cls: false });
     const cells = [["اليوم", v.day], ["التاريخ", v.hijri ? v.hijri + "\n" + (v.greg || "") : ""]];
     if (T.cls) cells.push(["الحصة", v.period], ["الفصل", v.cls]);
@@ -11269,6 +11302,7 @@ ${contentEl.innerHTML}
     ] };
   }
   function alDocSpec(v) {
+    v = withFull(v);
     const dots = "...................";
     if (isLH(v.type)) {
       const rows = alLateInc(v.lateRows), tot = alMinSum(rows), rng = alLateRange(v);
@@ -11328,6 +11362,7 @@ ${contentEl.innerHTML}
     } catch (e) { console.error(e); linkFiles[kind] = []; input.value = ""; info.textContent = "تعذر قراءة الملفات"; }
   }
   function linkBody(kind, r) {
+    if (kind === "inq" || kind === "alert" || kind === "taklif") r = withFull(r);
     const lines = [];
     if (kind === "hud") return "المكرم المعلم / " + r.teacher + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nنأمل تعبئة محضر واقعة عدم تسجيل حضوركم في نظام «حضوري» ليوم " + (r.day || "") + " " + (r.hijri || "") + "، وذلك باختيار سبب عدم التسجيل، وإدخال وقت حضوركم الفعلي للمدرسة، ثم التوقيع داخل المربع.\n\nإفادة المعلم: " + HUD_DECL;
     if (kind === "taklif") return "المكرم المعلم / " + r.teacher + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\n" + (r.body || "") + "\n\nشاكرين لكم تعاونكم، والله يحفظكم ويرعاكم.\n\nنأمل الاطلاع على التكليف المرفق، والتوقيع داخل المربع ثم اختيار «تم العلم والتوقيع».";
@@ -13047,7 +13082,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
   function tkPrint() {
     const subject = document.getElementById("tkSubject").value.trim();
-    const teacher = document.getElementById("tkTeacher").value;
+    const tSel = document.getElementById("tkTeacher").value, teacher = tSel ? (document.getElementById("tkFull").value.trim() || tFull(tSel)) : "";
     const body = document.getElementById("tkBody").value.trim();
     const date = document.getElementById("tkDate").value || todayISODate();
     if (!subject) { showToast("اكتب الموضوع أولاً"); document.getElementById("tkSubject").focus(); return; }
@@ -13070,14 +13105,14 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("tkDate").addEventListener("change", tkDateHint);
   document.getElementById("tkPrint").addEventListener("click", tkPrint);
   document.getElementById("tkClear").addEventListener("click", () => {
-    ["tkSubject", "tkTeacher"].forEach(id => document.getElementById(id).value = "");
+    ["tkSubject", "tkTeacher", "tkFull"].forEach(id => document.getElementById(id).value = "");
     document.getElementById("tkBody").value = TK_DEFAULT_BODY;
     document.getElementById("tkDate").value = schoolDayISO(); tkDateHint();
   });  /* ===== مسار اعتماد التكليف: الوكيل ← المدير ← المعلم (توقيع داخل مربع) ===== */
   let tkCurId = "";
   const tkCur = () => tkCurId && (data.taklifs || []).find(x => x.id === tkCurId);
   function tkCollect() {
-    return { subject: document.getElementById("tkSubject").value.trim(), teacher: document.getElementById("tkTeacher").value, body: document.getElementById("tkBody").value.trim(), date: document.getElementById("tkDate").value || todayISODate() };
+    return { subject: document.getElementById("tkSubject").value.trim(), teacher: document.getElementById("tkTeacher").value, fullName: document.getElementById("tkTeacher").value ? document.getElementById("tkFull").value.trim() : "", body: document.getElementById("tkBody").value.trim(), date: document.getElementById("tkDate").value || todayISODate() };
   }
   const tkSigned = r => ({ dep: !!(r.apprAt && r.apprSigned), mgr: !!(r.mgrAt && r.mgrSigned), tch: !!r.teacherSig });
   function tkSave() {
@@ -13088,7 +13123,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     let r = tkCur();
     const p = wpDateParts(v.date);
     if (r) {
-      const changed = r.subject !== v.subject || r.teacher !== v.teacher || r.body !== v.body || r.date !== v.date;
+      const changed = r.subject !== v.subject || r.teacher !== v.teacher || (r.fullName || "") !== (v.fullName || "") || r.body !== v.body || r.date !== v.date;
       if (changed && (apprAllIds(r).length || linkIds(r).length)) {
         if (!confirm("تعديل التكليف بعد إرسال روابطه يلغي التوقيعات الحالية، ويلزم إعادة إرساله للوكيل ثم المدير ثم المعلم. متابعة؟")) return null;
         r.prevRounds = (r.prevRounds || []).concat([{ at: Date.now(), ids: linkIds(r), appr: apprIds(r, "dep"), mgr: apprIds(r, "mgr") }]);
@@ -13102,6 +13137,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     saveData(); tkRender(); return r;
   }
   function tkDocSpec(r) {
+    r = withFull(r);
     const ap = (data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية"), mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
     return { title: r.subject, dateIso: r.date, blocks: [
       { t: "text", text: "المكرم المعلم / " + r.teacher + "   وفقه الله", font: "700 31px " },
@@ -13114,6 +13150,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function tkFiles(r) { try { const cv = docCanvas(tkDocSpec(r)); return [{ name: "تكليف.jpg", type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.8).split(",")[1] }]; } catch (e) { console.error(e); return []; } }
   const tkSigImg = s => s ? '<img src="' + s + '" alt="توقيع" style="height:46px; vertical-align:middle;">' : "....................";
   function tkPrintRec(r) {
+    r = withFull(r);
     const ap = (data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية"), mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
     const teacher = r.teacher, body = r.body;
     const name = teacher ? "<b>" + wpEsc(teacher) + "</b>" : '<span style="display:inline-block;min-width:55%;border-bottom:1.5px dotted #174a59;">&nbsp;</span>';
@@ -13168,10 +13205,11 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const r = (data.taklifs || []).find(x => x.id === id); if (!r) return;
     tkCurId = r.id;
     const sel = document.getElementById("tkTeacher"); if (r.teacher && ![...sel.options].some(o => o.value === r.teacher)) sel.insertAdjacentHTML("beforeend", '<option value="' + acEsc(r.teacher) + '">' + acEsc(r.teacher) + "</option>");
-    document.getElementById("tkSubject").value = r.subject; sel.value = r.teacher; document.getElementById("tkBody").value = r.body; document.getElementById("tkDate").value = r.date; tkDateHint();
+    document.getElementById("tkSubject").value = r.subject; sel.value = r.teacher; document.getElementById("tkFull").value = r.fullName || (tFull(r.teacher) !== r.teacher ? tFull(r.teacher) : ""); document.getElementById("tkBody").value = r.body; document.getElementById("tkDate").value = r.date; tkDateHint();
     tkRender(); window.scrollTo(0, 0);
   }
   document.getElementById("tkSave").addEventListener("click", () => { const isNew = !tkCur(); if (tkSave()) showToast(isNew ? "حُفظ التكليف — أرسله الآن لوكيل الشؤون التعليمية" : "حُفظ التكليف"); });
+  const tkFullFill = fullBind("tk");
   document.getElementById("tkNew").addEventListener("click", () => { tkCurId = ""; document.getElementById("tkClear").click(); tkRender(); });
   document.getElementById("tkSaved").addEventListener("click", e => {
     const b = e.target.closest("[data-tk]"); if (!b) return;
@@ -14625,7 +14663,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-01-09";
+window.APP_BUILD = "2026-12-01-11";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
