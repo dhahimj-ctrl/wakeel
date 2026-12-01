@@ -108,7 +108,7 @@
   .cv-gen { width: auto !important; flex: none; padding: 6px 12px !important; background: linear-gradient(135deg, #7c3aed, #2563eb) !important; color: #fff !important; border: 0 !important; }
   .cv-tw { overflow-x: auto; } .cv-t { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; } .cv-t th { background: #1f7a4d; color: #fff; padding: 5px 3px; } .cv-t td { border-top: 1px solid var(--line); padding: 3px; text-align: center; }
   .cv-t td.cv-it { text-align: right; padding: 4px 6px; } .cv-t td.cv-n { color: #889; width: 22px; }
-  .cv-r { display: inline-flex; cursor: pointer; } .cv-r input { display: none; } .cv-r span { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #c9dcd8; display: grid; place-items: center; font-weight: 700; color: #66736f; font-size: 12px; }
+  .cv-r { display: inline-flex; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; } .cv-r input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; } .cv-r span { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #c9dcd8; display: grid; place-items: center; font-weight: 700; color: #66736f; font-size: 12px; }
   .cv-r input:checked + span { background: #174a59; color: #fff; border-color: #174a59; }
   .cv-score { margin: 8px 0; font-size: 14px; color: #174a59; text-align: center; background: #eef6f4; border-radius: 10px; padding: 7px; }
   .cv-fb { margin-bottom: 8px; } .cv-fbh { font-weight: 800; text-align: center; padding: 5px; border-radius: 9px 9px 0 0; font-size: 13.5px; color: #111; } .cv-fb textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 13.5px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 9px 9px; padding: 7px; }
@@ -118,7 +118,11 @@
   .cv-clr { position: absolute; top: 4px; left: 4px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font: inherit; font-size: 11.5px; padding: 2px 8px; cursor: pointer; }
   .cv-foot { display: flex; gap: 6px; } .cv-foot .export-btn { flex: 1; }
   .cv-item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 8px 10px; margin: 6px 0; } .cv-item > div:first-child { flex: 1; min-width: 0; font-size: 14px; color: #174a59; }
+  .er-oldv { background: #fff7e6; border: 1px solid #f1d39a; border-radius: 12px; padding: 10px; margin: 8px 0; line-height: 2; color: #6b4a00; font-weight: 700; } .er-oldv[hidden] { display: none; }
   .cv-fold { border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; margin: 6px 0; padding: 4px 8px; } .cv-fold summary { cursor: pointer; font-weight: 800; color: #174a59; padding: 6px 2px; }
+  .cv-item { flex-wrap: wrap; } .cv-lk { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-start; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
+  .cv-lk button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #174a59; }
+  .cv-lk .cv-appr { background: #1f7a4d; color: #fff; border-color: #1f7a4d; } .cv-ok { color: #1f7a4d; font-weight: 800; font-size: 13.5px; }
   .cv-item.pend { background: #fffaf0; border-style: dashed; } .cv-wait { font-size: 12px; font-weight: 700; color: #8a5200; white-space: nowrap; }
   .cv-item small { display: block; color: #66736f; font-size: 12px; } .cv-pct { font-weight: 800; color: #1f7a4d; } .cv-acts { display: flex; gap: 4px; } .cv-acts button { border: 1px solid var(--line); background: #f7fbfa; border-radius: 8px; padding: 4px 7px; cursor: pointer; }
   .er-home { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 12px; }
@@ -716,7 +720,7 @@
   .vf-info { background: #eef6f4; border-radius: 10px; padding: 8px 10px; font-size: 15px; color: #174a59; }
   .vf-sec { font-weight: 800; color: #174a59; margin: 14px 0 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 15px; }
   .vf-tw { overflow-x: auto; } .vf-t { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; } .vf-t th { background: #1f7a4d; color: #fff; padding: 5px 2px; } .vf-t td { border-top: 1px solid #e3e3e3; padding: 3px 1px; text-align: center; } .vf-t td.vf-it { text-align: right; padding: 4px; }
-  .vf-r { display: inline-flex; cursor: pointer; } .vf-r input { display: none; } .vf-r span { width: 25px; height: 25px; border-radius: 50%; border: 1.5px solid #c9dcd8; display: grid; place-items: center; font-weight: 700; color: #66736f; font-size: 12px; } .vf-r input:checked + span { background: #174a59; color: #fff; border-color: #174a59; }
+  .vf-r { display: inline-flex; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; } .vf-r input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; } .vf-r span { width: 25px; height: 25px; border-radius: 50%; border: 1.5px solid #c9dcd8; display: grid; place-items: center; font-weight: 700; color: #66736f; font-size: 12px; } .vf-r input:checked + span { background: #174a59; color: #fff; border-color: #174a59; }
   .vf-score { text-align: center; background: #eef6f4; border-radius: 10px; padding: 7px; margin: 8px 0; color: #174a59; font-weight: 700; }
   .vf-gen { border: 0; border-radius: 10px; padding: 6px 12px; background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
   .vf-fbh { font-weight: 800; text-align: center; padding: 5px; border-radius: 9px 9px 0 0; margin-top: 8px; font-size: 13.5px; } .vf-fb { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; border: 1px solid #ddd; border-top: 0; border-radius: 0 0 9px 9px; padding: 7px; }
@@ -3181,9 +3185,10 @@
             window.__VHINTS = hints;
             const FB = [["strengths", "نقاط القوة", "#f5b82e"], ["improve", "فرص التحسين", "#3b82f6"], ["corrective", "التوصيات - تغذية راجعة تصحيحية", "#f43f5e"], ["explanatory", "التوصيات - تغذية راجعة تفسيرية", "#a855f7"], ["reinforcing", "التوصيات - تغذية راجعة تعزيزية", "#10b981"]];
             return '<div class="ack-form vf">' +
+              (vf("prefill") ? '<div class="vf-info" style="background:#fff3d6; color:#7a4b00; margin-bottom:6px;">✏️ <b>للتعديل</b> — هذه بيانات الزيارة السابقة؛ عدّل ما تريد ثم وقّع وأرسل</div>' : "") +
               '<div class="vf-info"><b>المعلم:</b> ' + esc(vf("visitTeacher")) + '</div>' +
               '<label>المادة</label><input id="vfSubject" type="text" class="vf-in" value="' + esc(vf("visitSubject")) + '">' +
-              '<label>الصف / الفصل</label><input id="vfClass" type="text" class="vf-in" value="' + esc(vf("visitClass")) + '">' +
+              '<label>الصف / الفصل</label><input id="vfClass" type="text" class="vf-in" dir="ltr" style="text-align:right;" value="' + esc(vf("visitClass")) + '">' +
               '<label>الفصل الدراسي</label><select id="vfTerm" class="vf-in"><option>الأول</option><option>الثاني</option><option>الثالث</option></select>' +
               '<label>الزيارة رقم</label><input id="vfNo" type="number" min="1" class="vf-in" value="' + esc(vno) + '">' +
               '<label>عنوان الدرس</label><input id="vfLesson" type="text" class="vf-in">' +
@@ -3266,6 +3271,24 @@
       const N = ropts.length, sc = () => { const o = {}; for (let i = 0; i < N; i++) { const r = document.querySelector('input[name="vfs' + i + '"]:checked'); if (r) o[i] = Number(r.value); } return o; };
       const upd = () => { const o = sc(), t = Object.values(o).reduce((a, b) => a + b, 0); document.getElementById("vfScore").textContent = "النتيجة: " + t + " / " + (N * 5) + " (" + Math.round(t / (N * 5) * 100) + "%) — قُيّم " + Object.keys(o).length + " من " + N; };
       page.addEventListener("change", e => { if (e.target.name && e.target.name.startsWith("vfs")) upd(); });
+      page.addEventListener("click", e => { const l = e.target.closest(".vf-r"); if (!l) return; const r = l.querySelector("input"); if (!r || r.disabled) return; e.preventDefault(); if (!r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); } });
+      const fillP = P => {
+        String(P.s || "").split("").forEach((c, i) => { const r = document.querySelector('input[name="vfs' + i + '"][value="' + c + '"]'); if (r) r.checked = true; });
+        [["vfSubject", "subject"], ["vfClass", "className"], ["vfTerm", "term"], ["vfNo", "no"], ["vfLesson", "lesson"], ["vfVisitor", "visitor"]].forEach(([el, k]) => { const x = document.getElementById(el); if (x && P[k] != null && P[k] !== "") x.value = P[k]; });
+        ["strengths", "improve", "corrective", "explanatory", "reinforcing"].forEach(k => { const x = document.getElementById("vf_" + k); if (x) x.value = P[k] || ""; });
+        upd(); };
+      const showSent = P => { try {
+        String(P.s || "").split("").forEach((c, i) => { const r = document.querySelector('input[name="vfs' + i + '"][value="' + c + '"]'); if (r) r.checked = true; });
+        [["vfSubject", "subject"], ["vfClass", "className"], ["vfTerm", "term"], ["vfNo", "no"], ["vfLesson", "lesson"], ["vfVisitor", "visitor"]].forEach(([el, k]) => { const x = document.getElementById(el); if (x && P[k] != null) x.value = P[k]; });
+        ["strengths", "improve", "corrective", "explanatory", "reinforcing"].forEach(k => { const x = document.getElementById("vf_" + k); if (x) x.value = P[k] || ""; });
+        upd(); page.querySelectorAll(".vf input, .vf textarea, .vf select, .vf button").forEach(x => x.disabled = true);
+        ["ackCivil", "ackBtn", "vfGen", "ackPadClear"].forEach(k => { const x = document.getElementById(k); if (x) x.style.display = "none"; });
+        const lc = document.querySelector('label[for="ackCivil"]'); if (lc) lc.style.display = "none";
+        const pd = document.querySelector(".vf .ack-pad"); if (pd) pd.style.display = "none";
+        msg("✅ تم إرسال هذه الزيارة سابقًا وحُفظت في سجل المعلم — هذه نسخة للاطلاع فقط", true);
+      } catch (e) {} };
+      try { const old = localStorage.getItem("vfSent_" + id); if (old) { showSent(JSON.parse(old)); return; } } catch (e) {}
+      try { const pf = (f.prefill || {}).stringValue; if (pf) fillP(JSON.parse(pf)); } catch (e) {}
       document.getElementById("vfGen").addEventListener("click", () => {
         const o = sc(); if (!Object.keys(o).length) { msg("قيّم البنود أولاً ثم اضغط «توليد ذكي»"); return; }
         const H = window.__VHINTS || [], it = i => ropts[i], L = a => a.map((x, k) => (k + 1) + ". " + x).join("\n"), cut = t => t.length > 440 ? t.slice(0, 437) + "…" : t;
@@ -3295,8 +3318,8 @@
           const h = await ackHash(civil, id);
           if (!hashes[h]) { msg("رقم السجل المدني غير مسجل لهذا الرابط — تأكد من الرقم"); b.disabled = false; return; }
           const res = await postAck(h, { reply: { stringValue: reply }, signed: { booleanValue: true }, sig: { stringValue: pad.data() } });
-          if (res.ok) { pad.lock(); page.querySelectorAll(".vf input, .vf textarea, .vf select").forEach(x => x.disabled = true); msg("✅ تم إرسال الزيارة وحفظها في سجل المعلم — شكراً " + (hashes[h].stringValue || ""), true); return; }
-          if (res.status === 409) { msg("سبق إرسال هذه الزيارة", true); return; }
+          if (res.ok) { try { localStorage.setItem("vfSent_" + id, reply); } catch (e) {} pad.lock(); page.querySelectorAll(".vf input, .vf textarea, .vf select").forEach(x => x.disabled = true); msg("✅ تم إرسال الزيارة وحفظها في سجل المعلم — شكراً " + (hashes[h].stringValue || ""), true); return; }
+          if (res.status === 409) { msg("سبق إرسال هذه الزيارة — لا يمكن إرسالها مرتين", true); return; }
           msg("تعذر الإرسال (" + res.status + ") — حاول مرة أخرى"); b.disabled = false;
         } catch (e) { msg("تعذر الاتصال — تحقق من الإنترنت وحاول مرة أخرى"); b.disabled = false; }
       });
@@ -10987,16 +11010,16 @@ ${contentEl.innerHTML}
   }
   function alPrintRec(v) {
     if (isLH(v.type)) return alPrintLate(v);
-    const title = "خطاب تنبيه";
+    const title = "خطاب تنبيه" + (v.typeName ? " - " + v.typeName : "");
     const B = "border:1.5px solid #174a59; padding:8px 6px; text-align:center; font-size:15px;";
     const H = B + " background:#174a59; color:#fff; font-weight:700;";
     const val = (x, raw) => x ? (raw ? x : wpEsc(x)) : "&nbsp;";
     const table = `<table style="width:100%; border-collapse:collapse; margin:10px 0 14px; table-layout:fixed;">
-        <tr><td colspan="2" style="${H}">اسم المعلم</td><td style="${H}">السجل المدني</td></tr>
-        <tr><td colspan="2" style="${B} font-weight:700; height:34px;">${val(v.teacher)}</td><td style="${B} font-weight:700; letter-spacing:1px;">${val(v.civil)}</td></tr>
-        <tr><td style="${H}">نوع المخالفة</td><td style="${H}">اليوم</td><td style="${H}">التاريخ</td></tr>
-        <tr><td style="${B} height:34px; font-weight:700;">${val(v.typeName)}</td><td style="${B}">${val(v.day)}</td><td style="${B}">${v.hijri ? wpEsc(v.hijri) + "<br><small>" + wpEsc(v.greg) + "</small>" : "&nbsp;"}</td></tr>
-        <tr><td colspan="3" style="${B} text-align:right; line-height:2; font-size:16px; white-space:pre-line; padding:10px 12px;">${v.body ? wpEsc(v.body) : "<br><br><br>"}</td></tr>
+        <tr><td style="${H}">اسم المعلم</td><td style="${H}">السجل المدني</td></tr>
+        <tr><td style="${B} font-weight:700; height:34px;">${val(v.teacher)}</td><td style="${B} font-weight:700; letter-spacing:1px;">${val(v.civil)}</td></tr>
+        <tr><td style="${H}">اليوم</td><td style="${H}">التاريخ</td></tr>
+        <tr><td style="${B} height:34px;">${val(v.day)}</td><td style="${B}">${v.hijri ? wpEsc(v.hijri) + "<br><small>" + wpEsc(v.greg) + "</small>" : "&nbsp;"}</td></tr>
+        <tr><td colspan="2" style="${B} text-align:right; line-height:2; font-size:16px; white-space:pre-line; padding:10px 12px;">${v.body ? wpEsc(v.body) : "<br><br><br>"}</td></tr>
       </table>`;
     const inner = `<div class="letter" style="margin:6px 0 4px;"><p class="to">المكرم المعلم / ${v.teacher ? "<b>" + wpEsc(v.teacher) + "</b>" : '<span style="display:inline-block;min-width:50%;border-bottom:1.5px dotted #174a59;">&nbsp;</span>'} &nbsp; وفقه الله</p>
         <p class="salam" style="margin-top:6px !important;">السلام عليكم ورحمة الله وبركاته</p></div>
@@ -11258,10 +11281,10 @@ ${contentEl.innerHTML}
         { t: "sig", items: ["مدير المدرسة: موسى آل عبيد", "التوقيع: " + dots, "التاريخ: ....../....../......"] }
       ] };
     }
-    return { title: "خطاب تنبيه", dateIso: v.dateIso, blocks: [
+    return { title: "خطاب تنبيه" + (v.typeName ? " - " + v.typeName : ""), dateIso: v.dateIso, blocks: [
       { t: "text", text: "المكرم المعلم / " + (v.teacher || dots) + "   وفقه الله", font: "800 30px " },
       { t: "text", text: "السلام عليكم ورحمة الله وبركاته", font: "800 30px ", align: "center", color: "#174a59" },
-      { t: "table", groups: [[["اسم المعلم", v.teacher, 1], ["السجل المدني", v.civil, 1]], [["نوع المخالفة", v.typeName, 1], ["اليوم", v.day], ["التاريخ", v.hijri ? v.hijri + "\n" + (v.greg || "") : ""]]], body: v.body || "" },
+      { t: "table", groups: [[["اسم المعلم", v.teacher, 1], ["السجل المدني", v.civil, 1]], [["اليوم", v.day, 1], ["التاريخ", v.hijri ? v.hijri + "\n" + (v.greg || "") : ""]]], body: v.body || "" },
       { t: "box", title: "اطلعت على التنبيه:", foot: ["الاسم: " + (v.teacher || dots), "التوقيع: " + dots, "التاريخ: ....../....../......"] },
       { t: "sig", items: ["مدير المدرسة: موسى آل عبيد", "التوقيع: " + dots, "التاريخ: ....../....../......"] }
     ] };
@@ -11547,7 +11570,7 @@ ${contentEl.innerHTML}
             if (t && !n.acks[t]) n.acks[t] = at;
             if (apprOwner[id]) { const [ar, P] = apprOwner[id]; if (!ar[P + "At"] || at >= ar[P + "At"]) { ar[P + "Reply"] = a.reply || ""; ar[P + "Signed"] = !!a.signed; ar[P + "Sig"] = typeof a.sig === "string" && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(a.sig) ? a.sig : ""; ar[P + "At"] = at; if (P === "mgr" && ar.ackId) { ar.approved = true; ar.approvedAt = Date.parse(at) || Date.now(); } } return; }
             const r = owner[id];
-            if (r && (a.reply != null || a.signed != null) && (!r.replyAt || at >= r.replyAt)) { r.teacherReply = a.reply || ""; r.teacherSigned = !!a.signed; r.teacherSig = typeof a.sig === "string" && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(a.sig) ? a.sig : ""; r.replyAt = at; if (r.status === "permission" && String(a.reply || "").trim()) r.reason = String(a.reply).trim().slice(0, 300); }
+            if (r && (a.reply != null || a.signed != null) && (!r.replyAt || at >= r.replyAt)) { r.teacherReply = a.reply || ""; r.teacherSigned = !!a.signed; r.teacherSig = typeof a.sig === "string" && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(a.sig) ? a.sig : ""; r.replyAt = at; r.replyFrom = id; if (r.status === "permission" && String(a.reply || "").trim()) r.reason = String(a.reply).trim().slice(0, 300); }
           });
         } catch (e) { fail = e; console.error("ackFetch", id, e); }
       }
@@ -11768,6 +11791,7 @@ ${contentEl.innerHTML}
     erSection(document.getElementById("erPlatSec").hidden && document.getElementById("erUpSec").hidden ? "" : (document.getElementById("erUpSec").hidden ? "plat" : "up"));
   }
   function erList() {
+    if (erRegs().some(erOldVisitEmpty)) { data.officialRegs = erRegs().filter(r => !erOldVisitEmpty(r)); saveData(); }
     const L = erRegs().slice().sort((a, b) => (b.at || 0) - (a.at || 0));
     document.getElementById("erRegCount").textContent = L.length;
     document.getElementById("erRegList").innerHTML = L.length ? L.map(r => '<div class="er-reg" data-id="' + acEsc(r.id) + '"><div><b>📑 ' + acEsc(r.title) + "</b><small>" + r.rows.length + " سطر · آخر تعديل " + acEsc(ioStamp(r.at)) + "</small></div><span>◀</span></div>").join("") : '<div class="empty-state">لا توجد سجلات بعد</div>';
@@ -12042,6 +12066,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("cvTeacher").addEventListener("change", e => { const t = e.target.value; document.getElementById("cvTName").value = t;
       if (isNew) { document.getElementById("cvNo").value = cvList().filter(x => x.teacher === t && x.id !== v.id).length + 1; const last = cvList().filter(x => x.teacher === t).slice(-1)[0]; if (last && !document.getElementById("cvSubject").value) document.getElementById("cvSubject").value = last.subject || ""; } });
     document.getElementById("cvBody").addEventListener("change", e => { if (e.target.name && e.target.name.startsWith("cvs")) score(); });
+    document.getElementById("cvBody").addEventListener("click", e => { const l = e.target.closest(".cv-r"); if (!l) return; const r = l.querySelector("input"); if (!r) return; e.preventDefault(); if (!r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); } });
     document.querySelectorAll("#cvBody .cv-clr").forEach(b => b.addEventListener("click", () => cvPads[b.dataset.pad].clear()));
     document.getElementById("cvGen").addEventListener("click", cvGenerate);
     upd(); score();
@@ -12078,6 +12103,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const v = cvCollect(false);
     if (!v.teacher) { showToast("اختر المعلم"); return; }
     if (!v.date) { showToast("اختر تاريخ الزيارة"); return; }
+    const nS = Object.keys(v.scores).length;
+    if (nS < CV_ITEMS.length && !confirm(nS ? "قُيّم " + nS + " من " + CV_ITEMS.length + " بندًا فقط. حفظ الزيارة هكذا؟" : "لم يُقيَّم أي بند (النتيجة 0). حفظ الزيارة هكذا؟")) return;
     v.updatedAt = Date.now(); if (!v.createdAt) v.createdAt = Date.now();
     const L = cvList(), i = L.findIndex(x => x.id === v.id); if (i >= 0) L[i] = v; else L.push(v);
     saveData(); cvClose(); try { erSrcRender(); } catch (e) {} showToast("حُفظت الزيارة في سجل الزيارات الصفية");
@@ -12142,19 +12169,43 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       await window.__fbdb.collection("notices").doc(id).set(doc);
       if (!Array.isArray(data.notices)) data.notices = [];
       data.notices.unshift({ id, title: doc.title, date: todayISODate(), createdAt: Date.now(), recipients: { [V.name]: hh }, acks: {}, single: true, src: "visit" });
-      cvList().push({ id: "cv" + Date.now().toString(36), teacher, date, className: cls, subject: subj, no, visitor: V.name, principal: (((data.adminStaff || []).find(x => x.role === "مدير المدرسة") || {}).name) || "", scores: {}, pending: true, ackId: id, ackIds: [id], createdAt: Date.now() });
+      cvList().push({ id: "cv" + Date.now().toString(36), teacher, date, className: cls, subject: subj, no, visitor: V.name, visitorId: V.id || "", visitorCivil: V.id ? "" : V.civil, visitorPhone: V.id ? "" : V.phone, principal: (((data.adminStaff || []).find(x => x.role === "مدير المدرسة") || {}).name) || "", scores: {}, pending: true, ackId: id, ackIds: [id], createdAt: Date.now() });
       saveData(); cvLM.hidden = true; document.body.classList.remove("wem-on"); try { erSrcRender(); } catch (e) {}
       const link = ackBaseUrl() + "?ack=" + id;
       go("https://wa.me/" + nfWaPhone(V.phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\nالمكرم / " + V.name + "\n\nنأمل تعبئة استمارة الزيارة الصفية للمعلم " + teacher + " ليوم " + (p.dayName || "") + " " + p.hijri + " عبر الرابط:\n" + link));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
   });
+  // إعادة إرسال الرابط للزائر للتعديل (تبقى النسخة الحالية حتى يصل التعديل)
+  function cvResend(v) {
+    let V = (data.adminStaff || []).find(x => x.id === v.visitorId) || (data.adminStaff || []).find(x => x.name === v.visitor && x.civil && x.phone);
+    if (!V && v.visitorCivil && v.visitorPhone) V = { name: v.visitor, civil: v.visitorCivil, phone: v.visitorPhone };
+    if (!V) { const c = ackNormCivil(prompt("السجل المدني للزائر " + (v.visitor || "") + ":") || ""); if (!/^\d{10}$/.test(c)) { showToast("السجل المدني غير صحيح"); return; } const ph = (prompt("رقم جوال الزائر:") || "").trim(); if (!ph) return; V = { name: v.visitor || "الزائر", civil: c, phone: ph }; v.visitorCivil = c; v.visitorPhone = ph; }
+    if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { showToast("إرسال الرابط يحتاج الاتصال بالسحابة وتسجيل الدخول"); return; }
+    let w = null; try { w = window.open("", "_blank"); } catch (e) {}
+    const go = url => { if (w && !w.closed) w.location.href = url; else openExternalLink(url); };
+    (async () => {
+      const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6), hh = await ackHash(V.civil, id), p = wpDateParts(v.date);
+      const P = { v: 1, s: CV_ITEMS.map((x, i) => v.scores[i + 1] || "").join(""), subject: v.subject || "", className: v.className || "", term: v.term || "", no: v.no || "", lesson: v.lesson || "", visitor: v.visitor || "" };
+      ["strengths", "improve", "corrective", "explanatory", "reinforcing"].forEach(k => P[k] = v[k] || "");
+      const doc = { title: "✏️ للتعديل — استمارة زيارة صفية — " + v.teacher, body: "المكرم / " + V.name + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nنأمل مراجعة استمارة الزيارة الصفية للمعلم ( " + v.teacher + " ) وتعديل ما يلزم، ثم التوقيع والتأكيد.", dateText: (p.dayName || "") + " " + p.hijri + " — " + String(v.date).split("-").reverse().join("/") + " م",
+        hashes: { [hh]: V.name }, createdAt: new Date().toISOString(), mode: "visit", options: CV_ITEMS.map(x => x[0]), hints: CV_ITEMS.map(x => x[1]), visitTeacher: v.teacher, visitClass: v.className || "", visitSubject: v.subject || "", visitNo: v.no || "", visitVisitor: V.name, prefill: JSON.stringify(P) };
+      await window.__fbdb.collection("notices").doc(id).set(doc);
+      if (!Array.isArray(data.notices)) data.notices = [];
+      data.notices.unshift({ id, title: doc.title, date: todayISODate(), createdAt: Date.now(), recipients: { [V.name]: hh }, acks: {}, single: true, src: "visit" });
+      v.ackId = id; v.ackIds = (v.ackIds || []).concat(id); v.editPending = true; v.linkSentAt = Date.now();
+      saveData(); try { erSrcRender(); } catch (e) {}
+      go("https://wa.me/" + nfWaPhone(V.phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\nالمكرم / " + V.name + "\n\n✏️ للتعديل: نأمل مراجعة استمارة الزيارة الصفية للمعلم " + v.teacher + " ليوم " + (p.dayName || "") + " " + p.hijri + " وتعديلها عبر الرابط:\n" + ackBaseUrl() + "?ack=" + id));
+    })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
+  }
   // تحويل ردود الزائرين إلى زيارات مكتملة
   function cvApplyReplies() {
     let n = 0;
-    cvList().forEach(v => { if (!v.pending || !v.teacherReply) return; let P; try { P = JSON.parse(v.teacherReply); } catch (e) { return; } if (!P || !P.s) return;
+    cvList().forEach(v => { if (!(v.pending || v.editPending) || !v.teacherReply) return; if (v.editPending && v.replyFrom !== v.ackId) return; let P; try { P = JSON.parse(v.teacherReply); } catch (e) { return; } if (!P || !P.s) return;
       v.scores = {}; String(P.s).split("").forEach((c, i) => { const x = Number(c); if (x >= 1 && x <= 5) v.scores[i + 1] = x; });
       ["subject", "className", "term", "no", "lesson", "visitor", "strengths", "improve", "corrective", "explanatory", "reinforcing"].forEach(k => { if (P[k] != null && P[k] !== "") v[k] = P[k]; });
-      v.visitorSig = v.teacherSig || ""; v.pending = false; v.viaLink = true; v.updatedAt = Date.now(); n++; });
+      if (!Object.keys(v.scores).length) return;
+      if (v.editPending) { const oid = v.ackId; try { window.__fbdb && window.__fbdb.collection("notices").doc(oid).update({ prefill: "" }).catch(() => {}); } catch (e) {} }
+      v.visitorSig = v.teacherSig || ""; v.pending = false; v.editPending = false; v.approved = false; v.approvedAt = 0; v.viaLink = true; v.updatedAt = Date.now(); n++; });
     if (n) saveData(); return n;
   }
   // لوحة الزيارات داخل عرض السجل
@@ -12163,9 +12214,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const isV = document.getElementById("erNewType").value === "src:visits";
     box.style.display = isV ? "" : "none"; if (!isV) return;
     cvApplyReplies();
-    const L = cvList().slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), done = L.filter(v => !v.pending), pend = L.filter(v => v.pending);
+    const L = cvList().slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), done = L.filter(v => !v.pending), pend = L.filter(v => v.pending || v.editPending);
     const item = v => { const p = wpDateParts(v.date); return '<div class="cv-item' + (v.pending ? " pend" : "") + '" data-id="' + acEsc(v.id) + '"><div><b>' + acEsc(v.subject || "زيارة") + "</b>" + (v.className ? " — " + acEsc(v.className) : "") + "<small>" + acEsc((p.dayName || "") + " " + p.hijri) + (v.lesson ? " — " + acEsc(v.lesson) : "") + " — الزيارة " + acEsc(v.no || "—") + (v.visitor ? " — الزائر: " + acEsc(v.visitor) : "") + (v.viaLink ? " — 🔗 عبر الرابط" : "") + "</small></div>" +
-      (v.pending ? '<span class="cv-wait">⏳ بانتظار الزائر</span>' : '<span class="cv-pct">' + cvPct(v) + "%</span>") + '<div class="cv-acts">' + (v.pending ? "" : '<button type="button" data-cv="edit">✏️</button><button type="button" data-cv="print">🖨️</button>') + '<button type="button" data-cv="del" style="color:#b42318;">🗑️</button></div></div>'; };
+      (v.pending ? '<span class="cv-wait">⏳ بانتظار الزائر</span>' : '<span class="cv-pct">' + cvPct(v) + "%</span>") + '<div class="cv-acts">' + (v.pending ? "" : (v.viaLink ? "" : '<button type="button" data-cv="edit">✏️</button>') + '<button type="button" data-cv="print">🖨️</button>') + '<button type="button" data-cv="del" style="color:#b42318;">🗑️</button></div>' +
+      (v.viaLink && !v.pending ? '<div class="cv-lk">' + (v.editPending ? '<span class="cv-wait">⏳ أُرسل للزائر للتعديل — تبقى النسخة الحالية حتى يصل التعديل</span><button type="button" data-cv="resend">🔁 إعادة الإرسال</button>' : (v.approved ? '<span class="cv-ok">✅ معتمدة</span>' : '<button type="button" data-cv="appr" class="cv-appr">✅ اعتماد</button>') + '<button type="button" data-cv="resend">✏️ تعديل (إعادة الرابط للزائر)</button>') + "</div>" : "") + "</div>"; };
     const teachers = [...new Set(L.map(v => v.teacher))].sort((a, b) => a.localeCompare(b, "ar"));
     box.innerHTML = '<div class="export-row"><button type="button" class="export-btn" id="cvNew" style="background:#174a59; color:#fff; border-color:#174a59;">➕ زيارة صفية جديدة</button><button type="button" class="export-btn" id="cvLink">🔗 رابط زيارة للزائر</button>' + (done.length ? '<button type="button" class="export-btn" id="cvPrintAll">🖨️ طباعة كل الاستمارات</button>' : "") + (pend.length ? '<button type="button" class="export-btn" id="cvSync">🔄 تحديث ردود الزائرين</button>' : "") + "</div>" +
       (L.length ? teachers.map(t => { const tv = L.filter(v => v.teacher === t); return '<details class="cv-fold"' + (teachers.length === 1 ? " open" : "") + '><summary>📁 ' + acEsc(t) + ' <span class="count-pill">' + tv.filter(v => !v.pending).length + " زيارة</span>" + (tv.some(v => v.pending) ? ' <span class="cv-wait">⏳</span>' : "") + "</summary>" + tv.map(item).join("") + "</details>"; }).join("") : '<div class="empty-state">لا توجد زيارات بعد</div>');
@@ -12176,6 +12228,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const pa = document.getElementById("cvPrintAll"); if (pa) pa.addEventListener("click", () => cvPrint(done));
     box.querySelectorAll(".cv-item").forEach(it => it.addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b) return; const v = cvList().find(x => x.id === it.dataset.id); if (!v) return;
       if (b.dataset.cv === "edit") cvOpen(v); else if (b.dataset.cv === "print") cvPrint([v]);
+      else if (b.dataset.cv === "appr") { v.approved = true; v.approvedAt = Date.now(); saveData(); erSrcRender(); showToast("اعتُمدت الزيارة"); }
+      else if (b.dataset.cv === "resend") { if (confirm("سيُرسل رابط للزائر لتعديل الزيارة" + (v.approved ? "، ويُلغى اعتمادها بعد وصول التعديل" : "") + ". متابعة؟")) cvResend(v); }
       else if (b.dataset.cv === "del" && confirm("حذف زيارة " + v.teacher + "؟")) { data.classVisits = cvList().filter(x => x.id !== v.id); saveData(); erSrcRender(); } }));
   }
   // حصة انتظار «حية»: لا تتبع جدول انتظار محذوفًا (ما لم يوجد له جدول آخر قائم)
@@ -12592,12 +12646,20 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     erRegs().push(r); saveData(); erEdit(r.id);
   });
   document.getElementById("erRegList").addEventListener("click", e => { const d = e.target.closest(".er-reg"); if (d) erEdit(d.dataset.id); });
+  // السجل اليدوي القديم للزيارات استُبدل باستمارة الزيارة الصفية
+  const erOldVisitEmpty = r => r.type === "visits" && !(r.rows || []).some(x => Object.keys(x || {}).some(k => String(x[k] || "").trim()));
+  function erGoVisits() { erSection("plat"); erEditClose(true); erPick("src:visits"); try { document.getElementById("erViewSel").value = "src:visits"; } catch (e) {} setTimeout(() => { const b = document.getElementById("cvPanel"); if (b) b.scrollIntoView({ block: "start" }); }, 60); }
   function erEdit(id) {
     erCur = erRegs().find(r => r.id === id); if (!erCur) return;
+    if (erOldVisitEmpty(erCur)) { data.officialRegs = erRegs().filter(r => r.id !== erCur.id); erCur = null; saveData(); showView("erec"); erList(); erGoVisits(); return; }
+    const vb = document.getElementById("erOldVisitBar"); if (vb) vb.hidden = erCur.type !== "visits";
     document.getElementById("erRegTitle").textContent = "📑 " + erCur.title;
     document.getElementById("erRegName").value = erCur.title;
     erTable(); erMIntroShow(); showView("erReg"); window.scrollTo(0, 0);
   }
+  (() => { const t = document.getElementById("erRegTitle"); const d = document.createElement("div"); d.id = "erOldVisitBar"; d.hidden = true; d.className = "er-oldv";
+    d.innerHTML = 'هذا سجل يدوي قديم. الزيارات الجديدة (الاستمارة ورابط الزائر) في <button type="button" class="export-btn" style="background:#174a59; color:#fff; border-color:#174a59;">📋 استمارات الزيارة الصفية</button>';
+    t.insertAdjacentElement("afterend", d); d.querySelector("button").addEventListener("click", () => { showView("erec"); erGoVisits(); }); })();
   function erTable() {
     const r = erCur, tch = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
     document.getElementById("erTable").innerHTML = "<thead><tr><th>م</th>" + r.cols.map(c => "<th>" + acEsc(c.l) + "</th>").join("") + "<th></th></tr></thead><tbody>" +
@@ -14561,7 +14623,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-01-04";
+window.APP_BUILD = "2026-12-01-08";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
