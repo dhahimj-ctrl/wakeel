@@ -102,6 +102,25 @@
   .wtp-card th { background: #fafcfb; color: #174a59; font-size: 12.5px; } .wtp-card td.none { color: #b42318; font-weight: 700; }
   .hub-sec { font-size: 14px; font-weight: 800; color: #174a59; margin: 4px 2px 8px; }
   #erSrcBox #erSIntroEdit { display: none !important; }
+  .cv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .cv-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 700; color: #174a59; } .cv-grid label.wide { grid-column: 1 / -1; }
+  .cv-grid small { color: #66736f; font-weight: 600; } .cv-grid input, .cv-grid select { width: 100%; }
+  .cv-sec { font-size: 15px; font-weight: 800; color: #174a59; margin: 14px 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; } .cv-sec small { font-weight: 600; color: #66736f; }
+  .cv-gen { width: auto !important; flex: none; padding: 6px 12px !important; background: linear-gradient(135deg, #7c3aed, #2563eb) !important; color: #fff !important; border: 0 !important; }
+  .cv-tw { overflow-x: auto; } .cv-t { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; } .cv-t th { background: #1f7a4d; color: #fff; padding: 5px 3px; } .cv-t td { border-top: 1px solid var(--line); padding: 3px; text-align: center; }
+  .cv-t td.cv-it { text-align: right; padding: 4px 6px; } .cv-t td.cv-n { color: #889; width: 22px; }
+  .cv-r { display: inline-flex; cursor: pointer; } .cv-r input { display: none; } .cv-r span { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #c9dcd8; display: grid; place-items: center; font-weight: 700; color: #66736f; font-size: 12px; }
+  .cv-r input:checked + span { background: #174a59; color: #fff; border-color: #174a59; }
+  .cv-score { margin: 8px 0; font-size: 14px; color: #174a59; text-align: center; background: #eef6f4; border-radius: 10px; padding: 7px; }
+  .cv-fb { margin-bottom: 8px; } .cv-fbh { font-weight: 800; text-align: center; padding: 5px; border-radius: 9px 9px 0 0; font-size: 13.5px; color: #111; } .cv-fb textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 13.5px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 9px 9px; padding: 7px; }
+  .cv-sig { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #174a59; }
+  .cv-sig label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; }
+  .cv-padw { position: relative; } .cv-padw canvas { width: 100%; height: 110px; border: 1.5px dashed #9bb; border-radius: 10px; background: #fff; touch-action: none; display: block; }
+  .cv-clr { position: absolute; top: 4px; left: 4px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font: inherit; font-size: 11.5px; padding: 2px 8px; cursor: pointer; }
+  .cv-foot { display: flex; gap: 6px; } .cv-foot .export-btn { flex: 1; }
+  .cv-item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 8px 10px; margin: 6px 0; } .cv-item > div:first-child { flex: 1; min-width: 0; font-size: 14px; color: #174a59; }
+  .cv-fold { border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; margin: 6px 0; padding: 4px 8px; } .cv-fold summary { cursor: pointer; font-weight: 800; color: #174a59; padding: 6px 2px; }
+  .cv-item.pend { background: #fffaf0; border-style: dashed; } .cv-wait { font-size: 12px; font-weight: 700; color: #8a5200; white-space: nowrap; }
+  .cv-item small { display: block; color: #66736f; font-size: 12px; } .cv-pct { font-weight: 800; color: #1f7a4d; } .cv-acts { display: flex; gap: 4px; } .cv-acts button { border: 1px solid var(--line); background: #f7fbfa; border-radius: 8px; padding: 4px 7px; cursor: pointer; }
   .er-home { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 12px; }
   .er-big { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; border: 1.5px solid #c9dcd8; border-radius: 16px; background: linear-gradient(160deg, #fff, #eef6f4); padding: 16px 10px; cursor: pointer; font: inherit; color: #174a59; }
   .er-big.up { background: linear-gradient(160deg, #fff, #fbf3e6); border-color: #e6cf9f; }
@@ -693,6 +712,14 @@
   .ack-form .ack-opt { display: flex !important; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; margin: 0; }
   .ack-form .ack-opt input { width: 20px !important; height: 20px; min-width: 20px; flex: none; margin: 0; padding: 0; accent-color: #1F7A6D; }
   .ack-form .ack-opt:has(input:checked) { border-color: #1F7A6D; background: #eef7f5; }
+  .vf label { display: block; font-weight: 700; color: #174a59; margin: 8px 0 4px; font-size: 14px; } .vf-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line, #ddd); background: #fff; }
+  .vf-info { background: #eef6f4; border-radius: 10px; padding: 8px 10px; font-size: 15px; color: #174a59; }
+  .vf-sec { font-weight: 800; color: #174a59; margin: 14px 0 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 15px; }
+  .vf-tw { overflow-x: auto; } .vf-t { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; } .vf-t th { background: #1f7a4d; color: #fff; padding: 5px 2px; } .vf-t td { border-top: 1px solid #e3e3e3; padding: 3px 1px; text-align: center; } .vf-t td.vf-it { text-align: right; padding: 4px; }
+  .vf-r { display: inline-flex; cursor: pointer; } .vf-r input { display: none; } .vf-r span { width: 25px; height: 25px; border-radius: 50%; border: 1.5px solid #c9dcd8; display: grid; place-items: center; font-weight: 700; color: #66736f; font-size: 12px; } .vf-r input:checked + span { background: #174a59; color: #fff; border-color: #174a59; }
+  .vf-score { text-align: center; background: #eef6f4; border-radius: 10px; padding: 7px; margin: 8px 0; color: #174a59; font-weight: 700; }
+  .vf-gen { border: 0; border-radius: 10px; padding: 6px 12px; background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .vf-fbh { font-weight: 800; text-align: center; padding: 5px; border-radius: 9px 9px 0 0; margin-top: 8px; font-size: 13.5px; } .vf-fb { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; border: 1px solid #ddd; border-top: 0; border-radius: 0 0 9px 9px; padding: 7px; }
   .ack-time { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; margin-bottom: 10px; direction: ltr; text-align: center; }
   .ack-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; margin-bottom: 10px; resize: vertical; }
   .er-sec { font-weight: 800; color: #174a59; font-size: 16px; margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #d8e6e3; }
@@ -1766,6 +1793,7 @@
           <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;"><button type="button" class="export-btn" id="erSIntroSave">💾 حفظ</button><button type="button" class="export-btn" id="erSIntroCancel">✖️ إلغاء</button><button type="button" class="export-btn" id="erSIntroClear" style="color:#b42318;">🗑️ مسح التعريف</button></div>
         </div>
       </div>
+      <div id="cvPanel" style="display:none; margin:6px 0;"></div>
       <div class="er-seg" id="erSeg"></div>
       <div id="erFilt" style="display:flex; gap:6px; flex-wrap:wrap; margin:8px 0;">
         <label style="flex:1; min-width:130px; font-size:12px; font-weight:700;">من (ميلادي)<input type="date" id="erFrom" class="date-input" style="width:100%;"><small id="erFromH" style="display:block; color:#66736f; font-weight:400;"></small></label>
@@ -3148,7 +3176,27 @@
       '<div class="ack-school">مدرسة عطاء بن أبي رباح المتوسطة</div>' +
       '<h1>' + esc(title) + '</h1>' + (date ? '<div class="ack-date">' + esc(date) + '</div>' : '') +
       '<div class="ack-body">' + esc(body).replace(/\n/g, "<br>") + '</div>' + attHtml +
-      (mode === "reply"
+      (mode === "visit"
+        ? (() => { const vf = k => (f[k] || {}).stringValue || "", vno = vf("visitNo"), hints = (((f.hints || {}).arrayValue || {}).values || []).map(v => v.stringValue || "");
+            window.__VHINTS = hints;
+            const FB = [["strengths", "نقاط القوة", "#f5b82e"], ["improve", "فرص التحسين", "#3b82f6"], ["corrective", "التوصيات - تغذية راجعة تصحيحية", "#f43f5e"], ["explanatory", "التوصيات - تغذية راجعة تفسيرية", "#a855f7"], ["reinforcing", "التوصيات - تغذية راجعة تعزيزية", "#10b981"]];
+            return '<div class="ack-form vf">' +
+              '<div class="vf-info"><b>المعلم:</b> ' + esc(vf("visitTeacher")) + '</div>' +
+              '<label>المادة</label><input id="vfSubject" type="text" class="vf-in" value="' + esc(vf("visitSubject")) + '">' +
+              '<label>الصف / الفصل</label><input id="vfClass" type="text" class="vf-in" value="' + esc(vf("visitClass")) + '">' +
+              '<label>الفصل الدراسي</label><select id="vfTerm" class="vf-in"><option>الأول</option><option>الثاني</option><option>الثالث</option></select>' +
+              '<label>الزيارة رقم</label><input id="vfNo" type="number" min="1" class="vf-in" value="' + esc(vno) + '">' +
+              '<label>عنوان الدرس</label><input id="vfLesson" type="text" class="vf-in">' +
+              '<div class="vf-sec">أولاً: معايير التقييم (من 1 إلى 5)</div><div class="vf-tw"><table class="vf-t"><thead><tr><th>م</th><th>البند</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>' +
+              ropts.map((o, i) => '<tr><td>' + (i + 1) + '</td><td class="vf-it">' + esc(o) + '</td>' + [1, 2, 3, 4, 5].map(n => '<td><label class="vf-r"><input type="radio" name="vfs' + i + '" value="' + n + '"><span>' + n + '</span></label></td>').join("") + '</tr>').join("") + '</tbody></table></div>' +
+              '<div class="vf-score" id="vfScore">النتيجة: 0 / ' + (ropts.length * 5) + '</div>' +
+              '<div class="vf-sec">ثانياً: التغذية الراجعة <button type="button" id="vfGen" class="vf-gen">✨ توليد ذكي</button></div>' +
+              FB.map(x => '<div class="vf-fbh" style="background:' + x[2] + ';">' + x[1] + '</div><textarea id="vf_' + x[0] + '" rows="3" maxlength="450" class="vf-fb"></textarea>').join("") +
+              '<label>اسم الزائر</label><input id="vfVisitor" type="text" class="vf-in" value="' + esc(vf("visitVisitor")) + '">' +
+              '<div class="ack-pad"><div class="ack-pad-h">✍️ توقيع الزائر — وقّع بإصبعك داخل المربع</div><canvas id="ackPad"></canvas><button type="button" id="ackPadClear" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' +
+              '<label for="ackCivil">أدخل رقم السجل المدني للتأكيد</label><input id="ackCivil" type="text" inputmode="numeric" maxlength="10" placeholder="رقم السجل المدني" autocomplete="off">' +
+              '<button id="ackBtn">✅ تأكيد وإرسال الزيارة</button><div class="ack-msg" id="ackMsg"></div></div>'; })()
+        : mode === "reply"
         ? '<div class="ack-form">' +
           (ropts.length ? '<label>' + esc(optLabel || "اختر سبب الغياب") + '</label><div class="ack-opts">' + ropts.map((o, i) => '<label class="ack-opt"><input type="radio" name="ackOpt" value="' + i + '"><span>' + esc(o) + "</span></label>").join("") +
             (optLabel ? "" : '<label class="ack-opt"><input type="radio" name="ackOpt" value=""><span>بدون اختيار</span></label>') + '</div>' : "") +
@@ -3214,6 +3262,46 @@
       if (res.status === 403 && extra.sig) res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: mk(false) });
       return res;
     };
+    if (mode === "visit") {
+      const N = ropts.length, sc = () => { const o = {}; for (let i = 0; i < N; i++) { const r = document.querySelector('input[name="vfs' + i + '"]:checked'); if (r) o[i] = Number(r.value); } return o; };
+      const upd = () => { const o = sc(), t = Object.values(o).reduce((a, b) => a + b, 0); document.getElementById("vfScore").textContent = "النتيجة: " + t + " / " + (N * 5) + " (" + Math.round(t / (N * 5) * 100) + "%) — قُيّم " + Object.keys(o).length + " من " + N; };
+      page.addEventListener("change", e => { if (e.target.name && e.target.name.startsWith("vfs")) upd(); });
+      document.getElementById("vfGen").addEventListener("click", () => {
+        const o = sc(); if (!Object.keys(o).length) { msg("قيّم البنود أولاً ثم اضغط «توليد ذكي»"); return; }
+        const H = window.__VHINTS || [], it = i => ropts[i], L = a => a.map((x, k) => (k + 1) + ". " + x).join("\n"), cut = t => t.length > 440 ? t.slice(0, 437) + "…" : t;
+        const idx = n => Object.keys(o).map(Number).filter(i => n(o[i]));
+        const hi = idx(v => v >= 4), mid = idx(v => v === 3), lo = idx(v => v <= 2), top = idx(v => v === 5);
+        const tt = Object.values(o).reduce((a, b) => a + b, 0), pct = Math.round(tt / (N * 5) * 100);
+        const set = (k, t) => { document.getElementById("vf_" + k).value = cut(t); };
+        set("strengths", hi.length ? L(hi.slice(0, 6).map(i => it(i))) : "يمتلك المعلم الرغبة في التطوير والبناء على ما تحقق.");
+        set("improve", lo.length || mid.length ? L(lo.concat(mid).slice(0, 6).map(i => it(i) + (o[i] <= 2 ? " (أولوية)" : ""))) : "لا توجد بنود تحتاج إلى تحسين جوهري.");
+        set("corrective", lo.length ? L(lo.slice(0, 4).map(i => "«" + it(i) + "»: " + (H[i] || "") + ".")) : "لا توجد ملاحظات تصحيحية.");
+        set("explanatory", mid.length ? L(mid.slice(0, 4).map(i => "«" + it(i) + "»: يُقترح " + (H[i] || "") + ".")) : "الممارسات الصفية واضحة الأثر، ويُقترح تبادل الخبرات مع الزملاء.");
+        set("reinforcing", (top.length ? L(top.slice(0, 4).map(i => "الاستمرار في «" + it(i) + "» وتعميمه.")) + "\n" : "") + "شكرًا على الجهود المبذولة (النتيجة " + pct + "%).");
+        msg("تم توليد التغذية الراجعة — راجعها وعدّل ما تريد", true);
+      });
+      document.getElementById("ackBtn").addEventListener("click", async () => {
+        const o = sc(); if (Object.keys(o).length < N) { msg("قيّم جميع البنود (" + Object.keys(o).length + " من " + N + ")"); return; }
+        const civil = ackNormCivil(document.getElementById("ackCivil").value);
+        if (!/^\d{10}$/.test(civil)) { msg("أدخل رقم السجل المدني كاملاً (10 أرقام)"); return; }
+        if (!pad || !pad.has()) { msg("وقّع داخل مربع التوقيع أولاً"); return; }
+        const g = k => (document.getElementById(k) || {}).value || "";
+        const payload = { v: 1, s: Array.from({ length: N }, (x, i) => o[i]).join(""), subject: g("vfSubject").trim(), className: g("vfClass").trim(), term: g("vfTerm"), no: g("vfNo"), lesson: g("vfLesson").trim(), visitor: g("vfVisitor").trim() };
+        ["strengths", "improve", "corrective", "explanatory", "reinforcing"].forEach(k => payload[k] = g("vf_" + k).trim());
+        const reply = JSON.stringify(payload);
+        if (reply.length > 2900) { msg("نصوص التغذية الراجعة طويلة — اختصرها قليلًا ثم أعد الإرسال"); return; }
+        const b = document.getElementById("ackBtn"); b.disabled = true; msg("جاري الإرسال…", true);
+        try {
+          const h = await ackHash(civil, id);
+          if (!hashes[h]) { msg("رقم السجل المدني غير مسجل لهذا الرابط — تأكد من الرقم"); b.disabled = false; return; }
+          const res = await postAck(h, { reply: { stringValue: reply }, signed: { booleanValue: true }, sig: { stringValue: pad.data() } });
+          if (res.ok) { pad.lock(); page.querySelectorAll(".vf input, .vf textarea, .vf select").forEach(x => x.disabled = true); msg("✅ تم إرسال الزيارة وحفظها في سجل المعلم — شكراً " + (hashes[h].stringValue || ""), true); return; }
+          if (res.status === 409) { msg("سبق إرسال هذه الزيارة", true); return; }
+          msg("تعذر الإرسال (" + res.status + ") — حاول مرة أخرى"); b.disabled = false;
+        } catch (e) { msg("تعذر الاتصال — تحقق من الإنترنت وحاول مرة أخرى"); b.disabled = false; }
+      });
+      return;
+    }
     if (mode === "sign") {
       const send = async signed => {
         const civil = ackNormCivil(document.getElementById("ackCivil").value);
@@ -3511,6 +3599,7 @@
     if (!Array.isArray(out.hudForms)) out.hudForms = [];
     if (!out.erCovers || typeof out.erCovers !== "object" || Array.isArray(out.erCovers)) out.erCovers = {};
     if (!Array.isArray(out.efRegs)) out.efRegs = [];
+    if (!Array.isArray(out.classVisits)) out.classVisits = [];
     if (!Array.isArray(out.adminStaff)) {
       out.adminStaff = [{ id: "as1", name: "موسى آل عبيد", role: "مدير المدرسة", civil: "", phone: "" }, { id: "as2", name: "موسى آل ضاحي", role: "وكيل الشؤون التعليمية", civil: "", phone: "" }];
       const ap = out.approvers.perm;
@@ -11439,14 +11528,14 @@ ${contentEl.innerHTML}
     const ids = new Set();
     const permRecs = (data.workAttendance || []).filter(r => r.status === "permission" && (r.ackId || r.ackIds));
     const permRecs2 = (data.workAttendance || []).filter(r => r.status === "permission" && (r.apprAckId || r.apprAckIds || r.mgrAckId || r.mgrAckIds));
-    [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || [])].forEach(r => { linkIds(r).forEach(i => ids.add(i)); apprAllIds(r).forEach(i => ids.add(i)); });
+    [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || [])].forEach(r => { linkIds(r).forEach(i => ids.add(i)); apprAllIds(r).forEach(i => ids.add(i)); });
     if (!ids.size) return;
     linkSyncBusy = true;
     let fail = null;
     try {
       const owner = {};
       const apprOwner = {};
-      [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || [])].forEach(r => { linkIds(r).forEach(i => owner[i] = r); apprIds(r, "dep").forEach(i => apprOwner[i] = [r, "appr"]); apprIds(r, "mgr").forEach(i => apprOwner[i] = [r, "mgr"]); });
+      [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || [])].forEach(r => { linkIds(r).forEach(i => owner[i] = r); apprIds(r, "dep").forEach(i => apprOwner[i] = [r, "appr"]); apprIds(r, "mgr").forEach(i => apprOwner[i] = [r, "mgr"]); });
       for (const id of ids) {
         let n = (data.notices || []).find(x => x.id === id);
         if (!n) continue;
@@ -11670,7 +11759,7 @@ ${contentEl.innerHTML}
   function erOpen() {
     document.getElementById("erPlatform").innerHTML = ER_PLATFORM.map((x, i) => { const n = x[4] ? x[4]() : null; return '<button class="er-tile" data-i="' + i + '"><span class="ei">' + x[0] + "</span><span><b>" + acEsc(x[1]) + "</b><small>" + acEsc(x[2]) + (n != null ? " · " + n : "") + "</small></span></button>"; }).join("");
     const sel = document.getElementById("erNewType");
-    if (!sel.options.length) sel.innerHTML = '<option value="">اختر</option><optgroup label="من المنصة">' + Object.keys(ER_SRC).filter(k => !ER_SRC[k].file).map(k => '<option value="src:' + k + '">' + acEsc(ER_SRC[k].t) + "</option>").join("") + '</optgroup><optgroup label="سجلات بملف مرفوع">' + Object.keys(ER_SRC).filter(k => ER_SRC[k].file).map(k => '<option value="src:' + k + '">' + acEsc(ER_SRC[k].t) + "</option>").join("") + '</optgroup><optgroup label="تقارير المنصة (تُفتح صفحتها)">' + Object.keys(ER_GO).map(k => '<option value="go:' + k + '">' + acEsc(ER_GO[k][0]) + "</option>").join("") + '</optgroup><optgroup label="سجلات تُعبّأ يدويًا">' + ER_TYPES.map(x => '<option value="' + x.k + '">' + acEsc(x.t) + "</option>").join("") + "</optgroup>";
+    if (!sel.options.length) sel.innerHTML = '<option value="">اختر</option><optgroup label="من المنصة">' + Object.keys(ER_SRC).filter(k => !ER_SRC[k].file).map(k => '<option value="src:' + k + '">' + acEsc(ER_SRC[k].t) + "</option>").join("") + '</optgroup><optgroup label="سجلات بملف مرفوع">' + Object.keys(ER_SRC).filter(k => ER_SRC[k].file).map(k => '<option value="src:' + k + '">' + acEsc(ER_SRC[k].t) + "</option>").join("") + '</optgroup><optgroup label="تقارير المنصة (تُفتح صفحتها)">' + Object.keys(ER_GO).map(k => '<option value="go:' + k + '">' + acEsc(ER_GO[k][0]) + "</option>").join("") + '</optgroup><optgroup label="سجلات تُعبّأ يدويًا">' + ER_TYPES.filter(x => x.k !== "visits").map(x => '<option value="' + x.k + '">' + acEsc(x.t) + "</option>").join("") + "</optgroup>";
     const ts = document.getElementById("erTeacher"), tv = ts.value;
     ts.innerHTML = '<option value="">الكل</option>' + data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => '<option value="' + acEsc(t) + '">' + acEsc(t) + "</option>").join("");
     if (data.teachers.includes(tv)) ts.value = tv;
@@ -11830,12 +11919,15 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     lessons: { t: "سجل متابعة الحصص", from: "سجل متابعة الحصص", segs: [["absent", "الغياب عن الحصة"], ["late", "التأخر عن الحصة"], ["early_exit", "الخروج المبكر"], ["permission", "مستأذن"], ["all", "الكل"]],
       cols: [C_DAY, C_DATE, C_GREG, C_T, ["الحصة", r => shPer(Number(r.period)) || r.period], ["الفصل", r => r.className || "—"], C_ST],
       rows: seg => (data.attendance || []).filter(r => r.status && r.status !== "present" && (seg === "all" || r.status === seg)).map(r => Object.assign({ sec: statusLabel(r.status) }, r, r.minutes ? { note: (r.status === "late" ? "تأخر " : "خروج مبكر ") + r.minutes + " دقيقة" + (r.time ? " — الساعة " + r.time : "") + (r.note ? " — " + r.note : "") } : {})) },
+    visits: { t: "سجل الزيارات الصفية", from: "استمارات الزيارة الصفية",
+      cols: [C_DAY, C_DATE, C_GREG, ["المعلم", r => r.teacher, { tch: 1 }], ["المادة", r => r.subject || "—"], ["الفصل", r => r.className || "—"], ["عنوان الدرس", r => r.lesson || "—"], ["الزيارة رقم", r => String(r.no || "—")], ["النتيجة", r => cvTotal(r) + " / " + CV_MAX + " (" + cvPct(r) + "%)"], ["الزائر", r => r.visitor || "—"]],
+      rows: () => (data.classVisits || []).filter(v => !v.pending).map(v => Object.assign({ tset: [v.teacher] }, v)) },
     wait: { t: "سجل حصص الانتظار", from: "سجل الانتظار", byAbsent: 1,
       cols: [C_DAY, C_DATE, C_GREG, ["الحصة", r => shPer(Number(r.period)) || r.period], ["الفصل", r => r.className || "—"], ["المعلم الغائب", r => r.absentTeacher || "—", { abs: 1 }], ["المنتظر", r => r.subTeacher || "—"], ["التوقيع", r => wsLabel(r.date, r) || ""], ["ملاحظة", r => r.note || r.rank || "—"]],
-      rows: () => (data.coverageRecords || []).filter(r => r.subTeacher).map(r => Object.assign({ tset: [r.subTeacher, r.absentTeacher] }, r)) },
+      rows: () => (data.coverageRecords || []).filter(r => r.subTeacher && covLive(r)).map(r => Object.assign({ tset: [r.subTeacher, r.absentTeacher] }, r)) },
     waitCount: { t: "حصر حصص الانتظار", from: "سجل الانتظار", noDate: 1,
       cols: [["المعلم", r => r.teacher], ["عدد حصص الانتظار", r => String(r.n)]],
-      rows: () => (data.coverageRecords || []).filter(r => r.subTeacher).map(r => Object.assign({}, r, { teacher: r.subTeacher })),
+      rows: () => (data.coverageRecords || []).filter(r => r.subTeacher && covLive(r)).map(r => Object.assign({}, r, { teacher: r.subTeacher })),
       agg: rows => { const m = {}; rows.forEach(r => { m[r.teacher] = (m[r.teacher] || 0) + 1; }); return Object.keys(m).map(t => ({ teacher: t, n: m[t] })).sort((a, b) => b.n - a.n || a.teacher.localeCompare(b.teacher, "ar")); } },
     shifts: { t: "سجل ترحيل الحصص", from: "الترحيلات المحفوظة",
       cols: [C_DAY, C_DATE, C_GREG, ["الغائب/المستأذن", r => (r.absent || []).join("، ") || "—"], ["حصص مرحّلة", r => String((r.items || []).filter(i => i.type === "shift").length)], ["انتظار يدوي", r => String((r.items || []).filter(i => i.type === "manual").length)], ["تحتاج منتظر", r => String((r.items || []).filter(i => i.type === "wait").length)]],
@@ -11856,13 +11948,248 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   ER_SRC.plans = { t: "سجل الخطط وتوزيع المقررات", from: "ملف مرفوع", file: 1, cols: [], rows: () => [] };
   const ER_GO = { monRep: ["تقارير المتابعة", () => document.getElementById("openMonitorReports").click()], comp: ["التقرير الشامل", () => document.getElementById("openComprehensive").click()], ack: ["متابعة الاطلاع", () => ackOpenView()] };
   let erSeg = "all";
+  /* ===== سجل الزيارات الصفية: استمارة زيارة صفية ===== */
+  const CV_ITEMS = [
+    ["تحديد أهداف الدرس بوضوح", "صياغة أهداف إجرائية قابلة للقياس وعرضها للطلاب في بداية الحصة"],
+    ["استخدام استراتيجيات متنوعة", "التنويع بين التعلم التعاوني والعصف الذهني والتعلم بالاكتشاف"],
+    ["توظيف الوسائل التعليمية بفاعلية", "إعداد وسائل مرتبطة بأهداف الدرس وتوظيفها في الوقت المناسب"],
+    ["مراعاة الفروق الفردية بين الطلاب", "تقديم أنشطة متدرجة الصعوبة تناسب مستويات الطلاب المختلفة"],
+    ["تنويع أنماط التعلم داخل الدرس", "مراعاة الأنماط البصرية والسمعية والحركية في عرض المحتوى"],
+    ["إثارة دافعية الطلاب للتعلم", "البدء بتهيئة مشوقة وربط الدرس بواقع الطلاب واهتماماتهم"],
+    ["وضوح الشرح والتسلسل المنطقي", "تقسيم المحتوى إلى خطوات متسلسلة والتأكد من الفهم قبل الانتقال"],
+    ["استخدام الأسئلة الصفية بفاعلية", "تنويع مستويات الأسئلة وإعطاء وقت انتظار كافٍ قبل الإجابة"],
+    ["تنمية مهارات التفكير لدى الطلاب", "طرح مواقف ومشكلات تتطلب التحليل والاستنتاج"],
+    ["إدارة وقت الحصة بفاعلية", "توزيع زمن الحصة على عناصر الدرس والالتزام به"],
+    ["تعزيز مشاركة الطلاب في الدرس", "إشراك أكبر عدد من الطلاب بأساليب متنوعة كالأسماء العشوائية والبطاقات"],
+    ["استخدام التقويم البنائي المستمر", "توظيف أسئلة قصيرة وبطاقات الخروج لقياس الفهم أثناء الحصة"],
+    ["تشجيع الطلاب على طرح الأسئلة", "تهيئة بيئة آمنة تشجع الطلاب على السؤال والاستفسار"],
+    ["توظيف التقنية في التعليم", "الاستفادة من منصة مدرستي والعروض والمحاكاة الرقمية"],
+    ["تحفيز الطلاب للعمل الجماعي", "تنظيم مجموعات عمل بأدوار محددة ومهام واضحة"],
+    ["تنمية القيم والاتجاهات الإيجابية", "ربط محتوى الدرس بالقيم والسلوكيات الإيجابية"],
+    ["القدرة على ضبط الصف", "الاتفاق على قواعد صفية واضحة وتطبيقها بعدل وثبات"],
+    ["استخدام لغة عربية سليمة", "الالتزام بالفصحى المبسطة في الشرح والتعليمات"],
+    ["مراعاة الفروق الفردية", "متابعة الطلاب الضعاف بخطط علاجية وإثراء المتميزين"],
+    ["وضوح السبورة والتنظيم", "تقسيم السبورة وتنظيم المكتوب بخط واضح وعناوين بارزة"],
+    ["إعطاء واجبات منزلية مناسبة", "تكليف واجبات قصيرة مرتبطة بالأهداف ومتابعة تصحيحها"],
+    ["توضيح عناصر الدرس للطلاب", "عرض خريطة الدرس وعناصره في بداية الحصة"],
+    ["إبراز النقاط الأساسية في الدرس", "تلخيص الأفكار الرئيسة في نهاية الحصة بمشاركة الطلاب"],
+    ["تنوع طرق التقويم", "الجمع بين التقويم الشفهي والكتابي والأدائي"],
+    ["إعطاء أنشطة إثرائية", "تقديم أنشطة إثرائية للطلاب المتميزين لتوسيع خبراتهم"],
+    ["القدرة على استخدام أساليب متنوعة", "التنقل بين أساليب العرض حسب طبيعة المحتوى واستجابة الطلاب"],
+    ["تشجيع الطلاب على التفكير النقدي", "طرح أسئلة مفتوحة تطلب من الطلاب إبداء الرأي والتعليل"],
+    ["توظيف الأنشطة الصفية بفاعلية", "ربط كل نشاط بهدف محدد ومتابعة تنفيذه وتقويمه"]
+  ];
+  const CV_MAX = CV_ITEMS.length * 5;
+  const CV_FB = [["strengths", "نقاط القوة", "#f5b82e"], ["improve", "فرص التحسين", "#3b82f6"], ["corrective", "التوصيات - تغذية راجعة تصحيحية", "#f43f5e"], ["explanatory", "التوصيات - تغذية راجعة تفسيرية", "#a855f7"], ["reinforcing", "التوصيات - تغذية راجعة تعزيزية", "#10b981"]];
+  let cvCur = null;
+  const cvList = () => { if (!Array.isArray(data.classVisits)) data.classVisits = []; return data.classVisits; };
+  const cvTotal = v => Object.values(v.scores || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+  const cvPct = v => Math.round(cvTotal(v) / CV_MAX * 100);
+  function cvPad(canvas, initial) {
+    const ctx = canvas.getContext("2d"); let drawing = false, has = false, last = null;
+    const fit = () => { const r = canvas.getBoundingClientRect(); canvas.width = Math.max(200, Math.round(r.width)); canvas.height = 110; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#0b2a4a"; };
+    fit();
+    if (initial) { const im = new Image(); im.onload = () => { ctx.drawImage(im, 0, 0, canvas.width, canvas.height); has = true; }; im.src = initial; }
+    const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    canvas.addEventListener("pointerdown", e => { drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); e.preventDefault(); });
+    canvas.addEventListener("pointermove", e => { if (!drawing) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; has = true; e.preventDefault(); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(t => canvas.addEventListener(t, () => { drawing = false; }));
+    return { has: () => has, clear: () => { ctx.clearRect(0, 0, canvas.width, canvas.height); has = false; }, data: () => has ? canvas.toDataURL("image/png") : "" };
+  }
+  const cvM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "cvModal"; m.hidden = true;
+    m.innerHTML = '<div class="wem-box"><div class="wem-head"><div class="wem-top"><b id="cvMTitle">📝 زيارة صفية جديدة</b><button type="button" class="wem-x" data-cv-close aria-label="إغلاق">✕</button></div><div class="wem-info" id="cvMInfo"></div></div><div class="wem-body" id="cvBody"></div>' +
+      '<div class="wem-foot cv-foot"><button type="button" class="export-btn" id="cvSave" style="background:#174a59; color:#fff; border-color:#174a59;">💾 حفظ الزيارة</button><button type="button" class="export-btn" id="cvPrintCur">🖨️ طباعة</button><button type="button" class="export-btn" data-cv-close>إغلاق</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-cv-close]")) cvClose(); });
+    return m; })();
+  let cvPads = {};
+  function cvOpen(v) {
+    const isNew = !v;
+    v = v ? JSON.parse(JSON.stringify(v)) : { id: "cv" + Date.now().toString(36), date: schoolDayISO(), scores: {}, term: "الأول", visitor: (((data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية") || {}).name) || "", principal: (((data.adminStaff || []).find(x => x.role === "مدير المدرسة") || {}).name) || "" };
+    cvCur = v;
+    const tOpts = '<option value="">اختر المعلم</option>' + data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => '<option' + (t === v.teacher ? " selected" : "") + ">" + acEsc(t) + "</option>").join("");
+    const cOpts = '<option value="">اختر الفصل</option>' + data.classes.map(c => '<option' + (c === v.className ? " selected" : "") + ">" + acEsc(c) + "</option>").join("");
+    const terms = ["الأول", "الثاني", "الثالث"].map(t => "<option" + (t === v.term ? " selected" : "") + ">" + t + "</option>").join("");
+    const row = (i, it) => '<tr><td class="cv-n">' + (i + 1) + '</td><td class="cv-it">' + acEsc(it[0]) + "</td>" + [1, 2, 3, 4, 5].map(n => '<td><label class="cv-r"><input type="radio" name="cvs' + i + '" value="' + n + '"' + (Number(v.scores[i + 1]) === n ? " checked" : "") + "><span>" + n + "</span></label></td>").join("") + "</tr>";
+    document.getElementById("cvBody").innerHTML =
+      '<div class="cv-grid">' +
+        '<label>اسم المعلم<select id="cvTeacher" class="select-styled">' + tOpts + '</select></label>' +
+        '<label>التاريخ (ميلادي)<input type="date" id="cvDate" class="date-input" value="' + acEsc(v.date || "") + '"><small id="cvDateH"></small></label>' +
+        '<label>المادة<input type="text" id="cvSubject" class="date-input" value="' + acEsc(v.subject || "") + '" list="cvSubjList"><datalist id="cvSubjList">' + [...new Set(cvList().map(x => x.subject).filter(Boolean))].map(x => '<option value="' + acEsc(x) + '">').join("") + '</datalist></label>' +
+        '<label>الصف / الفصل<select id="cvClass" class="select-styled">' + cOpts + '</select></label>' +
+        '<label>الفصل الدراسي<select id="cvTerm" class="select-styled">' + terms + '</select></label>' +
+        '<label>الزيارة رقم<input type="number" min="1" id="cvNo" class="date-input" value="' + acEsc(v.no || "") + '"></label>' +
+        '<label class="wide">عنوان الدرس<input type="text" id="cvLesson" class="date-input" value="' + acEsc(v.lesson || "") + '"></label>' +
+      "</div>" +
+      '<div class="cv-sec">أولاً: معايير التقييم <small>(من 1 إلى 5)</small></div>' +
+      '<div class="cv-tw"><table class="cv-t"><thead><tr><th>م</th><th>البند</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>' + CV_ITEMS.map((it, i) => row(i, it)).join("") + "</tbody></table></div>" +
+      '<div class="cv-score" id="cvScore"></div>' +
+      '<div class="cv-sec">ثانياً: التغذية الراجعة للمعلم <button type="button" class="export-btn cv-gen" id="cvGen">✨ توليد ذكي</button></div>' +
+      CV_FB.map(f => '<div class="cv-fb"><div class="cv-fbh" style="background:' + f[2] + ';">' + f[1] + '</div><textarea id="cvF_' + f[0] + '" rows="3">' + acEsc(v[f[0]] || "") + "</textarea></div>").join("") +
+      '<div class="cv-sec">التواقيع</div>' +
+      '<div class="cv-sig"><b>الزائر</b><label>الاسم<input type="text" id="cvVisitor" class="date-input" value="' + acEsc(v.visitor || "") + '"></label><div class="cv-padw"><canvas id="cvPadV"></canvas><button type="button" class="cv-clr" data-pad="V">مسح</button></div><small>التاريخ: <span class="cvHij"></span></small></div>' +
+      '<div class="cv-sig"><b>المعلم</b><label>الاسم<input type="text" id="cvTName" class="date-input" value="' + acEsc(v.tName || v.teacher || "") + '"></label></div>' +
+      '<div class="cv-sig"><b>مدير المدرسة</b><label>الاسم<input type="text" id="cvPrincipal" class="date-input" value="' + acEsc(v.principal || "") + '"></label><div class="cv-padw"><canvas id="cvPadP"></canvas><button type="button" class="cv-clr" data-pad="P">مسح</button></div><small>التاريخ: <span class="cvHij"></span></small></div>';
+    document.getElementById("cvMTitle").textContent = isNew ? "📝 زيارة صفية جديدة" : "✏️ تعديل زيارة صفية";
+    cvM.hidden = false; document.body.classList.add("wem-on");
+    cvPads = { V: cvPad(document.getElementById("cvPadV"), v.visitorSig), P: cvPad(document.getElementById("cvPadP"), v.principalSig) };
+    const upd = () => { const d = document.getElementById("cvDate").value, p = d ? wpDateParts(d) : null;
+      document.getElementById("cvDateH").textContent = p ? (p.dayName || dayNameFromDate(d) || "") + " — " + p.hijri : "";
+      document.querySelectorAll("#cvBody .cvHij").forEach(x => x.textContent = p ? p.hijri : "—");
+      document.getElementById("cvMInfo").textContent = p ? "📅 " + (p.dayName || "") + " — " + p.hijri + " — " + d.split("-").reverse().join("/") + " م" : ""; };
+    const score = () => { const s = cvCollect(true); document.getElementById("cvScore").innerHTML = "النتيجة: <b>" + cvTotal(s) + " / " + CV_MAX + "</b> (" + cvPct(s) + "%) — قُيّم " + Object.keys(s.scores).length + " من " + CV_ITEMS.length + " بندًا"; };
+    document.getElementById("cvDate").addEventListener("change", upd);
+    document.getElementById("cvTeacher").addEventListener("change", e => { const t = e.target.value; document.getElementById("cvTName").value = t;
+      if (isNew) { document.getElementById("cvNo").value = cvList().filter(x => x.teacher === t && x.id !== v.id).length + 1; const last = cvList().filter(x => x.teacher === t).slice(-1)[0]; if (last && !document.getElementById("cvSubject").value) document.getElementById("cvSubject").value = last.subject || ""; } });
+    document.getElementById("cvBody").addEventListener("change", e => { if (e.target.name && e.target.name.startsWith("cvs")) score(); });
+    document.querySelectorAll("#cvBody .cv-clr").forEach(b => b.addEventListener("click", () => cvPads[b.dataset.pad].clear()));
+    document.getElementById("cvGen").addEventListener("click", cvGenerate);
+    upd(); score();
+  }
+  function cvCollect(light) {
+    const g = id => (document.getElementById(id) || {}).value || "";
+    const v = Object.assign({}, cvCur, { teacher: g("cvTeacher"), date: g("cvDate"), subject: g("cvSubject").trim(), className: g("cvClass"), term: g("cvTerm"), no: g("cvNo"), lesson: g("cvLesson").trim(), visitor: g("cvVisitor").trim(), tName: g("cvTName").trim(), principal: g("cvPrincipal").trim(), scores: {} });
+    CV_ITEMS.forEach((it, i) => { const r = document.querySelector('input[name="cvs' + i + '"]:checked'); if (r) v.scores[i + 1] = Number(r.value); });
+    CV_FB.forEach(f => v[f[0]] = g("cvF_" + f[0]).trim());
+    if (!light) { v.visitorSig = cvPads.V && cvPads.V.has() ? cvPads.V.data() : ""; v.principalSig = cvPads.P && cvPads.P.has() ? cvPads.P.data() : ""; }
+    return v;
+  }
+  // توليد ذكي للتغذية الراجعة بحسب درجات البنود
+  function cvGenerate() {
+    const v = cvCollect(true), sc = v.scores;
+    if (!Object.keys(sc).length) { showToast("قيّم البنود أولاً ثم اضغط «توليد ذكي»"); return; }
+    const by = n => CV_ITEMS.map((it, i) => [it, sc[i + 1]]).filter(x => n(x[1]));
+    const hi = by(s => s >= 4), mid = by(s => s === 3), lo = by(s => s && s <= 2), top = by(s => s === 5);
+    const pct = cvPct(v), name = v.teacher ? "الأستاذ " + v.teacher : "المعلم";
+    const L = arr => arr.map((x, k) => (k + 1) + ". " + x).join("\n");
+    const set = (k, t) => { const el = document.getElementById("cvF_" + k); if (el && (!el.value.trim() || confirmed)) el.value = t; };
+    const any = CV_FB.some(f => document.getElementById("cvF_" + f[0]).value.trim());
+    const confirmed = !any || confirm("استبدال نصوص التغذية الراجعة الحالية بالنصوص المولّدة؟");
+    if (!confirmed) return;
+    set("strengths", hi.length ? L(hi.slice(0, 8).map(x => x[0][0] + (x[1] === 5 ? " بدرجة متميزة" : ""))) + (pct >= 85 ? "\n" + (hi.length + 1) + ". أداء عام متميز بنسبة " + pct + "%" : "") : "يمتلك " + name + " الرغبة في التطوير، ويُنتظر منه البناء على ما تحقق في هذه الزيارة.");
+    set("improve", lo.length || mid.length ? L(lo.concat(mid).slice(0, 8).map(x => x[0][0] + (x[1] <= 2 ? " (أولوية)" : ""))) : "لا توجد بنود تحتاج إلى تحسين جوهري في هذه الزيارة.");
+    set("corrective", lo.length ? L(lo.slice(0, 6).map(x => "في «" + x[0][0] + "»: " + x[0][1] + ".")) : "لا توجد ملاحظات تصحيحية؛ المعايير متحققة بدرجة مقبولة فأعلى.");
+    set("explanatory", mid.length ? L(mid.slice(0, 6).map(x => "«" + x[0][0] + "» متحقق بدرجة متوسطة، ويُقترح " + x[0][1] + " للارتقاء به.")) : "الممارسات الصفية واضحة الأثر، ويُقترح مناقشة أسبابها مع الزملاء لتعميم الفائدة.");
+    set("reinforcing", (top.length ? L(top.slice(0, 6).map(x => "الاستمرار في «" + x[0][0] + "» وتعميم التجربة على الزملاء.")) + "\n" : "") + "شكرًا لـ" + name + " على جهوده، ونتطلع لمزيد من التميز" + (pct ? " (النتيجة " + pct + "%)." : "."));
+    showToast("تم توليد التغذية الراجعة — راجعها وعدّل ما تريد");
+  }
+  function cvClose() { cvM.hidden = true; document.body.classList.remove("wem-on"); cvCur = null; }
+  document.getElementById("cvSave").addEventListener("click", () => {
+    const v = cvCollect(false);
+    if (!v.teacher) { showToast("اختر المعلم"); return; }
+    if (!v.date) { showToast("اختر تاريخ الزيارة"); return; }
+    v.updatedAt = Date.now(); if (!v.createdAt) v.createdAt = Date.now();
+    const L = cvList(), i = L.findIndex(x => x.id === v.id); if (i >= 0) L[i] = v; else L.push(v);
+    saveData(); cvClose(); try { erSrcRender(); } catch (e) {} showToast("حُفظت الزيارة في سجل الزيارات الصفية");
+  });
+  document.getElementById("cvPrintCur").addEventListener("click", () => { const v = cvCollect(false); if (!v.teacher) { showToast("اختر المعلم"); return; } cvPrint([v]); });
+  function cvPages(v) {
+    const p = v.date ? wpDateParts(v.date) : {}, td = "border:1px solid #9aa; padding:5px 7px;";
+    const sig = s => s ? '<img src="' + s + '" style="height:40px;">' : "....................";
+    const info = '<table style="width:100%; border-collapse:collapse; font-size:13.5px; margin:6px 0 10px;"><tr><td style="' + td + 'background:#f2f5f5; font-weight:700; width:16%;">اسم المعلم</td><td style="' + td + '">' + wpEsc(v.teacher) + '</td><td style="' + td + 'background:#f2f5f5; font-weight:700; width:16%;">التاريخ</td><td style="' + td + '">' + wpEsc(p.hijri || "") + " — " + wpEsc((v.date || "").split("-").reverse().join("/")) + "م</td></tr>" +
+      '<tr><td style="' + td + 'background:#f2f5f5; font-weight:700;">اليوم</td><td style="' + td + '">' + wpEsc(p.dayName || "") + '</td><td style="' + td + 'background:#f2f5f5; font-weight:700;">المادة</td><td style="' + td + '">' + wpEsc(v.subject || "") + "</td></tr>" +
+      '<tr><td style="' + td + 'background:#f2f5f5; font-weight:700;">الزيارة رقم</td><td style="' + td + '">' + wpEsc(v.no || "") + '</td><td style="' + td + 'background:#f2f5f5; font-weight:700;">الفصل الدراسي / الصف</td><td style="' + td + '">' + wpEsc(v.term || "") + (v.className ? " — " + wpEsc(v.className) : "") + "</td></tr>" +
+      '<tr><td style="' + td + 'background:#f2f5f5; font-weight:700;">عنوان الدرس</td><td style="' + td + '" colspan="3">' + wpEsc(v.lesson || "") + "</td></tr></table>";
+    const crit = (a, b) => '<table style="width:100%; border-collapse:collapse; font-size:12.5px;"><thead><tr style="background:#1f7a4d; color:#fff;"><th style="' + td + 'width:6%;">م</th><th style="' + td + '">البند</th>' + [1, 2, 3, 4, 5].map(n => '<th style="' + td + 'width:7%;">' + n + "</th>").join("") + "</tr></thead><tbody>" +
+      CV_ITEMS.slice(a, b).map((it, k) => { const i = a + k, s = Number(v.scores[i + 1]); return '<tr><td style="' + td + 'text-align:center;">' + (i + 1) + '</td><td style="' + td + '">' + wpEsc(it[0]) + "</td>" + [1, 2, 3, 4, 5].map(n => '<td style="' + td + 'text-align:center; font-weight:800;">' + (s === n ? "✓" : "") + "</td>").join("") + "</tr>"; }).join("") + "</tbody></table>";
+    const total = '<div style="text-align:center; font-weight:800; font-size:15px; margin:10px 0; color:#174a59;">النتيجة: ' + cvTotal(v) + " / " + CV_MAX + " (" + cvPct(v) + "%)</div>";
+    const fb = CV_FB.map(f => '<div style="margin:6px 0; break-inside:avoid;"><div style="background:' + f[2] + '; color:#111; font-weight:800; text-align:center; padding:5px; font-size:14px;">' + f[1] + '</div><div style="border:1px solid #ccd; border-top:0; padding:6px 10px; min-height:40px; white-space:pre-line; font-size:13.5px; line-height:1.8;">' + (v[f[0]] ? wpEsc(v[f[0]]) : "لا توجد بيانات") + "</div></div>").join("");
+    const sigs = '<table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; text-align:center;"><tr style="background:#f2f5f5; font-weight:800;"><td style="' + td + '">الزائر</td><td style="' + td + '">المعلم</td><td style="' + td + '">مدير المدرسة</td></tr>' +
+      '<tr><td style="' + td + '">' + wpEsc(v.visitor || "") + "<br>" + sig(v.visitorSig) + "<br><small>" + wpEsc(p.hijri || "") + '</small></td><td style="' + td + '">' + wpEsc(v.tName || v.teacher || "") + "<br>....................<br><small>" + wpEsc(p.hijri || "") + '</small></td><td style="' + td + '">' + wpEsc(v.principal || "") + "<br>" + sig(v.principalSig) + "<br><small>" + wpEsc(p.hijri || "") + "</small></td></tr></table>";
+    return wpGenericPage("استمارة زيارة صفية", info + '<div style="font-weight:800; color:#174a59; margin:4px 0;">أولاً: معايير التقييم</div>' + crit(0, 20), v.date) +
+      wpGenericPage("استمارة زيارة صفية", crit(20, CV_ITEMS.length) + total, v.date) +
+      wpGenericPage("ثانياً: التغذية الراجعة للمعلم", fb + sigs, v.date);
+  }
+  function cvPrint(list) { if (!list.length) { showToast("لا توجد زيارات"); return; } wpOpenDoc(wpShellDoc("استمارة زيارة صفية", list.map(cvPages).join(""), { fitOnePage: true }), "زيارة_صفية" + (list.length === 1 ? "_" + list[0].teacher : "")); }
+  // رابط زيارة للزائر: يعبّئ الاستمارة ويقيّم ويوقّع ثم تُحفظ في مجلد المعلم
+  const cvLM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "cvLinkModal"; m.hidden = true;
+    m.innerHTML = '<div class="wem-box" style="max-width:520px;"><div class="wem-head"><div class="wem-top"><b>🔗 رابط زيارة صفية للزائر</b><button type="button" class="wem-x" data-cvl-close aria-label="إغلاق">✕</button></div><div class="wem-info">يُرسل الرابط للزائر بالواتساب؛ يفتح الاستمارة ويعبّئها ويقيّم ويوقّع، ثم تُحفظ الزيارة في مجلد المعلم.</div></div>' +
+      '<div class="wem-body"><div class="cv-grid"><label>المعلم<select id="cvlTeacher" class="select-styled"></select></label><label>تاريخ الزيارة<input type="date" id="cvlDate" class="date-input"><small id="cvlDateH"></small></label>' +
+      '<label>الصف / الفصل (اختياري)<select id="cvlClass" class="select-styled"></select></label><label>المادة (اختياري)<input type="text" id="cvlSubject" class="date-input"></label>' +
+      '<label class="wide">الزائر<select id="cvlVisitor" class="select-styled"></select></label></div>' +
+      '<div class="cv-grid" id="cvlOther" style="display:none; margin-top:8px;"><label>اسم الزائر<input type="text" id="cvlOName" class="date-input"></label><label>السجل المدني<input type="text" id="cvlOCivil" class="date-input" inputmode="numeric" maxlength="10"></label><label class="wide">رقم الجوال<input type="tel" id="cvlOPhone" class="date-input" placeholder="05xxxxxxxx"></label></div></div>' +
+      '<div class="wem-foot cv-foot"><button type="button" class="export-btn" id="cvlSend" style="background:#174a59; color:#fff; border-color:#174a59;">📤 إرسال الرابط للزائر</button><button type="button" class="export-btn" data-cvl-close>إلغاء</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-cvl-close]")) { m.hidden = true; document.body.classList.remove("wem-on"); } });
+    return m; })();
+  function cvLinkOpen() {
+    const T = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
+    document.getElementById("cvlTeacher").innerHTML = '<option value="">اختر المعلم</option>' + T.map(t => "<option>" + acEsc(t) + "</option>").join("");
+    document.getElementById("cvlClass").innerHTML = '<option value="">—</option>' + data.classes.map(c => "<option>" + acEsc(c) + "</option>").join("");
+    const st = (data.adminStaff || []).filter(x => x.civil && x.phone);
+    document.getElementById("cvlVisitor").innerHTML = st.map(x => '<option value="' + acEsc(x.id) + '">' + acEsc(x.name + " — " + x.role) + "</option>").join("") + '<option value="__other">زائر آخر (مشرف تربوي أو غيره)…</option>';
+    const d = document.getElementById("cvlDate"); d.value = schoolDayISO();
+    const h = () => { const p = wpDateParts(d.value); document.getElementById("cvlDateH").textContent = (p.dayName || "") + " — " + p.hijri; }; d.onchange = h; h();
+    const vs = document.getElementById("cvlVisitor"); vs.onchange = () => document.getElementById("cvlOther").style.display = vs.value === "__other" ? "" : "none"; vs.onchange();
+    cvLM.hidden = false; document.body.classList.add("wem-on");
+  }
+  document.getElementById("cvlSend").addEventListener("click", () => {
+    const teacher = document.getElementById("cvlTeacher").value, date = document.getElementById("cvlDate").value;
+    if (!teacher) { showToast("اختر المعلم"); return; } if (!date) { showToast("اختر تاريخ الزيارة"); return; }
+    const vs = document.getElementById("cvlVisitor").value; let V;
+    if (vs === "__other") { V = { name: document.getElementById("cvlOName").value.trim(), civil: ackNormCivil(document.getElementById("cvlOCivil").value), phone: document.getElementById("cvlOPhone").value.trim(), role: "زائر" };
+      if (!V.name || !/^\d{10}$/.test(V.civil) || !V.phone) { showToast("أكمل اسم الزائر وسجله المدني وجواله"); return; } }
+    else V = (data.adminStaff || []).find(x => x.id === vs);
+    if (!V) { showToast("أضف الزائر وسجله المدني وجواله في «بيانات الهيئة الإدارية»"); return; }
+    if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { showToast("إرسال الرابط يحتاج الاتصال بالسحابة وتسجيل الدخول"); return; }
+    let w = null; try { w = window.open("", "_blank"); } catch (e) {}
+    const go = url => { if (w && !w.closed) w.location.href = url; else openExternalLink(url); };
+    (async () => {
+      const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6), hh = await ackHash(V.civil, id), p = wpDateParts(date);
+      const no = String(cvList().filter(x => x.teacher === teacher && !x.pending).length + 1), cls = document.getElementById("cvlClass").value, subj = document.getElementById("cvlSubject").value.trim() || ((cvList().filter(x => x.teacher === teacher && x.subject).slice(-1)[0] || {}).subject || "");
+      const doc = { title: "استمارة زيارة صفية — " + teacher, body: "المكرم / " + V.name + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nنأمل تعبئة استمارة الزيارة الصفية للمعلم ( " + teacher + " ) وتقييم البنود من 1 إلى 5، ثم كتابة التغذية الراجعة (أو توليدها) والتوقيع والتأكيد.", dateText: (p.dayName || "") + " " + p.hijri + " — " + date.split("-").reverse().join("/") + " م",
+        hashes: { [hh]: V.name }, createdAt: new Date().toISOString(), mode: "visit", options: CV_ITEMS.map(x => x[0]), hints: CV_ITEMS.map(x => x[1]), visitTeacher: teacher, visitClass: cls, visitSubject: subj, visitNo: no, visitVisitor: V.name };
+      await window.__fbdb.collection("notices").doc(id).set(doc);
+      if (!Array.isArray(data.notices)) data.notices = [];
+      data.notices.unshift({ id, title: doc.title, date: todayISODate(), createdAt: Date.now(), recipients: { [V.name]: hh }, acks: {}, single: true, src: "visit" });
+      cvList().push({ id: "cv" + Date.now().toString(36), teacher, date, className: cls, subject: subj, no, visitor: V.name, principal: (((data.adminStaff || []).find(x => x.role === "مدير المدرسة") || {}).name) || "", scores: {}, pending: true, ackId: id, ackIds: [id], createdAt: Date.now() });
+      saveData(); cvLM.hidden = true; document.body.classList.remove("wem-on"); try { erSrcRender(); } catch (e) {}
+      const link = ackBaseUrl() + "?ack=" + id;
+      go("https://wa.me/" + nfWaPhone(V.phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\nالمكرم / " + V.name + "\n\nنأمل تعبئة استمارة الزيارة الصفية للمعلم " + teacher + " ليوم " + (p.dayName || "") + " " + p.hijri + " عبر الرابط:\n" + link));
+    })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
+  });
+  // تحويل ردود الزائرين إلى زيارات مكتملة
+  function cvApplyReplies() {
+    let n = 0;
+    cvList().forEach(v => { if (!v.pending || !v.teacherReply) return; let P; try { P = JSON.parse(v.teacherReply); } catch (e) { return; } if (!P || !P.s) return;
+      v.scores = {}; String(P.s).split("").forEach((c, i) => { const x = Number(c); if (x >= 1 && x <= 5) v.scores[i + 1] = x; });
+      ["subject", "className", "term", "no", "lesson", "visitor", "strengths", "improve", "corrective", "explanatory", "reinforcing"].forEach(k => { if (P[k] != null && P[k] !== "") v[k] = P[k]; });
+      v.visitorSig = v.teacherSig || ""; v.pending = false; v.viaLink = true; v.updatedAt = Date.now(); n++; });
+    if (n) saveData(); return n;
+  }
+  // لوحة الزيارات داخل عرض السجل
+  function cvPanel() {
+    const box = document.getElementById("cvPanel"); if (!box) return;
+    const isV = document.getElementById("erNewType").value === "src:visits";
+    box.style.display = isV ? "" : "none"; if (!isV) return;
+    cvApplyReplies();
+    const L = cvList().slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), done = L.filter(v => !v.pending), pend = L.filter(v => v.pending);
+    const item = v => { const p = wpDateParts(v.date); return '<div class="cv-item' + (v.pending ? " pend" : "") + '" data-id="' + acEsc(v.id) + '"><div><b>' + acEsc(v.subject || "زيارة") + "</b>" + (v.className ? " — " + acEsc(v.className) : "") + "<small>" + acEsc((p.dayName || "") + " " + p.hijri) + (v.lesson ? " — " + acEsc(v.lesson) : "") + " — الزيارة " + acEsc(v.no || "—") + (v.visitor ? " — الزائر: " + acEsc(v.visitor) : "") + (v.viaLink ? " — 🔗 عبر الرابط" : "") + "</small></div>" +
+      (v.pending ? '<span class="cv-wait">⏳ بانتظار الزائر</span>' : '<span class="cv-pct">' + cvPct(v) + "%</span>") + '<div class="cv-acts">' + (v.pending ? "" : '<button type="button" data-cv="edit">✏️</button><button type="button" data-cv="print">🖨️</button>') + '<button type="button" data-cv="del" style="color:#b42318;">🗑️</button></div></div>'; };
+    const teachers = [...new Set(L.map(v => v.teacher))].sort((a, b) => a.localeCompare(b, "ar"));
+    box.innerHTML = '<div class="export-row"><button type="button" class="export-btn" id="cvNew" style="background:#174a59; color:#fff; border-color:#174a59;">➕ زيارة صفية جديدة</button><button type="button" class="export-btn" id="cvLink">🔗 رابط زيارة للزائر</button>' + (done.length ? '<button type="button" class="export-btn" id="cvPrintAll">🖨️ طباعة كل الاستمارات</button>' : "") + (pend.length ? '<button type="button" class="export-btn" id="cvSync">🔄 تحديث ردود الزائرين</button>' : "") + "</div>" +
+      (L.length ? teachers.map(t => { const tv = L.filter(v => v.teacher === t); return '<details class="cv-fold"' + (teachers.length === 1 ? " open" : "") + '><summary>📁 ' + acEsc(t) + ' <span class="count-pill">' + tv.filter(v => !v.pending).length + " زيارة</span>" + (tv.some(v => v.pending) ? ' <span class="cv-wait">⏳</span>' : "") + "</summary>" + tv.map(item).join("") + "</details>"; }).join("") : '<div class="empty-state">لا توجد زيارات بعد</div>');
+    document.getElementById("cvLink").addEventListener("click", cvLinkOpen);
+    if (pend.length && !cvPanel._sync) { cvPanel._sync = true; Promise.resolve(linkSyncAll(true)).then(() => { cvPanel._sync = false; if (cvApplyReplies()) erSrcRender(); }).catch(() => { cvPanel._sync = false; }); }
+    const sy = document.getElementById("cvSync"); if (sy) sy.addEventListener("click", () => Promise.resolve(linkSyncAll(false)).then(() => { const n = cvApplyReplies(); erSrcRender(); showToast(n ? "وصلت " + n + " زيارة من الزائرين" : "لا توجد ردود جديدة بعد"); }));
+    document.getElementById("cvNew").addEventListener("click", () => cvOpen(null));
+    const pa = document.getElementById("cvPrintAll"); if (pa) pa.addEventListener("click", () => cvPrint(done));
+    box.querySelectorAll(".cv-item").forEach(it => it.addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b) return; const v = cvList().find(x => x.id === it.dataset.id); if (!v) return;
+      if (b.dataset.cv === "edit") cvOpen(v); else if (b.dataset.cv === "print") cvPrint([v]);
+      else if (b.dataset.cv === "del" && confirm("حذف زيارة " + v.teacher + "؟")) { data.classVisits = cvList().filter(x => x.id !== v.id); saveData(); erSrcRender(); } }));
+  }
+  // حصة انتظار «حية»: لا تتبع جدول انتظار محذوفًا (ما لم يوجد له جدول آخر قائم)
+  function covLive(r) {
+    const sh = (data.assignmentSheets || []).filter(x => x.date === r.date && x.absentTeacher === r.absentTeacher);
+    return !sh.length || sh.some(x => !x.deleted);
+  }
   function erSrcRows(segArg) {
     const k = document.getElementById("erNewType").value.slice(4), S = ER_SRC[k], tf = document.getElementById("erTeacher").value;
     let f = document.getElementById("erFrom").value, t = document.getElementById("erTo").value;
     if (f && t && t < f) [f, t] = [t, f];
     const seg = segArg || erSeg;
     let rows = S.rows(seg, { f, t }).filter(r => (!tf || (r.tset ? r.tset.includes(tf) : r.teacher === tf)) && (!r.date || ((!f || r.date >= f) && (!t || r.date <= t) && !isHoliday(r.date))) && (!(f || t) || r.date));
-    rows.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.period || 0) - (b.period || 0) || String(a.teacher || "").localeCompare(String(b.teacher || ""), "ar"));
+    rows.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.period || 0) - (b.period || 0) || String(a.teacher || "").localeCompare(String(b.teacher || ""), "ar"));
     if (S.agg) rows = S.agg(rows);
     const cols = S.cols.filter(c => !(c[2] && c[2].tch && tf && !S.agg) && !(c[2] && c[2].sec) && !(c[2] && c[2].noAbs && seg === "absent"));
     return { S, rows, f, t, tf, cols };
@@ -11877,7 +12204,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function erByDay(secs) {
     const dated = secs[0].cols.some(c => c[2] && c[2].dt);
     if (!dated) return [{ date: "", secs }];
-    const days = [...new Set(secs.flatMap(x => x.rows.map(r => r.date)).filter(Boolean))].sort();
+    const days = [...new Set(secs.flatMap(x => x.rows.map(r => r.date)).filter(Boolean))].sort().reverse(); // الأحدث أولاً
     return days.map(d => ({ date: d, secs: secs.map(x => Object.assign({}, x, { rows: x.rows.filter(r => r.date === d), cols: x.cols.filter(c => !(c[2] && c[2].dt)) })) }));
   }
   // سجل الانتظار: لكل معلم غائب جدول مستقل وعبارة مستقلة، في نفس صفحة اليوم
@@ -11892,6 +12219,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const erPartHead = (pt, esc) => pt.abs ? "نظرًا " + kindVerb(pt.kind) + " الزميل المعلم ( <b>" + esc(pt.abs) + "</b> ) فقد تم تكليفكم بسد الحصص حسب الجدول التالي:" : "";
   const erDayHead = d => { const p = wpDateParts(d); return { day: p.dayName || dayNameFromDate(d) || "—", hijri: p.hijri, greg: erG(d) }; };
   function erSrcRender() {
+    try { cvPanel(); } catch (e) {}
     const k = document.getElementById("erNewType").value.slice(4), S = ER_SRC[k]; if (!S) return;
     document.getElementById("erSrcTitle").textContent = "📑 " + S.t;
     const seg = document.getElementById("erSeg");
@@ -12809,7 +13137,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     try { const lm = document.getElementById("lineupEntryModal"); if (lm && !lm.hidden) lemClose(); } catch (e) {}
     try { Object.values(DEM).forEach(x => { if (x.isOpen()) x.close(); }); } catch (e) {}
     try { if (!ioModal.hidden) ioModalClose(); } catch (e) {}
-    try { erEditClose(true); efUpClose(); } catch (e) {}
+    try { erEditClose(true); efUpClose(); if (!cvM.hidden) cvClose(); } catch (e) {}
     try { const tm = document.getElementById("wtEntryModal"); if (tm && !tm.hidden && view !== "waitTable") wtmClose(); } catch (e) {}
     document.getElementById("homeView").classList.toggle("hidden", view !== "home");
     document.getElementById("teachersView").classList.toggle("active", view === "teachers");
@@ -14233,7 +14561,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-01-01";
+window.APP_BUILD = "2026-12-01-04";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
