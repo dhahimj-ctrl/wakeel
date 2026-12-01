@@ -119,6 +119,17 @@
   .cv-foot { display: flex; gap: 6px; } .cv-foot .export-btn { flex: 1; }
   .cv-item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 8px 10px; margin: 6px 0; } .cv-item > div:first-child { flex: 1; min-width: 0; font-size: 14px; color: #174a59; }
   .er-oldv { background: #fff7e6; border: 1px solid #f1d39a; border-radius: 12px; padding: 10px; margin: 8px 0; line-height: 2; color: #6b4a00; font-weight: 700; } .er-oldv[hidden] { display: none; }
+  #rmBanners { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9999; width: min(94vw, 460px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .rm-ban { pointer-events: auto; display: flex; gap: 10px; align-items: center; background: #174a59; color: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: rmIn .3s ease; }
+  .rm-ban-i { font-size: 24px; } .rm-ban-t { flex: 1; display: flex; flex-direction: column; gap: 2px; } .rm-ban-t span { font-size: 13px; opacity: .85; } .rm-ban button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; }
+  @keyframes rmIn { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .rm-main { display: flex; gap: 8px; align-items: center; font-weight: 800; color: #174a59; background: #eef6f4; padding: 10px; border-radius: 12px; font-size: 16px; } .rm-main input, .rm-ck input { width: 20px; height: 20px; accent-color: #174a59; }
+  .rm-perm { margin: 8px 0; font-size: 13.5px; color: #555; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rm-sec { font-weight: 800; color: #174a59; margin: 14px 0 6px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .rm-ck { display: flex; gap: 8px; align-items: center; padding: 5px 2px; font-size: 14.5px; cursor: pointer; } .rm-num { display: flex; gap: 6px; align-items: center; font-size: 14px; margin: 4px 0; } .rm-num input { width: 64px; padding: 5px; border: 1px solid var(--line); border-radius: 8px; font: inherit; text-align: center; }
+  .rm-next { background: #fff8e8; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-top: 8px; display: flex; flex-direction: column; gap: 3px; color: #6b4a00; }
+  .rm-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; } .rm-add #rmText { grid-column: 1 / -1; } .rm-add #rmAdd { grid-column: 1 / -1; }
+  .rm-it { display: flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; margin: 5px 0; background: #fff; } .rm-it > div { flex: 1; display: flex; flex-direction: column; } .rm-it small { color: #777; } .rm-it.done { opacity: .5; } .rm-it.done b { text-decoration: line-through; } .rm-it button { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 34px; height: 32px; cursor: pointer; }
   .cv-fold { border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; margin: 6px 0; padding: 4px 8px; } .cv-fold summary { cursor: pointer; font-weight: 800; color: #174a59; padding: 6px 2px; }
   .cv-item { flex-wrap: wrap; } .cv-lk { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-start; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
   .cv-lk button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #174a59; }
@@ -1230,6 +1241,7 @@
       <button data-go="taklif"><span class="qi" style="--c:#B5651D">📝</span>إنشاء تكليف</button>
       <button data-go="hud"><span class="qi" style="--c:#1F6F8B">🕘</span>محضر حضوري</button>
       <button data-go="erec"><span class="qi" style="--c:#1F6F8B">🗂️</span>السجلات الإلكترونية</button>
+      <button data-go="remind"><span class="qi" style="--c:#d97706">⏰</span>التذكيرات والتنبيهات الصوتية</button>
       <button id="pwaInstall" type="button"><span class="qi" style="--c:#174a59">📲</span>تثبيت التطبيق</button>
       <button id="appUpdateBtn" type="button" onclick="window.__forceUpdate && window.__forceUpdate()"><span class="qi" style="--c:#2f8c5a">🔄</span>تحديث التطبيق</button>
       <div class="qnav-ver" id="appVer"></div>
@@ -3617,6 +3629,7 @@
     if (!Array.isArray(out.dutyTemplates)) out.dutyTemplates = [];
     if (!out.teacherCivil || typeof out.teacherCivil !== "object") out.teacherCivil = {};
     if (!out.teacherFull || typeof out.teacherFull !== "object") out.teacherFull = {};
+    if (!Array.isArray(out.reminders)) out.reminders = [];
     if (!Array.isArray(out.officialInq)) out.officialInq = [];
     if (!Array.isArray(out.officialAlerts)) out.officialAlerts = [];
     if (!out.waitSigns || typeof out.waitSigns !== "object" || Array.isArray(out.waitSigns)) out.waitSigns = {};
@@ -13327,6 +13340,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       else if (go === "wait") document.getElementById("openCoverage").click();
       else if (go === "ack") ackOpenView();
       else if (go === "taklif") tkOpen();
+      else if (go === "remind") rmOpen();
       else if (go === "hud") hudOpen();
       else if (go === "inq") document.getElementById("openInquiries").click();
       else if (go === "alert") alOpen();
@@ -14618,6 +14632,121 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (remote) showToast("وصلت تحديثات من جهاز آخر");
   };
 
+  // ===== التذكيرات: إشعار + نغمة + صوت منطوق (تعمل والمنصة مفتوحة أو في الخلفية) =====
+  const RM_KEY = "wakeel_remind_v1", RM_FIRED = "wakeel_remind_fired_v1";
+  const RM_DEF = { on: false, pStart: true, pEnd: false, before: 5, lineup: true, lineupBefore: 10, recess: true, endDuty: true, replies: true, custom: true, sound: true, voice: true };
+  function rmCfg() { try { return Object.assign({}, RM_DEF, JSON.parse(localStorage.getItem(RM_KEY) || "{}")); } catch (e) { return Object.assign({}, RM_DEF); } }
+  function rmSetCfg(c) { localStorage.setItem(RM_KEY, JSON.stringify(c)); }
+  function rmFired() { try { return JSON.parse(localStorage.getItem(RM_FIRED) || "{}"); } catch (e) { return {}; } }
+  function rmMark(k) { const f = rmFired(), lim = Date.now() - 3 * 864e5; Object.keys(f).forEach(x => { if (f[x] < lim) delete f[x]; }); f[k] = Date.now(); localStorage.setItem(RM_FIRED, JSON.stringify(f)); }
+  let rmAC = null;
+  function rmAudio() { try { if (!rmAC) rmAC = new (window.AudioContext || window.webkitAudioContext)(); if (rmAC.state === "suspended") rmAC.resume(); } catch (e) {} return rmAC; }
+  ["click", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, function u() { if (rmCfg().on) rmAudio(); }, { passive: true, capture: true }));
+  function rmBeep() {
+    const ac = rmAudio(); if (!ac) return;
+    [[880, 0], [1175, 0.22], [1568, 0.44]].forEach(([f, t]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      const st = ac.currentTime + t; g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.35, st + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.38); o.start(st); o.stop(st + 0.4); });
+  }
+  function rmSpeak(text) {
+    try { if (!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(text); u.lang = "ar-SA"; u.rate = 0.95;
+      const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+  }
+  function rmBanner(title, body) {
+    let box = document.getElementById("rmBanners"); if (!box) { box = document.createElement("div"); box.id = "rmBanners"; document.body.appendChild(box); }
+    const d = document.createElement("div"); d.className = "rm-ban"; d.innerHTML = '<div class="rm-ban-i">⏰</div><div class="rm-ban-t"><b>' + acEsc(title) + "</b>" + (body ? "<span>" + acEsc(body) + "</span>" : "") + '</div><button type="button" aria-label="إغلاق">✕</button>';
+    d.querySelector("button").onclick = () => d.remove(); box.appendChild(d); setTimeout(() => d.remove(), 120000);
+  }
+  async function rmNotify(title, body, opt) {
+    const c = rmCfg(); rmBanner(title, body);
+    if (c.sound || (opt && opt.test)) rmBeep();
+    if (c.voice || (opt && opt.test)) setTimeout(() => rmSpeak(title + (body ? "، " + body : "")), c.sound ? 800 : 0);
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const o = { body: body || "", icon: "icon-192.png", badge: "icon-192.png", tag: (opt && opt.tag) || ("rm" + Date.now()), lang: "ar", dir: "rtl", silent: false, vibrate: [200, 100, 200] };
+    try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) { await reg.showNotification(title, o); return; } } catch (e) {}
+    try { new Notification(title, o); } catch (e) {}
+  }
+  const rmHM = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const rmFmt = m => { const h = Math.floor(m / 60), mm = m % 60, h12 = ((h + 11) % 12) + 1; return h12 + ":" + String(mm).padStart(2, "0") + (h < 12 ? " ص" : " م"); };
+  const rmMinTxt = n => n === 1 ? "دقيقة" : n === 2 ? "دقيقتين" : n <= 10 ? n + " دقائق" : n + " دقيقة";
+  function rmTodayEvents() {
+    const c = rmCfg(), date = todayISODate(); if (!dayNameFromDate(date)) return [];
+    const PT = (periodTimesFor(date) || []).map(x => ({ s: rmHM(x.start), e: rmHM(x.end) })).filter(x => x.s != null && x.e != null);
+    if (!PT.length) return [];
+    const B = Math.max(0, Number(c.before) || 0), LB = Math.max(0, Number(c.lineupBefore) || 0), ev = [], pre = n => n ? "بعد " + rmMinTxt(n) + " " : "الآن ";
+    if (c.lineup) ev.push({ k: "lineup", at: PT[0].s - LB, t: LB ? "بعد " + rmMinTxt(LB) + " موعد الطابور الصباحي" : "موعد الطابور الصباحي الآن", b: "الطابور الساعة " + rmFmt(PT[0].s) });
+    PT.forEach((p, i) => {
+      const nm = /حصة/.test(PERIODS[i] || "") ? PERIODS[i] : "الحصة " + (PERIODS[i] || (i + 1));
+      if (c.pStart) ev.push({ k: "ps" + i, at: p.s - B, t: pre(B) + "تبدأ " + nm, b: nm + ": " + rmFmt(p.s) + " – " + rmFmt(p.e) });
+      if (c.pEnd) ev.push({ k: "pe" + i, at: p.e - B, t: B ? "بقي " + rmMinTxt(B) + " على نهاية " + nm : "انتهت " + nm, b: "تنتهي الساعة " + rmFmt(p.e) });
+      const nx = PT[i + 1]; if (c.recess && nx && nx.s - p.e >= 10) ev.push({ k: "rc" + i, at: p.e - B, t: pre(B) + "تبدأ الفسحة — مناوبة الفسحة", b: "الفسحة من " + rmFmt(p.e) + " إلى " + rmFmt(nx.s) });
+    });
+    const last = PT[PT.length - 1]; if (c.endDuty) ev.push({ k: "end", at: last.e - B, t: pre(B) + "نهاية الدوام — مناوبة نهاية الدوام", b: "نهاية الدوام الساعة " + rmFmt(last.e) });
+    return ev.map(x => Object.assign(x, { key: date + ":" + x.k }));
+  }
+  function rmTick() {
+    const c = rmCfg(); if (!c.on) return;
+    const now = new Date(), nm = now.getHours() * 60 + now.getMinutes(), f = rmFired();
+    rmTodayEvents().forEach(x => { if (nm >= x.at && nm - x.at <= 3 && !f[x.key]) { rmMark(x.key); rmNotify(x.t, x.b, { tag: x.key }); } });
+    if (c.custom) (data.reminders || []).forEach(r => {
+      if (r.done || !r.date || !r.time) return; const at = new Date(r.date + "T" + r.time + ":00").getTime(), k = "c:" + r.id + ":" + at;
+      if (Date.now() >= at && Date.now() - at <= 12 * 36e5 && !f[k]) { rmMark(k); const late = Date.now() - at > 5 * 6e4; rmNotify((late ? "تذكير فائت: " : "تذكير: ") + r.text, late ? "كان موعده " + rmFmt(rmHM(r.time)) : "", { tag: k }); }
+    });
+  }
+  // ردود الروابط الجديدة
+  function rmReplySig() {
+    const out = {}, add = (r, lbl) => { if (!r || !r.id) return; const s = [r.replyAt || "", r.apprAt || "", r.mgrAt || ""].join("|"); if (s !== "||") out[r.id] = { s, lbl }; };
+    (data.officialInq || []).forEach(r => add(r, "مساءلة " + (r.teacher || ""))); (data.officialAlerts || []).forEach(r => add(r, "تنبيه " + (r.teacher || "")));
+    (data.workAttendance || []).filter(r => r.status === "permission").forEach(r => add(r, "استئذان " + (r.teacher || ""))); (data.taklifs || []).forEach(r => add(r, "تكليف " + (r.teacher || "")));
+    (data.hudForms || []).forEach(r => add(r, "محضر حضوري " + (r.teacher || ""))); (data.classVisits || []).forEach(r => add(r, "زيارة صفية " + (r.teacher || "")));
+    return out;
+  }
+  let rmSig = null, rmPollBusy = false;
+  async function rmPoll() {
+    const c = rmCfg(); if (!c.on || !c.replies || rmPollBusy || !window.__fbdb || !(window.__fbauth && window.__fbauth.currentUser)) return;
+    rmPollBusy = true;
+    try { if (!rmSig) rmSig = rmReplySig(); await linkSyncAll(true); const now = rmReplySig(), nw = Object.keys(now).filter(id => !rmSig[id] || rmSig[id].s !== now[id].s); rmSig = now;
+      if (nw.length) rmNotify(nw.length === 1 ? "وصل رد جديد عبر الروابط" : "وصلت " + nw.length + " ردود جديدة عبر الروابط", nw.slice(0, 3).map(id => now[id].lbl).join("، "), { tag: "replies" });
+    } catch (e) {} rmPollBusy = false;
+  }
+  setInterval(rmTick, 20000); setTimeout(rmTick, 3000);
+  setInterval(rmPoll, 180000); setTimeout(rmPoll, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { rmTick(); } });
+  // نافذة الإعدادات
+  const rmM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "rmModal"; m.hidden = true; document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-rm-close]")) { m.hidden = true; document.body.classList.remove("wem-on"); } }); return m; })();
+  function rmPermTxt() { if (!("Notification" in window)) return "⚠️ هذا المتصفح لا يدعم الإشعارات — ستظهر التذكيرات داخل المنصة مع الصوت"; const p = Notification.permission; return p === "granted" ? "✅ الإشعارات مسموحة" : p === "denied" ? "⛔ الإشعارات محظورة — اسمح بها من إعدادات المتصفح/التطبيق (رمز القفل بجانب العنوان)" : "🔔 لم تُسمح الإشعارات بعد"; }
+  function rmRender() {
+    const c = rmCfg(), ck = (k, l) => '<label class="rm-ck"><input type="checkbox" data-k="' + k + '"' + (c[k] ? " checked" : "") + "><span>" + l + "</span></label>";
+    const ev = rmTodayEvents(), nm = new Date().getHours() * 60 + new Date().getMinutes(), nxt = ev.filter(x => x.at >= nm).sort((a, b) => a.at - b.at).slice(0, 3);
+    const R = (data.reminders || []).slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    rmM.innerHTML = '<div class="wem-box" style="max-width:560px;"><div class="wem-head"><div class="wem-top"><b>⏰ التذكيرات والتنبيهات الصوتية</b><button type="button" class="wem-x" data-rm-close aria-label="إغلاق">✕</button></div><div class="wem-info">تعمل والمنصة مفتوحة أو في الخلفية على هذا الجهاز. الإعدادات خاصة بكل جهاز.</div></div><div class="wem-body">' +
+      '<label class="rm-main"><input type="checkbox" data-k="on"' + (c.on ? " checked" : "") + '><span>تشغيل التذكيرات على هذا الجهاز</span></label>' +
+      '<div class="rm-perm">' + rmPermTxt() + ("Notification" in window && Notification.permission === "default" ? ' <button type="button" class="export-btn" id="rmPerm">السماح بالإشعارات</button>' : "") + "</div>" +
+      '<div class="rm-sec">الصوت</div>' + ck("sound", "🔔 نغمة تنبيه") + ck("voice", "🗣️ صوت منطوق بالعربي") +
+      '<div class="rm-sec">مواعيد اليوم الدراسي</div>' + ck("lineup", "الطابور الصباحي") + '<label class="rm-num">قبل الطابور بـ <input type="number" min="0" max="60" data-n="lineupBefore" value="' + c.lineupBefore + '"> دقيقة</label>' +
+      ck("pStart", "بداية كل حصة") + ck("pEnd", "نهاية كل حصة") + ck("recess", "الفسحة (مناوبة الفسحة)") + ck("endDuty", "نهاية الدوام (مناوبة نهاية الدوام)") +
+      '<label class="rm-num">التنبيه قبل الموعد بـ <input type="number" min="0" max="30" data-n="before" value="' + c.before + '"> دقيقة</label>' +
+      (nxt.length ? '<div class="rm-next">التالي اليوم: ' + nxt.map(x => "<span>" + rmFmt(x.at) + " — " + acEsc(x.t) + "</span>").join("") + "</div>" : '<div class="rm-next">لا توجد مواعيد متبقية اليوم</div>') +
+      '<div class="rm-sec">الروابط</div>' + ck("replies", "وصول رد معلم أو توقيع وكيل/مدير أو زيارة زائر (فحص كل 3 دقائق)") +
+      '<div class="rm-sec">تذكيراتي</div>' + ck("custom", "تفعيل تذكيراتي") +
+      '<div class="rm-add"><input type="text" id="rmText" class="date-input" placeholder="نص التذكير (مثال: اجتماع لجنة التميز)"><input type="date" id="rmDate" class="date-input" value="' + todayISODate() + '"><input type="time" id="rmTime" class="date-input"><button type="button" class="export-btn" id="rmAdd" style="background:#174a59; color:#fff; border-color:#174a59;">➕ إضافة</button></div>' +
+      (R.length ? R.map(r => { const p = wpDateParts(r.date); return '<div class="rm-it' + (r.done ? " done" : "") + '" data-id="' + acEsc(r.id) + '"><div><b>' + acEsc(r.text) + "</b><small>" + acEsc((p.dayName || "") + " " + p.hijri) + " — " + rmFmt(rmHM(r.time)) + '</small></div><button type="button" data-rm="done">' + (r.done ? "↩️" : "✔️") + '</button><button type="button" data-rm="del" style="color:#b42318;">🗑️</button></div>'; }).join("") : '<div class="empty-state" style="padding:8px;">لا توجد تذكيرات</div>') +
+      '</div><div class="wem-foot"><button type="button" class="export-btn" id="rmTest">▶️ تجربة التذكير</button><button type="button" class="export-btn" data-rm-close>إغلاق</button></div></div>';
+    rmM.querySelectorAll("input[data-k]").forEach(i => i.onchange = () => { const c2 = rmCfg(); c2[i.dataset.k] = i.checked; rmSetCfg(c2); if (i.dataset.k === "on" && i.checked) { rmAudio(); if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().then(rmRender); rmSig = null; } rmRender(); });
+    rmM.querySelectorAll("input[data-n]").forEach(i => i.onchange = () => { const c2 = rmCfg(); c2[i.dataset.n] = Math.max(0, Math.min(60, Number(i.value) || 0)); rmSetCfg(c2); rmRender(); });
+    const pb = document.getElementById("rmPerm"); if (pb) pb.onclick = () => Notification.requestPermission().then(rmRender);
+    document.getElementById("rmTest").onclick = () => { rmAudio(); rmNotify("تجربة: بعد 5 دقائق تبدأ الحصة الثالثة", "هكذا سيظهر التذكير ويُسمع", { test: true, tag: "test" }); };
+    document.getElementById("rmAdd").onclick = () => {
+      const text = document.getElementById("rmText").value.trim(), date = document.getElementById("rmDate").value, time = document.getElementById("rmTime").value;
+      if (!text) { showToast("اكتب نص التذكير"); return; } if (!date || !time) { showToast("اختر التاريخ والوقت"); return; }
+      data.reminders.push({ id: "rm" + Date.now().toString(36), text, date, time, createdAt: Date.now() }); saveData(); showToast("أُضيف التذكير"); rmRender();
+    };
+    rmM.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const id = b.closest(".rm-it").dataset.id, r = data.reminders.find(x => x.id === id); if (!r) return;
+      if (b.dataset.rm === "done") r.done = !r.done; else if (confirm("حذف التذكير؟")) data.reminders = data.reminders.filter(x => x.id !== id); else return; saveData(); rmRender(); });
+  }
+  function rmOpen() { rmRender(); rmM.hidden = false; document.body.classList.add("wem-on"); }
+  try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) {}
+
   loadData();
   fillStaticSelects();
   document.getElementById("quickDateInput").value = schoolDayISO();
@@ -14663,7 +14792,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-01-11";
+window.APP_BUILD = "2026-12-01-12";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
