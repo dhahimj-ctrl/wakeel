@@ -133,6 +133,14 @@
   .rm-next { background: #fff8e8; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-top: 8px; display: flex; flex-direction: column; gap: 3px; color: #6b4a00; }
   .rm-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; } .rm-add #rmText { grid-column: 1 / -1; } .rm-add #rmAdd { grid-column: 1 / -1; }
   .rm-it { display: flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; margin: 5px 0; background: #fff; } .rm-it > div { flex: 1; display: flex; flex-direction: column; } .rm-it small { color: #777; } .rm-it.done { opacity: .5; } .rm-it.done b { text-decoration: line-through; } .rm-it button { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 34px; height: 32px; cursor: pointer; }
+  .vp-sel { display: flex; gap: 10px; margin-top: 8px; } .vp-sel label { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 700; color: #e6f2ef; } .vp-sel select { color: #174a59; }
+  .vp-tw { overflow-x: auto; } .vp-ed { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 13px; background: #fff; } .vp-ed th { background: #174a59; color: #fff; padding: 7px 4px; position: sticky; top: 0; } .vp-ed td { border: 1px solid #dfe7e5; padding: 4px; text-align: center; vertical-align: middle; }
+  .vp-ed select, .vp-ed input { width: 100%; font: inherit; font-size: 12.5px; padding: 5px 4px; border: 1px solid #cfdcd9; border-radius: 7px; background: #fff; box-sizing: border-box; } .vp-ed select:disabled, .vp-ed input:disabled { background: transparent; border-color: transparent; color: #222; opacity: 1; -webkit-appearance: none; appearance: none; text-align: center; }
+  .vp-dh { display: block; font-size: 11px; color: #5c6b68; margin-top: 2px; } .vp-sig { max-height: 30px; max-width: 80px; } .vp-nosig { color: #b9c4c2; } .vp-del { border: 0; background: none; cursor: pointer; font-size: 16px; }
+  .vp-foot { display: flex; gap: 12px; margin-top: 14px; } .vp-foot > div { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; background: #fbfcfc; } .vp-foot b { color: #174a59; }
+  .wem-foot.vp-btns { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; } .vp-btns .export-btn { flex: 1 1 130px; width: auto; } .vp-li { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; margin: 5px 0; background: #fff; } .vp-li > b { flex: 1; display: flex; flex-direction: column; } .vp-li small { font-weight: 400; color: #777; font-size: 12px; }
+  .vp-ok { color: #1f7a4d; font-weight: 800; font-size: 13px; } .vp-wait { color: #8a5200; font-weight: 700; font-size: 13px; } .vp-no { color: #999; font-size: 13px; }
+  #vpLinkModal { z-index: 10050; }
   .cv-fold { border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; margin: 6px 0; padding: 4px 8px; } .cv-fold summary { cursor: pointer; font-weight: 800; color: #174a59; padding: 6px 2px; }
   .cv-item { flex-wrap: wrap; } .cv-lk { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-start; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
   .cv-lk button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #174a59; }
@@ -730,6 +738,7 @@
   .ack-form .ack-opt { display: flex !important; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; margin: 0; }
   .ack-form .ack-opt input { width: 20px !important; height: 20px; min-width: 20px; flex: none; margin: 0; padding: 0; accent-color: #1F7A6D; }
   .ack-form .ack-opt:has(input:checked) { border-color: #1F7A6D; background: #eef7f5; }
+  .vp-tw { overflow-x: auto; margin: 10px 0; } .vp-t { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; } .vp-t th { background: #174a59; color: #fff; padding: 6px 4px; } .vp-t td { border: 1px solid #dfe7e5; padding: 6px 4px; text-align: center; }
   .vf label { display: block; font-weight: 700; color: #174a59; margin: 8px 0 4px; font-size: 14px; } .vf-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line, #ddd); background: #fff; }
   .vf-info { background: #eef6f4; border-radius: 10px; padding: 8px 10px; font-size: 15px; color: #174a59; }
   .vf-sec { font-weight: 800; color: #174a59; margin: 14px 0 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 15px; }
@@ -3207,6 +3216,8 @@
       '<div class="ack-school">مدرسة عطاء بن أبي رباح المتوسطة</div>' +
       '<h1>' + esc(title) + '</h1>' + (date ? '<div class="ack-date">' + esc(date) + '</div>' : '') +
       '<div class="ack-body">' + esc(body).replace(/\n/g, "<br>") + '</div>' + attHtml +
+      (() => { try { const V = JSON.parse((f.vrows || {}).stringValue || "null"); if (!V || !V.h) return "";
+        return '<div class="vp-tw"><table class="vp-t"><thead><tr>' + V.h.map(x => "<th>" + esc(x) + "</th>").join("") + "</tr></thead><tbody>" + V.r.map(r => "<tr>" + r.map(c => "<td>" + esc(c).replace(/\n/g, "<br>") + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>"; } catch (e) { return ""; } })() +
       (mode === "visit"
         ? (() => { const vf = k => (f[k] || {}).stringValue || "", vno = vf("visitNo"), hints = (((f.hints || {}).arrayValue || {}).values || []).map(v => v.stringValue || "");
             window.__VHINTS = hints;
@@ -3245,12 +3256,12 @@
           '<div class="ack-choice"><button id="ackYes" class="yes"><span class="chk">☐</span> ✅ موافق <small>(موقّع)</small></button>' +
           '<button id="ackNo" class="no"><span class="chk">☐</span> ❌ غير موافق <small>(أرفض التوقيع)</small></button></div>' +
           '<div class="ack-msg" id="ackMsg"></div><button id="ackBtn" hidden></button></div>'
-        : '<div class="ack-form"><label for="ackCivil">' + (mode === "sign" ? "أدخل رقم السجل المدني ثم اختر «تم العلم والتوقيع» أو «تم العلم — بدون توقيع»" : "أدخل رقم السجل المدني لتأكيد اطلاعك على الإشعار") + '</label>' +
+        : '<div class="ack-form"><label for="ackCivil">' + (mode === "sign" ? ((f.sigOnly || {}).booleanValue ? "أدخل رقم السجل المدني ثم وقّع واضغط «تم العلم والتوقيع»" : "أدخل رقم السجل المدني ثم اختر «تم العلم والتوقيع» أو «تم العلم — بدون توقيع»") : "أدخل رقم السجل المدني لتأكيد اطلاعك على الإشعار") + '</label>' +
           '<input id="ackCivil" type="text" inputmode="numeric" maxlength="10" placeholder="رقم السجل المدني" autocomplete="off">' +
           (mode === "sign" && askLabel ? '<label for="ackAsk">' + esc(askLabel) + '</label><textarea id="ackAsk" rows="3" maxlength="300" placeholder="اكتب السبب هنا…"></textarea>' : "") +
           (mode === "sign" ? '<div class="ack-pad"><div class="ack-pad-h">✍️ التوقيع — وقّع بإصبعك داخل المربع</div><canvas id="ackPad"></canvas><button type="button" id="ackPadClear" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' : "") +
           '<button id="ackBtn">' + (mode === "sign" ? "✍️ تم العلم والتوقيع" : "✅ أؤكد اطلاعي على الإشعار") + '</button>' +
-          (mode === "sign" ? '<button id="ackBtnNo" class="ack-no-sign">👁️ تم العلم — بدون توقيع</button>' : "") +
+          (mode === "sign" ? '<button id="ackBtnNo" class="ack-no-sign"' + ((f.sigOnly || {}).booleanValue ? ' style="display:none"' : "") + '>👁️ تم العلم — بدون توقيع</button>' : "") +
           '<div class="ack-msg" id="ackMsg"></div></div>') +
       '<div class="ack-note">لا يُحفظ رقم السجل المدني في هذه الصفحة، ويُستخدم فقط للتحقق.</div></div>';
     page.querySelectorAll(".ack-file").forEach(b => b.addEventListener("click", () => {
@@ -3633,6 +3644,7 @@
     if (!out.teacherCivil || typeof out.teacherCivil !== "object") out.teacherCivil = {};
     if (!out.teacherFull || typeof out.teacherFull !== "object") out.teacherFull = {};
     if (!Array.isArray(out.reminders)) out.reminders = [];
+    if (!Array.isArray(out.visitPlans)) out.visitPlans = [];
     if (!Array.isArray(out.officialInq)) out.officialInq = [];
     if (!Array.isArray(out.officialAlerts)) out.officialAlerts = [];
     if (!out.waitSigns || typeof out.waitSigns !== "object" || Array.isArray(out.waitSigns)) out.waitSigns = {};
@@ -11622,14 +11634,14 @@ ${contentEl.innerHTML}
     const ids = new Set();
     const permRecs = (data.workAttendance || []).filter(r => r.status === "permission" && (r.ackId || r.ackIds));
     const permRecs2 = (data.workAttendance || []).filter(r => r.status === "permission" && (r.apprAckId || r.apprAckIds || r.mgrAckId || r.mgrAckIds));
-    [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || [])].forEach(r => { linkIds(r).forEach(i => ids.add(i)); apprAllIds(r).forEach(i => ids.add(i)); });
+    [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || []), ...(data.visitPlans || []).flatMap(p => p.links || [])].forEach(r => { linkIds(r).forEach(i => ids.add(i)); apprAllIds(r).forEach(i => ids.add(i)); });
     if (!ids.size) return;
     linkSyncBusy = true;
     let fail = null;
     try {
       const owner = {};
       const apprOwner = {};
-      [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || [])].forEach(r => { linkIds(r).forEach(i => owner[i] = r); apprIds(r, "dep").forEach(i => apprOwner[i] = [r, "appr"]); apprIds(r, "mgr").forEach(i => apprOwner[i] = [r, "mgr"]); });
+      [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || []), ...(data.visitPlans || []).flatMap(p => p.links || [])].forEach(r => { linkIds(r).forEach(i => owner[i] = r); apprIds(r, "dep").forEach(i => apprOwner[i] = [r, "appr"]); apprIds(r, "mgr").forEach(i => apprOwner[i] = [r, "mgr"]); });
       for (const id of ids) {
         let n = (data.notices || []).find(x => x.id === id);
         if (!n) continue;
@@ -12199,6 +12211,20 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       wpGenericPage("ثانياً: التغذية الراجعة للمعلم", fb + sigs, v.date);
   }
   function cvPrint(list) { if (!list.length) { showToast("لا توجد زيارات"); return; } wpOpenDoc(wpShellDoc("استمارة زيارة صفية", list.map(cvPages).join(""), { fitOnePage: true }), "زيارة_صفية" + (list.length === 1 ? "_" + list[0].teacher : "")); }
+  // عرض الاستمارة داخل المنصة (بدون طباعة)
+  const cvVM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "cvViewModal"; m.hidden = true; document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-cvv-close]")) { m.hidden = true; m.innerHTML = ""; document.body.classList.remove("wem-on"); } }); return m; })();
+  function cvView(v) {
+    const doc = wpShellDoc("استمارة زيارة صفية", cvPages(v), { fitOnePage: true, autoPrint: false }).replace("</head>", "<style>body > .bar{display:none!important} body{background:#e9eeed!important}</style></head>");
+    cvVM.innerHTML = '<div class="wem-box" style="max-width:900px; height:92vh;"><div class="wem-head"><div class="wem-top"><b>👁️ استمارة زيارة صفية — ' + acEsc(v.teacher) + '</b><button type="button" class="wem-x" data-cvv-close aria-label="إغلاق">✕</button></div></div>' +
+      '<div class="wem-body" style="padding:0; flex:1; display:flex;"><iframe id="cvViewFrame" style="flex:1; width:100%; border:0; background:#e9eeed;"></iframe></div>' +
+      '<div class="wem-foot vp-btns"><button type="button" class="export-btn" id="cvViewPrint">🖨️ طباعة</button><button type="button" class="export-btn" data-cvv-close>إغلاق</button></div></div>';
+    const fr = document.getElementById("cvViewFrame");
+    fr.onload = () => { try { const d = fr.contentDocument, pg = d.querySelector(".page"), w = pg ? pg.offsetWidth + 24 : 820; d.documentElement.style.zoom = Math.min(1, fr.clientWidth / w); } catch (e) {} };
+    fr.srcdoc = doc;
+    document.getElementById("cvViewPrint").onclick = () => cvPrint([v]);
+    cvVM.hidden = false; document.body.classList.add("wem-on");
+  }
   // رابط زيارة للزائر: يعبّئ الاستمارة ويقيّم ويوقّع ثم تُحفظ في مجلد المعلم
   const cvLM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "cvLinkModal"; m.hidden = true;
     m.innerHTML = '<div class="wem-box" style="max-width:520px;"><div class="wem-head"><div class="wem-top"><b>🔗 رابط زيارة صفية للزائر</b><button type="button" class="wem-x" data-cvl-close aria-label="إغلاق">✕</button></div><div class="wem-info">يُرسل الرابط للزائر بالواتساب؛ يفتح الاستمارة ويعبّئها ويقيّم ويوقّع، ثم تُحفظ الزيارة في مجلد المعلم.</div></div>' +
@@ -12214,8 +12240,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const T = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
     document.getElementById("cvlTeacher").innerHTML = '<option value="">اختر المعلم</option>' + T.map(t => "<option>" + acEsc(t) + "</option>").join("");
     document.getElementById("cvlClass").innerHTML = '<option value="">—</option>' + data.classes.map(c => "<option>" + acEsc(c) + "</option>").join("");
-    const st = (data.adminStaff || []).filter(x => x.civil && x.phone);
-    document.getElementById("cvlVisitor").innerHTML = st.map(x => '<option value="' + acEsc(x.id) + '">' + acEsc(x.name + " — " + x.role) + "</option>").join("") + '<option value="__other">زائر آخر (مشرف تربوي أو غيره)…</option>';
+    const st = (data.adminStaff || []).filter(x => x.name), ok = x => /^\d{10}$/.test(x.civil || "") && x.phone;
+    document.getElementById("cvlVisitor").innerHTML = st.slice().sort((a, b) => ok(b) - ok(a)).map(x => '<option value="' + acEsc(x.id) + '"' + (ok(x) ? "" : " disabled") + ">" + acEsc(x.name + " — " + x.role) + (ok(x) ? "" : " (أكمل السجل المدني والجوال)") + "</option>").join("") + '<option value="__other">زائر آخر (مشرف تربوي أو غيره)…</option>';
     const d = document.getElementById("cvlDate"); d.value = schoolDayISO();
     const h = () => { const p = wpDateParts(d.value); document.getElementById("cvlDateH").textContent = (p.dayName || "") + " — " + p.hijri; }; d.onchange = h; h();
     const vs = document.getElementById("cvlVisitor"); vs.onchange = () => document.getElementById("cvlOther").style.display = vs.value === "__other" ? "" : "none"; vs.onchange();
@@ -12279,6 +12305,121 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       v.visitorSig = v.teacherSig || ""; v.pending = false; v.editPending = false; v.approved = false; v.approvedAt = 0; v.viaLink = true; v.updatedAt = Date.now(); n++; });
     if (n) saveData(); return n;
   }
+  // ===== جدول الزيارات الصفية (خطة الزيارات لكل عام/فصل) =====
+  const VP_SPECS = ["دين", "لغة عربية", "رياضيات", "علوم", "انجليزي", "اجتماعيات", "حاسب", "فنية", "بدنية"];
+  const VP_ASSIGN = [["مدير المدرسة", "المدير"], ["وكيل الشؤون التعليمية", "وكيل الشؤون التعليمية"], ["وكيل شؤون الطلاب", "وكيل شؤون الطلاب"]];
+  const VP_EXEC = ["نُفذت", "لم تُنفذ", "مؤجلة"];
+  const vpAsLbl = r => (VP_ASSIGN.find(x => x[0] === r) || [, r || ""])[1];
+  const VP_YEARS = (() => { const a = []; for (let y = 1446; y <= 1452; y++) a.push(y + "/" + (y + 1)); return a; })();
+  let vpYear = "1448/1449", vpTerm = "الأول", vpEdit = true;
+  function vpPlan(create) { let p = (data.visitPlans || []).find(x => x.year === vpYear && x.term === vpTerm); if (!p && create) { p = { id: "vp" + Date.now().toString(36), year: vpYear, term: vpTerm, rows: [], links: [], createdAt: Date.now() }; data.visitPlans.push(p); } return p; }
+  const vpStaff = role => (data.adminStaff || []).find(x => x.role === role);
+  function vpLinkSig(p, kind, who, rowId) { return ((p.links || []).filter(l => l.kind === kind && l.who === who && l.teacherSig && (!rowId || (l.rowIds || []).includes(rowId))).sort((a, b) => String(b.replyAt).localeCompare(String(a.replyAt)))[0] || {}).teacherSig || ""; }
+  const vpTSig = (p, r) => r.teacher ? vpLinkSig(p, "t", r.teacher, r.id) : "";
+  const vpASig = (p, r) => r.assignee ? vpLinkSig(p, "a", r.assignee, r.id) : "";
+  const vpFootSig = (p, role) => vpLinkSig(p, "a", role);
+  function vpExecAuto(r) { if (r.exec) return r.exec; return r.teacher && r.date && cvList().some(v => !v.pending && v.teacher === r.teacher && v.date === r.date) ? "نُفذت" : ""; }
+  function vpDateTxt(d) { if (!d) return ""; const p = wpDateParts(d); return (p.dayName || "") + "\n" + p.hijri + "\n" + d.split("-").reverse().join("/") + " م"; }
+  const vpM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "vpModal"; m.hidden = true; document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-vp-close]")) { m.hidden = true; document.body.classList.remove("wem-on"); } }); return m; })();
+  function vpOpen() { const p = vpPlan(false); vpEdit = !p || !p.rows.length || !p.locked; vpRender(); vpM.hidden = false; document.body.classList.add("wem-on"); }
+  function vpCollect(p) {
+    vpM.querySelectorAll("tr[data-vr]").forEach(tr => { const r = p.rows.find(x => x.id === tr.dataset.vr); if (!r) return;
+      tr.querySelectorAll("[data-f]").forEach(el => { r[el.dataset.f] = el.value; }); r.week = Number(r.week) || ""; });
+  }
+  function vpRender() {
+    const p = vpPlan(false), rows = p ? p.rows : [], dis = vpEdit ? "" : " disabled";
+    const T = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")), sig = s => s ? '<img src="' + s + '" class="vp-sig">' : '<span class="vp-nosig">—</span>';
+    const opt = (list, v, ph) => '<option value="">' + ph + "</option>" + list.map(x => { const [val, lb] = Array.isArray(x) ? x : [x, x]; return '<option value="' + acEsc(val) + '"' + (String(v) === String(val) ? " selected" : "") + ">" + acEsc(lb) + "</option>"; }).join("");
+    const weeks = Array.from({ length: 18 }, (x, i) => [String(i + 1), "الأسبوع " + (i + 1)]);
+    vpM.innerHTML = '<div class="wem-box" style="max-width:1100px;"><div class="wem-head"><div class="wem-top"><b>📅 جدول الزيارات الصفية</b><button type="button" class="wem-x" data-vp-close aria-label="إغلاق">✕</button></div>' +
+      '<div class="vp-sel"><label>العام الدراسي<select id="vpYear" class="select-styled">' + VP_YEARS.map(y => "<option" + (y === vpYear ? " selected" : "") + ">" + y + "</option>").join("") + '</select></label><label>الفصل الدراسي<select id="vpTerm" class="select-styled"><option' + (vpTerm === "الأول" ? " selected" : "") + ">الأول</option><option" + (vpTerm === "الثاني" ? " selected" : "") + ">الثاني</option></select></label></div></div>" +
+      '<div class="wem-body"><div class="vp-tw"><table class="vp-ed"><thead><tr><th>م</th><th>الأسبوع</th><th>التاريخ</th><th>المعلم</th><th>التخصص</th><th>التوقيع</th><th>المكلف بالزيارة</th><th>التوقيع</th><th>التنفيذ</th><th>ملاحظات</th>' + (vpEdit ? "<th></th>" : "") + "</tr></thead><tbody>" +
+      (rows.length ? rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : null; return '<tr data-vr="' + acEsc(r.id) + '"><td>' + (i + 1) + '</td><td><select data-f="week"' + dis + ">" + opt(weeks, r.week, "اختر") + "</select></td>" +
+        '<td><input type="date" data-f="date" value="' + acEsc(r.date || "") + '"' + dis + '><small class="vp-dh">' + (dp ? acEsc((dp.dayName || "") + " — " + dp.hijri) : "") + "</small></td>" +
+        '<td><select data-f="teacher"' + dis + ">" + opt(T, r.teacher, "اختر") + '</select></td><td><select data-f="spec"' + dis + ">" + opt(VP_SPECS, r.spec, "اختر") + "</select></td><td>" + sig(p && vpTSig(p, r)) + "</td>" +
+        '<td><select data-f="assignee"' + dis + ">" + opt(VP_ASSIGN, r.assignee, "اختر") + "</select></td><td>" + sig(p && vpASig(p, r)) + "</td>" +
+        '<td><select data-f="exec"' + dis + ">" + opt(VP_EXEC, r.exec, vpExecAuto(r) && !r.exec ? "✅ نُفذت (تلقائي)" : "—") + '</select></td><td><input type="text" data-f="note" value="' + acEsc(r.note || "") + '"' + dis + "></td>" +
+        (vpEdit ? '<td><button type="button" class="vp-del" data-vdel="' + acEsc(r.id) + '" title="حذف الصف">🗑️</button></td>' : "") + "</tr>"; }).join("") : '<tr><td colspan="11" class="empty-state">لا توجد زيارات في هذا الجدول — اضغط «➕ إضافة صف»</td></tr>') +
+      "</tbody></table></div>" +
+      (p ? '<div class="vp-foot"><div><b>وكيل الشؤون التعليمية</b><span>' + acEsc((vpStaff("وكيل الشؤون التعليمية") || {}).name || "") + "</span>" + sig(vpFootSig(p, "وكيل الشؤون التعليمية")) + "</div><div><b>مدير المدرسة</b><span>" + acEsc((vpStaff("مدير المدرسة") || {}).name || "") + "</span>" + sig(vpFootSig(p, "مدير المدرسة")) + "</div></div>" : "") +
+      "</div>" +
+      '<div class="wem-foot vp-btns">' + (vpEdit ? '<button type="button" class="export-btn" id="vpAdd">➕ إضافة صف</button><button type="button" class="export-btn" id="vpSave" style="background:#174a59; color:#fff; border-color:#174a59;">💾 حفظ</button>' : '<button type="button" class="export-btn" id="vpEditBtn">✏️ تعديل</button>') +
+      '<button type="button" class="export-btn" id="vpPrint">🖨️ طباعة</button><button type="button" class="export-btn" id="vpXls">📊 تصدير Excel</button><button type="button" class="export-btn" id="vpLinks">🔗 روابط التوقيع</button><button type="button" class="export-btn" data-vp-close>إغلاق</button></div></div>';
+    const sw = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } };
+    document.getElementById("vpYear").onchange = e => { sw(); vpYear = e.target.value; const pp = vpPlan(false); vpEdit = !pp || !pp.rows.length || !pp.locked; vpRender(); };
+    document.getElementById("vpTerm").onchange = e => { sw(); vpTerm = e.target.value; const pp = vpPlan(false); vpEdit = !pp || !pp.rows.length || !pp.locked; vpRender(); };
+    vpM.querySelectorAll('input[data-f="date"]').forEach(el => el.onchange = () => { const dp = el.value ? wpDateParts(el.value) : null; el.nextElementSibling.textContent = dp ? (dp.dayName || "") + " — " + dp.hijri : ""; if (el.value && !dayNameFromDate(el.value)) showToast("التاريخ المختار ليس يوم دوام"); });
+    const add = document.getElementById("vpAdd"); if (add) add.onclick = () => { const pp = vpPlan(true); vpCollect(pp); const last = pp.rows[pp.rows.length - 1]; pp.rows.push({ id: "vr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), week: last ? last.week : "", date: "", teacher: "", spec: "", assignee: last ? last.assignee : "", exec: "", note: "" }); vpRender(); const trs = vpM.querySelectorAll("tr[data-vr]"); if (trs.length) trs[trs.length - 1].scrollIntoView({ block: "nearest" }); };
+    vpM.querySelectorAll("[data-vdel]").forEach(b => b.onclick = () => { const pp = vpPlan(false); if (!pp || !confirm("حذف هذا الصف؟")) return; vpCollect(pp); pp.rows = pp.rows.filter(x => x.id !== b.dataset.vdel); saveData(); vpRender(); });
+    const sv = document.getElementById("vpSave"); if (sv) sv.onclick = () => { const pp = vpPlan(true); vpCollect(pp);
+      const bad = pp.rows.findIndex(r => !r.teacher || !r.date); if (bad >= 0) { showToast("أكمل المعلم والتاريخ في الصف " + (bad + 1)); return; }
+      pp.rows.sort((a, b) => (Number(a.week) || 99) - (Number(b.week) || 99) || String(a.date).localeCompare(String(b.date)));
+      pp.locked = true; pp.updatedAt = Date.now(); saveData(); vpEdit = false; vpRender(); showToast("حُفظ جدول الزيارات الصفية"); };
+    const ed = document.getElementById("vpEditBtn"); if (ed) ed.onclick = () => { vpEdit = true; vpRender(); };
+    document.getElementById("vpPrint").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } if (!pp || !pp.rows.length) { showToast("لا توجد زيارات للطباعة"); return; } vpPrint(pp); };
+    document.getElementById("vpXls").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) vpCollect(pp); if (!pp || !pp.rows.length) { showToast("لا توجد بيانات لتصديرها"); return; } vpExcel(pp); };
+    document.getElementById("vpLinks").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } if (!pp || !pp.rows.length) { showToast("أضف الزيارات واحفظ الجدول أولاً"); return; } vpLinksOpen(pp); };
+  }
+  function vpPrint(p) {
+    const sig = s => s ? '<img src="' + s + '" style="max-height:30px; max-width:90px;">' : "";
+    const body = p.rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : {}; return "<tr><td>" + (i + 1) + "</td><td>" + wpEsc(r.week ? "الأسبوع " + r.week : "") + "</td><td>" + wpEsc(dp.dayName || "") + '<br><b>' + wpEsc(dp.hijri || "") + "</b><br><small>" + wpEsc(r.date ? r.date.split("-").reverse().join("/") + " م" : "") + "</small></td><td><b>" + wpEsc(tFull(r.teacher)) + "</b></td><td>" + wpEsc(r.spec || "") + "</td><td>" + sig(vpTSig(p, r)) + "</td><td>" + wpEsc(vpAsLbl(r.assignee)) + "</td><td>" + sig(vpASig(p, r)) + "</td><td>" + wpEsc(vpExecAuto(r)) + "</td><td>" + wpEsc(r.note || "") + "</td></tr>"; }).join("");
+    const fs = role => { const st = vpStaff(role) || {}; return '<div style="flex:1; text-align:center;"><div style="font-weight:800; color:#174a59;">' + wpEsc(role) + '</div><div style="margin:6px 0;">' + wpEsc(st.name || "") + '</div><div style="min-height:36px;">' + (sig(vpFootSig(p, role)) || "التوقيع: ............") + "</div></div>"; };
+    const html = '<p style="text-align:center; margin:-4px 0 10px; font-weight:700;">العام الدراسي ' + wpEsc(p.year) + " هـ — الفصل الدراسي " + wpEsc(p.term) + '</p><style>table.vpp{width:100%;border-collapse:collapse;font-size:12px}table.vpp th{background:#174a59;color:#fff;padding:6px 3px;border:1px solid #174a59}table.vpp td{border:1px solid #9fb8b3;padding:4px 3px;text-align:center;vertical-align:middle}</style>' +
+      '<table class="vpp"><thead><tr><th style="width:4%">م</th><th style="width:8%">الأسبوع</th><th style="width:14%">التاريخ</th><th style="width:17%">المعلم</th><th style="width:9%">التخصص</th><th style="width:10%">التوقيع</th><th style="width:11%">المكلف بالزيارة</th><th style="width:10%">التوقيع</th><th style="width:7%">التنفيذ</th><th>ملاحظات</th></tr></thead><tbody>' + body + "</tbody></table>" +
+      '<div style="display:flex; gap:20px; margin-top:26px;">' + fs("وكيل الشؤون التعليمية") + fs("مدير المدرسة") + "</div>";
+    wpOpenDoc(wpShellDoc("جدول الزيارات الصفية", wpGenericPage("جدول الزيارات الصفية", html, todayISODate()), {}), "جدول_الزيارات_الصفية_" + p.year.replace("/", "-") + "_" + p.term);
+  }
+  function vpExcel(p) {
+    if (typeof XLSX === "undefined") { showToast("تعذر تحميل أداة Excel، تحقق من الاتصال"); return; }
+    try { const H = ["م", "الأسبوع", "اليوم", "التاريخ الهجري", "التاريخ الميلادي", "المعلم", "التخصص", "توقيع المعلم", "المكلف بالزيارة", "توقيع المكلف", "التنفيذ", "ملاحظات"];
+      const R = p.rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : {}; return [i + 1, r.week ? "الأسبوع " + r.week : "", dp.dayName || "", dp.hijri || "", r.date ? r.date.split("-").reverse().join("/") : "", tFull(r.teacher), r.spec || "", vpTSig(p, r) ? "✓ وقّع" : "", vpAsLbl(r.assignee), vpASig(p, r) ? "✓ وقّع" : "", vpExecAuto(r), r.note || ""]; });
+      const t = "جدول الزيارات الصفية — " + p.year + " هـ — الفصل " + p.term, ws = wpSheetFromAoa([H].concat(R), t); ws["!cols"] = H.map(h => ({ wch: Math.max(10, h.length + 6) }));
+      saveFile("جدول_الزيارات_الصفية_" + p.year.replace("/", "-") + "_" + p.term + ".xlsx", XLSX.write(wpBook([[ws, "جدول الزيارات"]]), { bookType: "xlsx", type: "array" }));
+    } catch (e) { console.error(e); showToast("تعذر تصدير الملف"); }
+  }
+  // روابط التوقيع للمعلمين والهيئة الإدارية
+  const vpLM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "vpLinkModal"; m.hidden = true; document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-vpl-close]")) { m.hidden = true; } }); return m; })();
+  function vpLinksOpen(p) {
+    const st = (kind, who) => { const L = (p.links || []).filter(l => l.kind === kind && l.who === who); if (L.some(l => l.teacherSig)) return '<span class="vp-ok">✅ وقّع</span>'; return L.length ? '<span class="vp-wait">⏳ أُرسل</span>' : '<span class="vp-no">لم يُرسل</span>'; };
+    const teachers = [...new Set(p.rows.map(r => r.teacher).filter(Boolean))], roles = [...new Set(p.rows.map(r => r.assignee).filter(Boolean).concat(["وكيل الشؤون التعليمية", "مدير المدرسة"]))];
+    vpLM.innerHTML = '<div class="wem-box" style="max-width:560px;"><div class="wem-head"><div class="wem-top"><b>🔗 روابط التوقيع — جدول الزيارات</b><button type="button" class="wem-x" data-vpl-close aria-label="إغلاق">✕</button></div><div class="wem-info">يصل كل شخص رابط فيه زياراته (الأسبوع واليوم والتاريخ والمكلف بالزيارة) ومربع للتوقيع؛ بعد التأكيد يظهر توقيعه في الجدول والطباعة.</div></div><div class="wem-body">' +
+      '<div class="rm-sec">المعلمون</div>' + teachers.map(t => '<div class="vp-li"><b>' + acEsc(t) + "</b>" + st("t", t) + '<button type="button" class="export-btn" data-vps="t" data-who="' + acEsc(t) + '">📤 إرسال</button></div>').join("") +
+      '<div class="rm-sec">الهيئة الإدارية</div>' + roles.map(r => { const sf = vpStaff(r); return '<div class="vp-li"><b>' + acEsc(vpAsLbl(r)) + "<small>" + acEsc(sf ? sf.name : "غير مسجل في «بيانات الهيئة الإدارية»") + "</small></b>" + st("a", r) + '<button type="button" class="export-btn" data-vps="a" data-who="' + acEsc(r) + '"' + (sf ? "" : " disabled") + ">📤 إرسال</button></div>"; }).join("") +
+      '</div><div class="wem-foot"><button type="button" class="export-btn" id="vplSync">🔄 تحديث التواقيع</button><button type="button" class="export-btn" data-vpl-close>إغلاق</button></div></div>';
+    vpLM.querySelectorAll("[data-vps]").forEach(b => b.onclick = () => vpSend(p, b.dataset.vps, b.dataset.who));
+    document.getElementById("vplSync").onclick = () => Promise.resolve(linkSyncAll(false)).then(() => { vpLinksOpen(p); if (!vpM.hidden) vpRender(); showToast("تم تحديث التواقيع"); });
+    vpLM.hidden = false;
+  }
+  function vpSend(p, kind, who) {
+    let name, civil, phone, rows, H, mk;
+    if (kind === "t") { name = who; civil = (data.teacherCivil || {})[who]; phone = (data.teacherPhones || {})[who]; rows = p.rows.filter(r => r.teacher === who);
+      H = ["الأسبوع", "اليوم", "التاريخ", "المكلف بالزيارة"]; mk = r => { const dp = r.date ? wpDateParts(r.date) : {}; return [r.week ? "الأسبوع " + r.week : "", dp.dayName || "", (dp.hijri || "") + "\n" + (r.date ? r.date.split("-").reverse().join("/") + " م" : ""), vpAsLbl(r.assignee)]; }; }
+    else { const sf = vpStaff(who); if (!sf) { showToast("أضف بياناته في «بيانات الهيئة الإدارية»"); return; } name = sf.name; civil = sf.civil; phone = sf.phone;
+      const full = who === "وكيل الشؤون التعليمية" || who === "مدير المدرسة"; rows = full ? p.rows : p.rows.filter(r => r.assignee === who);
+      H = ["الأسبوع", "اليوم", "التاريخ", "المعلم", "التخصص"].concat(full ? ["المكلف بالزيارة"] : []); mk = r => { const dp = r.date ? wpDateParts(r.date) : {}; return [r.week ? "الأسبوع " + r.week : "", dp.dayName || "", (dp.hijri || "") + "\n" + (r.date ? r.date.split("-").reverse().join("/") + " م" : ""), tFull(r.teacher), r.spec || ""].concat(full ? [vpAsLbl(r.assignee)] : []); }; }
+    if (!/^\d{10}$/.test(civil || "")) { showToast("لا يوجد سجل مدني محفوظ لـ " + name); return; }
+    if (!phone) { showToast("لا يوجد رقم جوال لـ " + name); return; }
+    if (!rows.length) { showToast("لا توجد زيارات مرتبطة بـ " + name); return; }
+    if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { showToast("إرسال الرابط يحتاج الاتصال بالسحابة وتسجيل الدخول"); return; }
+    let w = null; try { w = window.open("", "_blank"); } catch (e) {}
+    const go = url => { if (w && !w.closed) w.location.href = url; else openExternalLink(url); };
+    (async () => {
+      const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6), hh = await ackHash(civil, id), dp = wpDateParts(todayISODate());
+      const isT = kind === "t", appr = !isT && (who === "وكيل الشؤون التعليمية" || who === "مدير المدرسة");
+      const title = "جدول الزيارات الصفية — العام " + p.year + " هـ — الفصل " + p.term;
+      const body = (isT ? "المكرم المعلم / " + tFull(name) : "المكرم / " + name + " (" + vpAsLbl(who) + ")") + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\n" + (isT ? "نفيدكم بمواعيد الزيارات الصفية المجدولة لكم، نأمل الاطلاع والتوقيع بالعلم." : appr ? "نأمل الاطلاع على جدول الزيارات الصفية واعتماده بالتوقيع." : "نأمل الاطلاع على الزيارات الصفية المكلف بها والتوقيع بالعلم.");
+      await window.__fbdb.collection("notices").doc(id).set({ title, body, dateText: (dp.dayName || "") + " " + dp.hijri + " — " + dp.greg, hashes: { [hh]: name }, createdAt: new Date().toISOString(), mode: "sign", needSig: true, sigOnly: true, vrows: JSON.stringify({ h: H, r: rows.map(mk) }) });
+      if (!Array.isArray(data.notices)) data.notices = [];
+      data.notices.unshift({ id, title, date: todayISODate(), createdAt: Date.now(), recipients: { [name]: hh }, acks: {}, single: true, src: "vplan" });
+      if (!Array.isArray(p.links)) p.links = [];
+      p.links.push({ id: "vl" + Date.now().toString(36), kind, who, ackId: id, ackIds: [id], rowIds: rows.map(r => r.id), sentAt: Date.now() });
+      saveData(); vpLinksOpen(p);
+      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + (isT ? "المكرم المعلم / " + tFull(name) : "المكرم / " + name) + "\n\n" + (isT ? "نفيدكم بمواعيد الزيارات الصفية المجدولة لكم (" + rows.length + ")، للاطلاع والتوقيع عبر الرابط:" : "جدول الزيارات الصفية للاطلاع والتوقيع عبر الرابط:") + "\n" + ackBaseUrl() + "?ack=" + id));
+    })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
+  }
+
   // لوحة الزيارات داخل عرض السجل
   function cvPanel() {
     const box = document.getElementById("cvPanel"); if (!box) return;
@@ -12287,18 +12428,19 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     cvApplyReplies();
     const L = cvList().slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), done = L.filter(v => !v.pending), pend = L.filter(v => v.pending || v.editPending);
     const item = v => { const p = wpDateParts(v.date); return '<div class="cv-item' + (v.pending ? " pend" : "") + '" data-id="' + acEsc(v.id) + '"><div><b>' + acEsc(v.subject || "زيارة") + "</b>" + (v.className ? " — " + acEsc(v.className) : "") + "<small>" + acEsc((p.dayName || "") + " " + p.hijri) + (v.lesson ? " — " + acEsc(v.lesson) : "") + " — الزيارة " + acEsc(v.no || "—") + (v.visitor ? " — الزائر: " + acEsc(v.visitor) : "") + (v.viaLink ? " — 🔗 عبر الرابط" : "") + "</small></div>" +
-      (v.pending ? '<span class="cv-wait">⏳ بانتظار الزائر</span>' : '<span class="cv-pct">' + cvPct(v) + "%</span>") + '<div class="cv-acts">' + (v.pending ? "" : (v.viaLink ? "" : '<button type="button" data-cv="edit">✏️</button>') + '<button type="button" data-cv="print">🖨️</button>') + '<button type="button" data-cv="del" style="color:#b42318;">🗑️</button></div>' +
+      (v.pending ? '<span class="cv-wait">⏳ بانتظار الزائر</span>' : '<span class="cv-pct">' + cvPct(v) + "%</span>") + '<div class="cv-acts">' + (v.pending ? "" : (v.viaLink ? "" : '<button type="button" data-cv="edit">✏️</button>') + '<button type="button" data-cv="view" title="عرض الاستمارة">👁️</button><button type="button" data-cv="print" title="طباعة">🖨️</button>') + '<button type="button" data-cv="del" style="color:#b42318;">🗑️</button></div>' +
       (v.viaLink && !v.pending ? '<div class="cv-lk">' + (v.editPending ? '<span class="cv-wait">⏳ أُرسل للزائر للتعديل — تبقى النسخة الحالية حتى يصل التعديل</span><button type="button" data-cv="resend">🔁 إعادة الإرسال</button>' : (v.approved ? '<span class="cv-ok">✅ معتمدة</span>' : '<button type="button" data-cv="appr" class="cv-appr">✅ اعتماد</button>') + '<button type="button" data-cv="resend">✏️ تعديل (إعادة الرابط للزائر)</button>') + "</div>" : "") + "</div>"; };
     const teachers = [...new Set(L.map(v => v.teacher))].sort((a, b) => a.localeCompare(b, "ar"));
-    box.innerHTML = '<div class="export-row"><button type="button" class="export-btn" id="cvNew" style="background:#174a59; color:#fff; border-color:#174a59;">➕ زيارة صفية جديدة</button><button type="button" class="export-btn" id="cvLink">🔗 رابط زيارة للزائر</button>' + (done.length ? '<button type="button" class="export-btn" id="cvPrintAll">🖨️ طباعة كل الاستمارات</button>' : "") + (pend.length ? '<button type="button" class="export-btn" id="cvSync">🔄 تحديث ردود الزائرين</button>' : "") + "</div>" +
+    box.innerHTML = '<div class="export-row"><button type="button" class="export-btn" id="cvNew" style="background:#174a59; color:#fff; border-color:#174a59;">➕ زيارة صفية جديدة</button><button type="button" class="export-btn" id="cvLink">🔗 رابط زيارة للزائر</button><button type="button" class="export-btn" id="cvPlanBtn">📅 جدول الزيارات الصفية</button>' + (done.length ? '<button type="button" class="export-btn" id="cvPrintAll">🖨️ طباعة كل الاستمارات</button>' : "") + (pend.length ? '<button type="button" class="export-btn" id="cvSync">🔄 تحديث ردود الزائرين</button>' : "") + "</div>" +
       (L.length ? teachers.map(t => { const tv = L.filter(v => v.teacher === t); return '<details class="cv-fold"' + (teachers.length === 1 ? " open" : "") + '><summary>📁 ' + acEsc(t) + ' <span class="count-pill">' + tv.filter(v => !v.pending).length + " زيارة</span>" + (tv.some(v => v.pending) ? ' <span class="cv-wait">⏳</span>' : "") + "</summary>" + tv.map(item).join("") + "</details>"; }).join("") : '<div class="empty-state">لا توجد زيارات بعد</div>');
     document.getElementById("cvLink").addEventListener("click", cvLinkOpen);
+    document.getElementById("cvPlanBtn").addEventListener("click", () => vpOpen());
     if (pend.length && !cvPanel._sync) { cvPanel._sync = true; Promise.resolve(linkSyncAll(true)).then(() => { cvPanel._sync = false; if (cvApplyReplies()) erSrcRender(); }).catch(() => { cvPanel._sync = false; }); }
     const sy = document.getElementById("cvSync"); if (sy) sy.addEventListener("click", () => Promise.resolve(linkSyncAll(false)).then(() => { const n = cvApplyReplies(); erSrcRender(); showToast(n ? "وصلت " + n + " زيارة من الزائرين" : "لا توجد ردود جديدة بعد"); }));
     document.getElementById("cvNew").addEventListener("click", () => cvOpen(null));
     const pa = document.getElementById("cvPrintAll"); if (pa) pa.addEventListener("click", () => cvPrint(done));
     box.querySelectorAll(".cv-item").forEach(it => it.addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b) return; const v = cvList().find(x => x.id === it.dataset.id); if (!v) return;
-      if (b.dataset.cv === "edit") cvOpen(v); else if (b.dataset.cv === "print") cvPrint([v]);
+      if (b.dataset.cv === "edit") cvOpen(v); else if (b.dataset.cv === "view") cvView(v); else if (b.dataset.cv === "print") cvPrint([v]);
       else if (b.dataset.cv === "appr") { v.approved = true; v.approvedAt = Date.now(); saveData(); erSrcRender(); showToast("اعتُمدت الزيارة"); }
       else if (b.dataset.cv === "resend") { if (confirm("سيُرسل رابط للزائر لتعديل الزيارة" + (v.approved ? "، ويُلغى اعتمادها بعد وصول التعديل" : "") + ". متابعة؟")) cvResend(v); }
       else if (b.dataset.cv === "del" && confirm("حذف زيارة " + v.teacher + "؟")) { data.classVisits = cvList().filter(x => x.id !== v.id); saveData(); erSrcRender(); } }));
@@ -14834,7 +14976,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-02-01";
+window.APP_BUILD = "2026-12-02-03";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
