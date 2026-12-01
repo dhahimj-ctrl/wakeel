@@ -11008,9 +11008,11 @@ ${contentEl.innerHTML}
       </div>`;
     wpOpenDoc(wpShellDoc(title, wpGenericPage(title, inner, v.dateIso || todayISODate()), { fitOnePage: true }), "تنبيه_ساعات_التأخير" + (v.teacher ? "_" + v.teacher : ""));
   }
+  const AL_SHORT = { late: "التأخر" };
+  function alTitle(v) { const t = AL_SHORT[v.type] || v.typeName || ""; return "خطاب تنبيه" + (t ? " - " + t : ""); }
   function alPrintRec(v) {
     if (isLH(v.type)) return alPrintLate(v);
-    const title = "خطاب تنبيه" + (v.typeName ? " - " + v.typeName : "");
+    const title = alTitle(v);
     const B = "border:1.5px solid #174a59; padding:8px 6px; text-align:center; font-size:15px;";
     const H = B + " background:#174a59; color:#fff; font-weight:700;";
     const val = (x, raw) => x ? (raw ? x : wpEsc(x)) : "&nbsp;";
@@ -11281,7 +11283,7 @@ ${contentEl.innerHTML}
         { t: "sig", items: ["مدير المدرسة: موسى آل عبيد", "التوقيع: " + dots, "التاريخ: ....../....../......"] }
       ] };
     }
-    return { title: "خطاب تنبيه" + (v.typeName ? " - " + v.typeName : ""), dateIso: v.dateIso, blocks: [
+    return { title: alTitle(v), dateIso: v.dateIso, blocks: [
       { t: "text", text: "المكرم المعلم / " + (v.teacher || dots) + "   وفقه الله", font: "800 30px " },
       { t: "text", text: "السلام عليكم ورحمة الله وبركاته", font: "800 30px ", align: "center", color: "#174a59" },
       { t: "table", groups: [[["اسم المعلم", v.teacher, 1], ["السجل المدني", v.civil, 1]], [["اليوم", v.day, 1], ["التاريخ", v.hijri ? v.hijri + "\n" + (v.greg || "") : ""]]], body: v.body || "" },
@@ -14623,7 +14625,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-01-08";
+window.APP_BUILD = "2026-12-01-09";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
