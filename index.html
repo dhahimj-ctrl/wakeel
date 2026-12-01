@@ -9241,7 +9241,7 @@ ${contentEl.innerHTML}
     return (data.dutyRoster || []).filter(r => r.type === type && r.day === day).map(r => r.teacher).filter(t => data.teachers.includes(t));
   }
   // موقع مناوبة الفسحة: يُحفظ مع الجدول الأسبوعي لكل معلم في يومه
-  const DUTY_LOCS = ["الصالة الرياضية", "ملعب السلة", "ملعب الطائرة", "ملعب القدم"];
+  const DUTY_LOCS = ["الصالة الرياضية", "ملعب السلة", "ملعب الطائرة", "ملعب القدم", "المقصف"];
   function dutyRosterEntry(type, day, teacher) { return (data.dutyRoster || []).find(r => r.type === type && r.day === day && r.teacher === teacher) || null; }
   function dutyLoc(type, day, teacher) { const r = dutyRosterEntry(type, day, teacher); return (r && r.loc) || ""; }
   function dutyLocSelect(type, day, teacher, onChange) {
@@ -14834,7 +14834,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-01-18";
+window.APP_BUILD = "2026-12-02-01";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
