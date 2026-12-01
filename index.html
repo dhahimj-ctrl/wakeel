@@ -140,7 +140,7 @@
   .vp-foot { display: flex; gap: 12px; margin-top: 14px; } .vp-foot > div { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; background: #fbfcfc; } .vp-foot b { color: #174a59; }
   .wem-foot.vp-btns { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; } .vp-btns .export-btn { flex: 1 1 130px; width: auto; } .vp-li { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; margin: 5px 0; background: #fff; } .vp-li > b { flex: 1; display: flex; flex-direction: column; } .vp-li small { font-weight: 400; color: #777; font-size: 12px; }
   .vp-ok { color: #1f7a4d; font-weight: 800; font-size: 13px; } .vp-wait { color: #8a5200; font-weight: 700; font-size: 13px; } .vp-no { color: #999; font-size: 13px; }
-  #vpLinkModal { z-index: 10050; }
+  #vpLinkModal { z-index: 10050; } .vp-re { color: #b45309; font-weight: 800; font-size: 12px; }
   .cv-fold { border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; margin: 6px 0; padding: 4px 8px; } .cv-fold summary { cursor: pointer; font-weight: 800; color: #174a59; padding: 6px 2px; }
   .cv-item { flex-wrap: wrap; } .cv-lk { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-start; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
   .cv-lk button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #174a59; }
@@ -12314,15 +12314,37 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   let vpYear = "1448/1449", vpTerm = "الأول", vpEdit = true;
   function vpPlan(create) { let p = (data.visitPlans || []).find(x => x.year === vpYear && x.term === vpTerm); if (!p && create) { p = { id: "vp" + Date.now().toString(36), year: vpYear, term: vpTerm, rows: [], links: [], createdAt: Date.now() }; data.visitPlans.push(p); } return p; }
   const vpStaff = role => (data.adminStaff || []).find(x => x.role === role);
-  function vpLinkSig(p, kind, who, rowId) { return ((p.links || []).filter(l => l.kind === kind && l.who === who && l.teacherSig && (!rowId || (l.rowIds || []).includes(rowId))).sort((a, b) => String(b.replyAt).localeCompare(String(a.replyAt)))[0] || {}).teacherSig || ""; }
+  // أحدث رابط أُرسل للشخص ويغطي الصف: إن وقّع يظهر توقيعه، وإن أُعيد الإرسال يُخفى التوقيع القديم حتى يوقّع من جديد
+  const vpLatest = (p, kind, who, rowId) => { const L = (p.links || []).filter(l => l.kind === kind && l.who === who && (!rowId || (l.rowIds || []).includes(rowId))); return L[L.length - 1] || null; };
+  function vpLinkSig(p, kind, who, rowId) { const l = vpLatest(p, kind, who, rowId); return (l && l.teacherSig) || ""; }
+  function vpCellState(p, kind, who, rowId) { if (!who) return ""; const l = vpLatest(p, kind, who, rowId); if (l) return l.teacherSig ? "signed" : "wait"; return (p.links || []).some(x => x.kind === kind && x.who === who) ? "resend" : ""; }
   const vpTSig = (p, r) => r.teacher ? vpLinkSig(p, "t", r.teacher, r.id) : "";
   const vpASig = (p, r) => r.assignee ? vpLinkSig(p, "a", r.assignee, r.id) : "";
-  const vpFootSig = (p, role) => vpLinkSig(p, "a", role);
+  const vpFootLink = (p, role) => { const L = (p.links || []).filter(l => l.kind === "a" && l.who === role); return L[L.length - 1] || null; };
+  const vpFootSig = (p, role) => { const l = vpFootLink(p, role); return l && l.teacherSig && !l.footStale ? l.teacherSig : ""; };
+  // بعد تعديل التاريخ/المعلم/المكلف: يُلغى توقيع الصفوف المتغيرة ويلزم إعادة إرسال الرابط
+  const vpKey = r => [r.date || "", r.teacher || "", r.assignee || ""].join("|");
+  function vpInvalidate(p) {
+    const snap = p.snap || {}, changed = new Set(p.rows.filter(r => snap[r.id] != null && snap[r.id] !== vpKey(r)).map(r => r.id));
+    const structural = changed.size || p.rows.some(r => snap[r.id] == null) || Object.keys(snap).some(id => !p.rows.some(r => r.id === id));
+    if (p.snap) (p.links || []).forEach(l => { if (changed.size) l.rowIds = (l.rowIds || []).filter(id => !changed.has(id)); if (structural && l.kind === "a") l.footStale = true; });
+    p.snap = {}; p.rows.forEach(r => p.snap[r.id] = vpKey(r));
+    return changed.size;
+  }
+  function vpPersonState(p, kind, who) {
+    const mine = p.rows.filter(r => kind === "t" ? r.teacher === who : r.assignee === who), st = mine.map(r => vpCellState(p, kind, who, r.id));
+    const foot = kind === "a" && (who === "وكيل الشؤون التعليمية" || who === "مدير المدرسة") ? vpFootLink(p, who) : null;
+    if (foot) st.push(foot.teacherSig ? (foot.footStale ? "resend" : "signed") : "wait");
+    if (!st.length || st.every(x => !x)) return "none";
+    if (st.includes("resend") || st.includes("")) return (p.links || []).some(x => x.kind === kind && x.who === who) ? "resend" : "none";
+    return st.includes("wait") ? "wait" : "signed";
+  }
+  const vpNeedsResend = (p, kind, who) => vpPersonState(p, kind, who) === "resend";
   function vpExecAuto(r) { if (r.exec) return r.exec; return r.teacher && r.date && cvList().some(v => !v.pending && v.teacher === r.teacher && v.date === r.date) ? "نُفذت" : ""; }
   function vpDateTxt(d) { if (!d) return ""; const p = wpDateParts(d); return (p.dayName || "") + "\n" + p.hijri + "\n" + d.split("-").reverse().join("/") + " م"; }
   const vpM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "vpModal"; m.hidden = true; document.body.appendChild(m);
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-vp-close]")) { m.hidden = true; document.body.classList.remove("wem-on"); } }); return m; })();
-  function vpOpen() { const p = vpPlan(false); vpEdit = !p || !p.rows.length || !p.locked; vpRender(); vpM.hidden = false; document.body.classList.add("wem-on"); }
+  function vpOpen() { const p = vpPlan(false); if (p && !p.snap) { p.snap = {}; p.rows.forEach(r => p.snap[r.id] = vpKey(r)); } vpEdit = !p || !p.rows.length || !p.locked; vpRender(); vpM.hidden = false; document.body.classList.add("wem-on"); }
   function vpCollect(p) {
     vpM.querySelectorAll("tr[data-vr]").forEach(tr => { const r = p.rows.find(x => x.id === tr.dataset.vr); if (!r) return;
       tr.querySelectorAll("[data-f]").forEach(el => { r[el.dataset.f] = el.value; }); r.week = Number(r.week) || ""; });
@@ -12332,17 +12354,18 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const T = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")), sig = s => s ? '<img src="' + s + '" class="vp-sig">' : '<span class="vp-nosig">—</span>';
     const opt = (list, v, ph) => '<option value="">' + ph + "</option>" + list.map(x => { const [val, lb] = Array.isArray(x) ? x : [x, x]; return '<option value="' + acEsc(val) + '"' + (String(v) === String(val) ? " selected" : "") + ">" + acEsc(lb) + "</option>"; }).join("");
     const weeks = Array.from({ length: 18 }, (x, i) => [String(i + 1), "الأسبوع " + (i + 1)]);
+    const footCell = role => { const l = p && vpFootLink(p, role); return !l ? sig("") : l.teacherSig && !l.footStale ? sig(l.teacherSig) : l.teacherSig ? '<span class="vp-re">🔁 تعدّل الجدول — أعد الإرسال</span>' : '<span class="vp-wait">⏳ بانتظار التوقيع</span>'; };
     vpM.innerHTML = '<div class="wem-box" style="max-width:1100px;"><div class="wem-head"><div class="wem-top"><b>📅 جدول الزيارات الصفية</b><button type="button" class="wem-x" data-vp-close aria-label="إغلاق">✕</button></div>' +
       '<div class="vp-sel"><label>العام الدراسي<select id="vpYear" class="select-styled">' + VP_YEARS.map(y => "<option" + (y === vpYear ? " selected" : "") + ">" + y + "</option>").join("") + '</select></label><label>الفصل الدراسي<select id="vpTerm" class="select-styled"><option' + (vpTerm === "الأول" ? " selected" : "") + ">الأول</option><option" + (vpTerm === "الثاني" ? " selected" : "") + ">الثاني</option></select></label></div></div>" +
       '<div class="wem-body"><div class="vp-tw"><table class="vp-ed"><thead><tr><th>م</th><th>الأسبوع</th><th>التاريخ</th><th>المعلم</th><th>التخصص</th><th>التوقيع</th><th>المكلف بالزيارة</th><th>التوقيع</th><th>التنفيذ</th><th>ملاحظات</th>' + (vpEdit ? "<th></th>" : "") + "</tr></thead><tbody>" +
       (rows.length ? rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : null; return '<tr data-vr="' + acEsc(r.id) + '"><td>' + (i + 1) + '</td><td><select data-f="week"' + dis + ">" + opt(weeks, r.week, "اختر") + "</select></td>" +
         '<td><input type="date" data-f="date" value="' + acEsc(r.date || "") + '"' + dis + '><small class="vp-dh">' + (dp ? acEsc((dp.dayName || "") + " — " + dp.hijri) : "") + "</small></td>" +
-        '<td><select data-f="teacher"' + dis + ">" + opt(T, r.teacher, "اختر") + '</select></td><td><select data-f="spec"' + dis + ">" + opt(VP_SPECS, r.spec, "اختر") + "</select></td><td>" + sig(p && vpTSig(p, r)) + "</td>" +
-        '<td><select data-f="assignee"' + dis + ">" + opt(VP_ASSIGN, r.assignee, "اختر") + "</select></td><td>" + sig(p && vpASig(p, r)) + "</td>" +
+        '<td><select data-f="teacher"' + dis + ">" + opt(T, r.teacher, "اختر") + '</select></td><td><select data-f="spec"' + dis + ">" + opt(VP_SPECS, r.spec, "اختر") + "</select></td><td>" + (p ? ((st => st === "signed" ? sig(vpTSig(p, r)) : st === "wait" ? '<span class="vp-wait">⏳ بانتظار التوقيع</span>' : st === "resend" ? '<span class="vp-re">🔁 أعد الإرسال</span>' : sig(""))(vpCellState(p, "t", r.teacher, r.id))) : sig("")) + "</td>" +
+        '<td><select data-f="assignee"' + dis + ">" + opt(VP_ASSIGN, r.assignee, "اختر") + "</select></td><td>" + (p ? ((st => st === "signed" ? sig(vpASig(p, r)) : st === "wait" ? '<span class="vp-wait">⏳ بانتظار التوقيع</span>' : st === "resend" ? '<span class="vp-re">🔁 أعد الإرسال</span>' : sig(""))(vpCellState(p, "a", r.assignee, r.id))) : sig("")) + "</td>" +
         '<td><select data-f="exec"' + dis + ">" + opt(VP_EXEC, r.exec, vpExecAuto(r) && !r.exec ? "✅ نُفذت (تلقائي)" : "—") + '</select></td><td><input type="text" data-f="note" value="' + acEsc(r.note || "") + '"' + dis + "></td>" +
         (vpEdit ? '<td><button type="button" class="vp-del" data-vdel="' + acEsc(r.id) + '" title="حذف الصف">🗑️</button></td>' : "") + "</tr>"; }).join("") : '<tr><td colspan="11" class="empty-state">لا توجد زيارات في هذا الجدول — اضغط «➕ إضافة صف»</td></tr>') +
       "</tbody></table></div>" +
-      (p ? '<div class="vp-foot"><div><b>وكيل الشؤون التعليمية</b><span>' + acEsc((vpStaff("وكيل الشؤون التعليمية") || {}).name || "") + "</span>" + sig(vpFootSig(p, "وكيل الشؤون التعليمية")) + "</div><div><b>مدير المدرسة</b><span>" + acEsc((vpStaff("مدير المدرسة") || {}).name || "") + "</span>" + sig(vpFootSig(p, "مدير المدرسة")) + "</div></div>" : "") +
+      (p ? '<div class="vp-foot"><div><b>وكيل الشؤون التعليمية</b><span>' + acEsc((vpStaff("وكيل الشؤون التعليمية") || {}).name || "") + "</span>" + footCell("وكيل الشؤون التعليمية") + "</div><div><b>مدير المدرسة</b><span>" + acEsc((vpStaff("مدير المدرسة") || {}).name || "") + "</span>" + footCell("مدير المدرسة") + "</div></div>" : "") +
       "</div>" +
       '<div class="wem-foot vp-btns">' + (vpEdit ? '<button type="button" class="export-btn" id="vpAdd">➕ إضافة صف</button><button type="button" class="export-btn" id="vpSave" style="background:#174a59; color:#fff; border-color:#174a59;">💾 حفظ</button>' : '<button type="button" class="export-btn" id="vpEditBtn">✏️ تعديل</button>') +
       '<button type="button" class="export-btn" id="vpPrint">🖨️ طباعة</button><button type="button" class="export-btn" id="vpXls">📊 تصدير Excel</button><button type="button" class="export-btn" id="vpLinks">🔗 روابط التوقيع</button><button type="button" class="export-btn" data-vp-close>إغلاق</button></div></div>';
@@ -12354,8 +12377,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     vpM.querySelectorAll("[data-vdel]").forEach(b => b.onclick = () => { const pp = vpPlan(false); if (!pp || !confirm("حذف هذا الصف؟")) return; vpCollect(pp); pp.rows = pp.rows.filter(x => x.id !== b.dataset.vdel); saveData(); vpRender(); });
     const sv = document.getElementById("vpSave"); if (sv) sv.onclick = () => { const pp = vpPlan(true); vpCollect(pp);
       const bad = pp.rows.findIndex(r => !r.teacher || !r.date); if (bad >= 0) { showToast("أكمل المعلم والتاريخ في الصف " + (bad + 1)); return; }
-      pp.rows.sort((a, b) => (Number(a.week) || 99) - (Number(b.week) || 99) || String(a.date).localeCompare(String(b.date)));
-      pp.locked = true; pp.updatedAt = Date.now(); saveData(); vpEdit = false; vpRender(); showToast("حُفظ جدول الزيارات الصفية"); };
+      pp.rows.sort((a, b) => String(a.date).localeCompare(String(b.date)) || (Number(a.week) || 99) - (Number(b.week) || 99));
+      const nCh = vpInvalidate(pp);
+      pp.locked = true; pp.updatedAt = Date.now(); saveData(); vpEdit = false; vpRender(); showToast(nCh ? "حُفظ الجدول — أُلغي توقيع " + nCh + " صف تغيّرت بياناته؛ أعد إرسال الرابط لأصحابها" : "حُفظ جدول الزيارات الصفية"); };
     const ed = document.getElementById("vpEditBtn"); if (ed) ed.onclick = () => { vpEdit = true; vpRender(); };
     document.getElementById("vpPrint").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } if (!pp || !pp.rows.length) { showToast("لا توجد زيارات للطباعة"); return; } vpPrint(pp); };
     document.getElementById("vpXls").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) vpCollect(pp); if (!pp || !pp.rows.length) { showToast("لا توجد بيانات لتصديرها"); return; } vpExcel(pp); };
@@ -12382,7 +12406,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const vpLM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "vpLinkModal"; m.hidden = true; document.body.appendChild(m);
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-vpl-close]")) { m.hidden = true; } }); return m; })();
   function vpLinksOpen(p) {
-    const st = (kind, who) => { const L = (p.links || []).filter(l => l.kind === kind && l.who === who); if (L.some(l => l.teacherSig)) return '<span class="vp-ok">✅ وقّع</span>'; return L.length ? '<span class="vp-wait">⏳ أُرسل</span>' : '<span class="vp-no">لم يُرسل</span>'; };
+    const st = (kind, who) => { const x = vpPersonState(p, kind, who); return x === "signed" ? '<span class="vp-ok">✅ وقّع</span>' : x === "wait" ? '<span class="vp-wait">⏳ أُرسل — بانتظار التوقيع</span>' : x === "resend" ? '<span class="vp-re">🔁 تغيّرت بياناته — أعد الإرسال</span>' : '<span class="vp-no">لم يُرسل</span>'; };
     const teachers = [...new Set(p.rows.map(r => r.teacher).filter(Boolean))], roles = [...new Set(p.rows.map(r => r.assignee).filter(Boolean).concat(["وكيل الشؤون التعليمية", "مدير المدرسة"]))];
     vpLM.innerHTML = '<div class="wem-box" style="max-width:560px;"><div class="wem-head"><div class="wem-top"><b>🔗 روابط التوقيع — جدول الزيارات</b><button type="button" class="wem-x" data-vpl-close aria-label="إغلاق">✕</button></div><div class="wem-info">يصل كل شخص رابط فيه زياراته (الأسبوع واليوم والتاريخ والمكلف بالزيارة) ومربع للتوقيع؛ بعد التأكيد يظهر توقيعه في الجدول والطباعة.</div></div><div class="wem-body">' +
       '<div class="rm-sec">المعلمون</div>' + teachers.map(t => '<div class="vp-li"><b>' + acEsc(t) + "</b>" + st("t", t) + '<button type="button" class="export-btn" data-vps="t" data-who="' + acEsc(t) + '">📤 إرسال</button></div>').join("") +
@@ -14976,7 +15000,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-02-03";
+window.APP_BUILD = "2026-12-02-05";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
