@@ -121,7 +121,7 @@
   .er-oldv { background: #fff7e6; border: 1px solid #f1d39a; border-radius: 12px; padding: 10px; margin: 8px 0; line-height: 2; color: #6b4a00; font-weight: 700; } .er-oldv[hidden] { display: none; }
   #rmBanners { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9999; width: min(94vw, 460px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
   .rm-ban { pointer-events: auto; display: flex; gap: 10px; align-items: center; background: #174a59; color: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: rmIn .3s ease; }
-  .rm-ban-i { font-size: 24px; } .rm-ban-t { flex: 1; display: flex; flex-direction: column; gap: 2px; } .rm-ban-t span { font-size: 13px; opacity: .85; } .rm-ban button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; }
+  .rm-ban-i { font-size: 24px; } .rm-ban-t { flex: 1; display: flex; flex-direction: column; gap: 2px; } .rm-ban-t span { font-size: 13px; opacity: .85; } .rm-ban .rm-ban-wa { font-size: 16px; } .rm-ban button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; }
   @keyframes rmIn { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
   .rm-main { display: flex; gap: 8px; align-items: center; font-weight: 800; color: #174a59; background: #eef6f4; padding: 10px; border-radius: 12px; font-size: 16px; } .rm-main input, .rm-ck input { width: 20px; height: 20px; accent-color: #174a59; }
   .rm-perm { margin: 8px 0; font-size: 13.5px; color: #555; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -14848,11 +14848,19 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   try { if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (!rmM.hidden) rmRender(); }; } catch (e) {}
   function rmBanner(title, body) {
     let box = document.getElementById("rmBanners"); if (!box) { box = document.createElement("div"); box.id = "rmBanners"; document.body.appendChild(box); }
-    const d = document.createElement("div"); d.className = "rm-ban"; d.innerHTML = '<div class="rm-ban-i">⏰</div><div class="rm-ban-t"><b>' + acEsc(title) + "</b>" + (body ? "<span>" + acEsc(body) + "</span>" : "") + '</div><button type="button" aria-label="إغلاق">✕</button>';
-    d.querySelector("button").onclick = () => d.remove(); box.appendChild(d); setTimeout(() => d.remove(), 60000);
+    const d = document.createElement("div"); d.className = "rm-ban"; d.innerHTML = '<div class="rm-ban-i">⏰</div><div class="rm-ban-t"><b>' + acEsc(title) + "</b>" + (body ? "<span>" + acEsc(body) + "</span>" : "") + '</div><button type="button" class="rm-ban-wa" title="إرسال لقروب واتساب">📤</button><button type="button" class="rm-ban-x" aria-label="إغلاق">✕</button>';
+    d.querySelector(".rm-ban-x").onclick = () => d.remove(); d.querySelector(".rm-ban-wa").onclick = () => rmToGroup(title, body); box.appendChild(d); setTimeout(() => d.remove(), 60000);
   }
+  // إرسال الإشعار لقروب واتساب: يفتح واتساب والرسالة جاهزة، ثم تختار القروب
+  function rmToGroup(title, body, when) {
+    const dp = wpDateParts(todayISODate()), txt = "⏰ " + title + (body ? "\n" + body : "") + "\n\n📅 " + (dp.dayName || "") + " " + dp.hijri + (when ? " — " + when : "");
+    const url = "https://wa.me/?text=" + encodeURIComponent(txt); let w = null; try { w = window.open(url, "_blank"); } catch (e) {} if (!w) openExternalLink(url);
+  }
+  const RM_HIST = "wakeel_remind_hist_v1";
+  function rmHist() { try { return JSON.parse(localStorage.getItem(RM_HIST) || "[]"); } catch (e) { return []; } }
+  function rmHistAdd(title, body) { const h = rmHist(); h.unshift({ t: title, b: body || "", at: Date.now() }); localStorage.setItem(RM_HIST, JSON.stringify(h.slice(0, 15))); }
   async function rmNotify(title, body, opt) {
-    const c = rmCfg(); rmBanner(title, body);
+    const c = rmCfg(); rmBanner(title, body); if (!(opt && opt.test)) rmHistAdd(title, body);
     if (c.sound || (opt && opt.test)) rmBeep();
     if ((c.voice && !(opt && opt.noVoice)) || (opt && opt.test)) setTimeout(() => rmSpeak(title + (body ? "، " + body : "")), c.sound ? 800 : 0);
     if (!("Notification" in window) || Notification.permission !== "granted") return;
@@ -14939,11 +14947,17 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       ck("endDuty", "مناوبة نهاية الدوام") + '<label class="rm-num">قبل مناوبة نهاية الدوام بـ <input type="number" min="0" max="90" data-n="endBefore" value="' + (c.endBefore != null ? c.endBefore : c.dutyBefore) + '"> دقيقة</label>' + '<div class="rm-next" style="background:#eef6f4; color:#174a59;">تذكير المناوبة: نغمة + إشعار بالأسماء (بدون صوت منطوق)</div>' +
       (nxt.length ? '<div class="rm-next">التالي اليوم: ' + nxt.map(x => "<span>" + rmFmt(x.at) + " — " + acEsc(x.t) + "</span>").join("") + "</div>" : '<div class="rm-next">لا توجد مواعيد متبقية اليوم</div>') +
       '<div class="rm-sec">الروابط</div>' + ck("replies", "وصول رد معلم أو توقيع وكيل/مدير أو زيارة زائر (فحص كل 3 دقائق)") +
+      (() => { const H = rmHist(); return '<div class="rm-sec">آخر الإشعارات <small style="font-weight:400; color:#777;">— اضغط 📤 لإرسالها لقروب واتساب</small></div>' + (H.length ? H.slice(0, 8).map((x, i) => { const d = new Date(x.at); return '<div class="rm-it"><div><b>' + acEsc(x.t) + "</b><small>" + acEsc((x.b ? x.b + " — " : "") + rmFmt(d.getHours() * 60 + d.getMinutes()) + (d.toDateString() === new Date().toDateString() ? "" : " " + d.toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long" }))) + '</small></div><button type="button" data-rmh="' + i + '" title="إرسال للقروب">📤</button></div>'; }).join("") : '<div class="empty-state" style="padding:8px;">لا توجد إشعارات بعد</div>') +
+        ((d0 => d0 && (dutyRosterFor("recess", d0).length || dutyRosterFor("endOfDay", d0).length))(dayNameFromDate(todayISODate())) ? '<div class="rm-it" style="background:#fff8e8;"><div><b>إشعار مناوبي اليوم</b><small>أرسل أسماء المناوبين ومواقعهم للقروب الآن</small></div><button type="button" id="rmDutyNow" title="إرسال للقروب">📤</button></div>' : ""); })() +
       '<div class="rm-sec">تذكيراتي</div>' + ck("custom", "تفعيل تذكيراتي") +
       '<div class="rm-add"><input type="text" id="rmText" class="date-input" placeholder="نص التذكير (مثال: اجتماع لجنة التميز)"><input type="date" id="rmDate" class="date-input" value="' + todayISODate() + '"><input type="time" id="rmTime" class="date-input"><button type="button" class="export-btn" id="rmAdd" style="background:#174a59; color:#fff; border-color:#174a59;">➕ إضافة</button></div>' +
-      (R.length ? R.map(r => { const p = wpDateParts(r.date); return '<div class="rm-it' + (r.done ? " done" : "") + '" data-id="' + acEsc(r.id) + '"><div><b>' + acEsc(r.text) + "</b><small>" + acEsc((p.dayName || "") + " " + p.hijri) + " — " + rmFmt(rmHM(r.time)) + '</small></div><button type="button" data-rm="done">' + (r.done ? "↩️" : "✔️") + '</button><button type="button" data-rm="del" style="color:#b42318;">🗑️</button></div>'; }).join("") : '<div class="empty-state" style="padding:8px;">لا توجد تذكيرات</div>') +
+      (R.length ? R.map(r => { const p = wpDateParts(r.date); return '<div class="rm-it' + (r.done ? " done" : "") + '" data-id="' + acEsc(r.id) + '"><div><b>' + acEsc(r.text) + "</b><small>" + acEsc((p.dayName || "") + " " + p.hijri) + " — " + rmFmt(rmHM(r.time)) + '</small></div><button type="button" data-rm="wa" title="إرسال للقروب">📤</button><button type="button" data-rm="done">' + (r.done ? "↩️" : "✔️") + '</button><button type="button" data-rm="del" style="color:#b42318;">🗑️</button></div>'; }).join("") : '<div class="empty-state" style="padding:8px;">لا توجد تذكيرات</div>') +
       '</div><div class="wem-foot"><button type="button" class="export-btn" id="rmTest">▶️ تجربة التذكير</button><button type="button" class="export-btn" data-rm-close>إغلاق</button></div></div>';
     rmM.querySelectorAll("input[data-k]").forEach(i => i.onchange = () => { const c2 = rmCfg(); c2[i.dataset.k] = i.checked; rmSetCfg(c2); if (i.dataset.k === "on" && i.checked) { rmAudio(); if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().then(rmRender); rmSig = null; } rmRender(); });
+    rmM.querySelectorAll("[data-rmh]").forEach(b => b.onclick = () => { const x = rmHist()[Number(b.dataset.rmh)]; if (x) rmToGroup(x.t, x.b); });
+    const dn = document.getElementById("rmDutyNow"); if (dn) dn.onclick = () => { const day = dayNameFromDate(todayISODate()), L = type => dutyRosterFor(type, day).map(t => { const l = type === "recess" ? dutyLoc(type, day, t) : ""; return "• " + t + (l ? " — " + l : ""); }).join("\n");
+      const DT = data.dutyTimes || {}, r = L("recess"), e = L("endOfDay");
+      rmToGroup("مناوبو اليوم", (r ? "🟢 مناوبة الفسحة" + (DT.recessStart ? " (" + rmFmt(rmHM(DT.recessStart)) + ")" : "") + ":\n" + r : "") + (e ? (r ? "\n\n" : "") + "🔵 مناوبة نهاية الدوام" + (DT.endDuty ? " (" + rmFmt(rmHM(DT.endDuty)) + ")" : "") + ":\n" + e : "") || "لا يوجد مناوبون مسجلون اليوم"); };
     rmM.querySelectorAll("input[data-dt]").forEach(i => i.onchange = () => { if (!data.dutyTimes || typeof data.dutyTimes !== "object") data.dutyTimes = {}; if (i.value) data.dutyTimes[i.dataset.dt] = i.value; else delete data.dutyTimes[i.dataset.dt]; saveData(); showToast("حُفظ الوقت"); rmRender(); });
     rmM.querySelectorAll("input[data-n]").forEach(i => i.onchange = () => { const c2 = rmCfg(); c2[i.dataset.n] = Math.max(0, Math.min(90, Number(i.value) || 0)); rmSetCfg(c2); rmRender(); });
     document.getElementById("rmMale").onchange = e => { const c2 = rmCfg(); c2.male = e.target.value === "1"; c2.voiceURI = ""; c2.pitch = null; rmSetCfg(c2); rmRender(); rmSpeak("بعد خمس دقائق تبدأ الحصة الثالثة"); };
@@ -14960,6 +14974,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       data.reminders.push({ id: "rm" + Date.now().toString(36), text, date, time, createdAt: Date.now() }); saveData(); showToast("أُضيف التذكير"); rmRender();
     };
     rmM.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const id = b.closest(".rm-it").dataset.id, r = data.reminders.find(x => x.id === id); if (!r) return;
+      if (b.dataset.rm === "wa") { rmToGroup("تذكير: " + r.text, "", wpDateParts(r.date).hijri + " — " + rmFmt(rmHM(r.time))); return; }
       if (b.dataset.rm === "done") r.done = !r.done; else if (confirm("حذف التذكير؟")) data.reminders = data.reminders.filter(x => x.id !== id); else return; saveData(); rmRender(); });
   }
   function rmOpen() { rmRender(); rmM.hidden = false; document.body.classList.add("wem-on"); }
@@ -15010,7 +15025,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-02-06";
+window.APP_BUILD = "2026-12-02-07";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
