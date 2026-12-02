@@ -141,7 +141,7 @@
   .vp-foot { display: flex; gap: 12px; margin-top: 14px; } .vp-foot > div { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; background: #fbfcfc; } .vp-foot b { color: #174a59; }
   .wem-foot.vp-btns { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; } .vp-btns .export-btn { flex: 1 1 130px; width: auto; } .vp-li { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; margin: 5px 0; background: #fff; } .vp-li > b { flex: 1; display: flex; flex-direction: column; } .vp-li small { font-weight: 400; color: #777; font-size: 12px; }
   .vp-ok { color: #1f7a4d; font-weight: 800; font-size: 13px; } .vp-wait { color: #8a5200; font-weight: 700; font-size: 13px; } .vp-no { color: #999; font-size: 13px; }
-  #vpLinkModal { z-index: 10050; } .vp-re { color: #b45309; font-weight: 800; font-size: 12px; }
+  #vpLinkModal { z-index: 10050; } .vp-ed tr.vp-flash td { background: #fff3c4; transition: background .3s; } .vp-re { color: #b45309; font-weight: 800; font-size: 12px; }
   .cv-fold { border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; margin: 6px 0; padding: 4px 8px; } .cv-fold summary { cursor: pointer; font-weight: 800; color: #174a59; padding: 6px 2px; }
   .cv-item { flex-wrap: wrap; } .cv-lk { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-start; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
   .cv-lk button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #174a59; }
@@ -12346,7 +12346,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function vpDateTxt(d) { if (!d) return ""; const p = wpDateParts(d); return (p.dayName || "") + "\n" + p.hijri + "\n" + d.split("-").reverse().join("/") + " م"; }
   const vpM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "vpModal"; m.hidden = true; document.body.appendChild(m);
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-vp-close]")) { m.hidden = true; document.body.classList.remove("wem-on"); } }); return m; })();
-  function vpOpen() { const p = vpPlan(false); if (p && !p.snap) { p.snap = {}; p.rows.forEach(r => p.snap[r.id] = vpKey(r)); } vpEdit = !p || !p.rows.length || !p.locked; vpRender(); vpM.hidden = false; document.body.classList.add("wem-on"); }
+  function vpOpen() { const p = vpPlan(false); if (p) vpSortRows(p); if (p && !p.snap) { p.snap = {}; p.rows.forEach(r => p.snap[r.id] = vpKey(r)); } vpEdit = !p || !p.rows.length || !p.locked; vpRender(); vpM.hidden = false; document.body.classList.add("wem-on"); }
+  // الترتيب حسب التاريخ (الصفوف بلا تاريخ في الأخير)، ثم الأسبوع
+  function vpSortRows(p) { p.rows.sort((a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1) || String(a.date || "").localeCompare(String(b.date || "")) || (Number(a.week) || 99) - (Number(b.week) || 99)); }
   function vpCollect(p) {
     vpM.querySelectorAll("tr[data-vr]").forEach(tr => { const r = p.rows.find(x => x.id === tr.dataset.vr); if (!r) return;
       tr.querySelectorAll("[data-f]").forEach(el => { r[el.dataset.f] = el.value; }); r.week = Number(r.week) || ""; });
@@ -12374,12 +12376,15 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const sw = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } };
     document.getElementById("vpYear").onchange = e => { sw(); vpYear = e.target.value; const pp = vpPlan(false); vpEdit = !pp || !pp.rows.length || !pp.locked; vpRender(); };
     document.getElementById("vpTerm").onchange = e => { sw(); vpTerm = e.target.value; const pp = vpPlan(false); vpEdit = !pp || !pp.rows.length || !pp.locked; vpRender(); };
-    vpM.querySelectorAll('input[data-f="date"]').forEach(el => el.onchange = () => { const dp = el.value ? wpDateParts(el.value) : null; el.nextElementSibling.textContent = dp ? (dp.dayName || "") + " — " + dp.hijri : ""; if (el.value && !dayNameFromDate(el.value)) showToast("التاريخ المختار ليس يوم دوام"); });
+    vpM.querySelectorAll('input[data-f="date"]').forEach(el => el.onchange = () => { if (el.value && !dayNameFromDate(el.value)) showToast("التاريخ المختار ليس يوم دوام");
+      // إعادة الترتيب فورًا حسب التاريخ مع إبقاء الصف المعدّل ظاهرًا
+      const pp = vpPlan(false); if (!pp) return; vpCollect(pp); const rid = el.closest("tr").dataset.vr; vpSortRows(pp); saveData(); vpRender();
+      const tr = vpM.querySelector('tr[data-vr="' + rid + '"]'); if (tr) { tr.scrollIntoView({ block: "nearest" }); tr.classList.add("vp-flash"); setTimeout(() => tr.classList.remove("vp-flash"), 1600); } });
     const add = document.getElementById("vpAdd"); if (add) add.onclick = () => { const pp = vpPlan(true); vpCollect(pp); const last = pp.rows[pp.rows.length - 1]; pp.rows.push({ id: "vr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), week: last ? last.week : "", date: "", teacher: "", spec: "", assignee: last ? last.assignee : "", exec: "", note: "" }); vpRender(); const trs = vpM.querySelectorAll("tr[data-vr]"); if (trs.length) trs[trs.length - 1].scrollIntoView({ block: "nearest" }); };
     vpM.querySelectorAll("[data-vdel]").forEach(b => b.onclick = () => { const pp = vpPlan(false); if (!pp || !confirm("حذف هذا الصف؟")) return; vpCollect(pp); pp.rows = pp.rows.filter(x => x.id !== b.dataset.vdel); saveData(); vpRender(); });
     const sv = document.getElementById("vpSave"); if (sv) sv.onclick = () => { const pp = vpPlan(true); vpCollect(pp);
       const bad = pp.rows.findIndex(r => !r.teacher || !r.date); if (bad >= 0) { showToast("أكمل المعلم والتاريخ في الصف " + (bad + 1)); return; }
-      pp.rows.sort((a, b) => String(a.date).localeCompare(String(b.date)) || (Number(a.week) || 99) - (Number(b.week) || 99));
+      vpSortRows(pp);
       const nCh = vpInvalidate(pp);
       pp.locked = true; pp.updatedAt = Date.now(); saveData(); vpEdit = false; vpRender(); showToast(nCh ? "حُفظ الجدول — أُلغي توقيع " + nCh + " صف تغيّرت بياناته؛ أعد إرسال الرابط لأصحابها" : "حُفظ جدول الزيارات الصفية"); };
     const ed = document.getElementById("vpEditBtn"); if (ed) ed.onclick = () => { vpEdit = true; vpRender(); };
@@ -15025,7 +15030,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-02-07";
+window.APP_BUILD = "2026-12-02-08";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
