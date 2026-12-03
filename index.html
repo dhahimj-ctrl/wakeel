@@ -1460,7 +1460,7 @@
     <div class="detail-header"><h2>بيانات الهيئة الإدارية</h2><span class="count-pill" id="asPill">0 موظف</span></div>
     <div class="sched-hint" style="margin-bottom:10px;">المدير والوكلاء وبقية الهيئة الإدارية. السجل المدني والجوال يُستخدمان لإرسال الروابط (مثل اعتماد الاستئذان لوكيل الشؤون التعليمية).</div>
     <div class="as-form" id="asForm">
-      <label>الاسم<input type="text" id="asName" maxlength="60" placeholder="اسم الموظف"></label>
+      <label>الاسم المختصر<input type="text" id="asName" maxlength="60" placeholder="الاسم المختصر للموظف"></label>
       <label>العمل الحالي<select id="asRole"></select></label>
       <label id="asRoleOtherL" style="display:none;">اكتب العمل<input type="text" id="asRoleOther" maxlength="40"></label>
       <label>السجل المدني<input type="text" id="asCivil" inputmode="numeric" maxlength="10"></label>
@@ -1487,7 +1487,7 @@
     <input type="file" id="importTeachersFile" accept=".csv,.xlsx,.xls" style="display:none">
     <div class="sched-hint" style="margin-bottom:10px;">استورد ملف Excel أو CSV بأربعة أعمدة: <b>الاسم</b>، ثم <b>رقم الجوال</b>، ثم <b>رقم السجل المدني</b>، ثم <b>الاسم الرباعي</b> (الجوال والسجل والاسم الرباعي اختيارية). إن كان في الملف صف عناوين (الاسم / الجوال / السجل المدني / الاسم الرباعي) تُعرف الأعمدة تلقائيًا بأي ترتيب. المعلم الموجود تُحدَّث بياناته فقط. ولإضافة الاسم الرباعي يدويًا اضغط ✏️ بجانب المعلم.</div>
     <div class="field" style="margin-bottom:8px;">
-      <input type="text" id="teacherInput" class="date-input" placeholder="اسم المعلم الجديد" maxlength="60">
+      <input type="text" id="teacherInput" class="date-input" placeholder="الاسم المختصر للمعلم الجديد" maxlength="60">
     </div>
     <div class="add-row">
       <input type="tel" id="teacherPhoneInput" placeholder="رقم الجوال (اختياري)" maxlength="20">
@@ -3144,7 +3144,7 @@
   <div class="modal-dialog">
     <h3>تعديل بيانات المعلم</h3>
     <div class="field" style="margin-bottom:10px;">
-      <label for="editTeacherNameInput">اسم المعلم</label>
+      <label for="editTeacherNameInput">الاسم المختصر</label>
       <input type="text" id="editTeacherNameInput" class="date-input" maxlength="60">
     </div>
     <div class="field" style="margin-bottom:10px;">
@@ -12507,13 +12507,18 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const VP_EXEC = ["نُفذت", "لم تُنفذ", "مؤجلة"];
   const vpAsLbl = r => (VP_ASSIGN.find(x => x[0] === r) || [, r || ""])[1];
   const VP_YEARS = (() => { const a = []; for (let y = 1446; y <= 1452; y++) a.push(y + "/" + (y + 1)); return a; })();
-  let vpYear = "1448/1449", vpTerm = "الأول", vpEdit = true;
+  let vpYear = "1448/1449", vpTerm = "الأول", vpEdit = true, vpView = "";
   function vpPlan(create) { let p = (data.visitPlans || []).find(x => x.year === vpYear && x.term === vpTerm); if (!p && create) { p = { id: "vp" + Date.now().toString(36), year: vpYear, term: vpTerm, rows: [], links: [], createdAt: Date.now() }; data.visitPlans.push(p); } return p; }
   const vpStaff = role => (data.adminStaff || []).find(x => x.role === role);
   // أحدث رابط أُرسل للشخص ويغطي الصف: إن وقّع يظهر توقيعه، وإن أُعيد الإرسال يُخفى التوقيع القديم حتى يوقّع من جديد
-  const vpLatest = (p, kind, who, rowId) => { const L = (p.links || []).filter(l => l.kind === kind && l.who === who && (!rowId || (l.rowIds || []).includes(rowId))); return L[L.length - 1] || null; };
+  const vpKindOk = (l, kind) => kind === "a" ? (l.kind === "a" || l.kind === "as") : l.kind === kind;
+  const vpLatest = (p, kind, who, rowId) => { const L = (p.links || []).filter(l => vpKindOk(l, kind) && l.who === who && (!rowId || (l.rowIds || []).includes(rowId))); return L[L.length - 1] || null; };
+  // حالة جدول المكلف بالزيارة (رابط مستقل لكل مكلف)
+  function vpAsState(p, role) { const L = (p.links || []).filter(l => l.kind === "as" && l.who === role), last = L[L.length - 1]; if (!last) return "none";
+    if (!last.teacherSig) return "wait"; return p.rows.filter(r => r.assignee === role).every(r => (last.rowIds || []).includes(r.id)) ? "signed" : "resend"; }
+  const vpAsSig = (p, role) => { const L = (p.links || []).filter(l => l.kind === "as" && l.who === role), last = L[L.length - 1]; return vpAsState(p, role) === "signed" ? last.teacherSig : ""; };
   function vpLinkSig(p, kind, who, rowId) { const l = vpLatest(p, kind, who, rowId); return (l && l.teacherSig) || ""; }
-  function vpCellState(p, kind, who, rowId) { if (!who) return ""; const l = vpLatest(p, kind, who, rowId); if (l) return l.teacherSig ? "signed" : "wait"; return (p.links || []).some(x => x.kind === kind && x.who === who) ? "resend" : ""; }
+  function vpCellState(p, kind, who, rowId) { if (!who) return ""; const l = vpLatest(p, kind, who, rowId); if (l) return l.teacherSig ? "signed" : "wait"; return (p.links || []).some(x => vpKindOk(x, kind) && x.who === who) ? "resend" : ""; }
   const vpTSig = (p, r) => r.teacher ? vpLinkSig(p, "t", r.teacher, r.id) : "";
   const vpASig = (p, r) => r.assignee ? vpLinkSig(p, "a", r.assignee, r.id) : "";
   const vpFootLink = (p, role) => { const L = (p.links || []).filter(l => l.kind === "a" && l.who === role); return L[L.length - 1] || null; };
@@ -12532,7 +12537,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const foot = kind === "a" && (who === "وكيل الشؤون التعليمية" || who === "مدير المدرسة") ? vpFootLink(p, who) : null;
     if (foot) st.push(foot.teacherSig ? (foot.footStale ? "resend" : "signed") : "wait");
     if (!st.length || st.every(x => !x)) return "none";
-    if (st.includes("resend") || st.includes("")) return (p.links || []).some(x => x.kind === kind && x.who === who) ? "resend" : "none";
+    if (st.includes("resend") || st.includes("")) return (p.links || []).some(x => vpKindOk(x, kind) && x.who === who) ? "resend" : "none";
     return st.includes("wait") ? "wait" : "signed";
   }
   const vpNeedsResend = (p, kind, who) => vpPersonState(p, kind, who) === "resend";
@@ -12542,39 +12547,43 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-vp-close]")) { m.hidden = true; document.body.classList.remove("wem-on"); } }); return m; })();
   function vpOpen() { const p = vpPlan(false); if (p) vpSortRows(p); if (p && !p.snap) { p.snap = {}; p.rows.forEach(r => p.snap[r.id] = vpKey(r)); } vpEdit = !p || !p.rows.length || !p.locked; vpRender(); vpM.hidden = false; document.body.classList.add("wem-on"); }
   // الترتيب حسب التاريخ (الصفوف بلا تاريخ في الأخير)، ثم الأسبوع
-  function vpSortRows(p) { p.rows.sort((a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1) || String(a.date || "").localeCompare(String(b.date || "")) || (Number(a.week) || 99) - (Number(b.week) || 99)); }
+  const vpAsIdx = r => { const i = VP_ASSIGN.findIndex(x => x[0] === r); return i < 0 ? 9 : i; };
+  function vpSortRows(p) { p.rows.sort((a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1) || String(a.date || "").localeCompare(String(b.date || "")) || vpAsIdx(a.assignee) - vpAsIdx(b.assignee) || (Number(a.week) || 99) - (Number(b.week) || 99)); }
   function vpCollect(p) {
     vpM.querySelectorAll("tr[data-vr]").forEach(tr => { const r = p.rows.find(x => x.id === tr.dataset.vr); if (!r) return;
       tr.querySelectorAll("[data-f]").forEach(el => { r[el.dataset.f] = el.value; }); r.week = Number(r.week) || ""; });
   }
   function vpRender() {
-    const p = vpPlan(false), rows = p ? p.rows : [], dis = vpEdit ? "" : " disabled";
+    const p = vpPlan(false), allRows = p ? p.rows : [], rows = vpView ? allRows.filter(r => r.assignee === vpView) : allRows, dis = vpEdit ? "" : " disabled", AV = !!vpView;
     const T = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")), sig = s => s ? '<img src="' + s + '" class="vp-sig">' : '<span class="vp-nosig">—</span>';
     const opt = (list, v, ph) => '<option value="">' + ph + "</option>" + list.map(x => { const [val, lb] = Array.isArray(x) ? x : [x, x]; return '<option value="' + acEsc(val) + '"' + (String(v) === String(val) ? " selected" : "") + ">" + acEsc(lb) + "</option>"; }).join("");
     const weeks = Array.from({ length: 18 }, (x, i) => [String(i + 1), "الأسبوع " + (i + 1)]);
     const footCell = role => { const l = p && vpFootLink(p, role); return !l ? sig("") : l.teacherSig && !l.footStale ? sig(l.teacherSig) : l.teacherSig ? '<span class="vp-re">🔁 تعدّل الجدول — أعد الإرسال</span>' : '<span class="vp-wait">⏳ بانتظار التوقيع</span>'; };
     vpM.innerHTML = '<div class="wem-box" style="max-width:1100px;"><div class="wem-head"><div class="wem-top"><b>📅 جدول الزيارات الصفية</b><button type="button" class="wem-x" data-vp-close aria-label="إغلاق">✕</button></div>' +
-      '<div class="vp-sel"><label>العام الدراسي<select id="vpYear" class="select-styled">' + VP_YEARS.map(y => "<option" + (y === vpYear ? " selected" : "") + ">" + y + "</option>").join("") + '</select></label><label>الفصل الدراسي<select id="vpTerm" class="select-styled"><option' + (vpTerm === "الأول" ? " selected" : "") + ">الأول</option><option" + (vpTerm === "الثاني" ? " selected" : "") + ">الثاني</option></select></label></div></div>" +
-      '<div class="wem-body"><div class="vp-tw"><table class="vp-ed"><thead><tr><th>م</th><th>الأسبوع</th><th>التاريخ</th><th>المعلم</th><th>التخصص</th><th>التوقيع</th><th>المكلف بالزيارة</th><th>التوقيع</th><th>التنفيذ</th><th>ملاحظات</th>' + (vpEdit ? "<th></th>" : "") + "</tr></thead><tbody>" +
+      '<div class="vp-sel"><label>العام الدراسي<select id="vpYear" class="select-styled">' + VP_YEARS.map(y => "<option" + (y === vpYear ? " selected" : "") + ">" + y + "</option>").join("") + '</select></label><label>الفصل الدراسي<select id="vpTerm" class="select-styled"><option' + (vpTerm === "الأول" ? " selected" : "") + ">الأول</option><option" + (vpTerm === "الثاني" ? " selected" : "") + ">الثاني</option></select></label>" + '<label>العرض<select id="vpView" class="select-styled"><option value="">الجدول الكامل</option>' + VP_ASSIGN.map(x => '<option value="' + acEsc(x[0]) + '"' + (vpView === x[0] ? " selected" : "") + ">جدول " + acEsc(x[1]) + "</option>").join("") + "</select></label></div></div>" +
+      '<div class="wem-body"><div class="vp-tw"><table class="vp-ed"><thead><tr><th>م</th><th>الأسبوع</th><th>التاريخ</th><th>المعلم</th><th>التخصص</th>' + (AV ? "" : "<th>التوقيع</th><th>المكلف بالزيارة</th><th>التوقيع</th>") + "<th>التنفيذ</th><th>ملاحظات</th>" + (vpEdit ? "<th></th>" : "") + "</tr></thead><tbody>" +
       (rows.length ? rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : null; return '<tr data-vr="' + acEsc(r.id) + '"><td>' + (i + 1) + '</td><td><select data-f="week"' + dis + ">" + opt(weeks, r.week, "اختر") + "</select></td>" +
         '<td><input type="date" data-f="date" value="' + acEsc(r.date || "") + '"' + dis + '><small class="vp-dh">' + (dp ? acEsc((dp.dayName || "") + " — " + dp.hijri) : "") + "</small></td>" +
-        '<td><select data-f="teacher"' + dis + ">" + opt(T, r.teacher, "اختر") + '</select></td><td><select data-f="spec"' + dis + ">" + opt(VP_SPECS, r.spec, "اختر") + "</select></td><td>" + (p ? ((st => st === "signed" ? sig(vpTSig(p, r)) : st === "wait" ? '<span class="vp-wait">⏳ بانتظار التوقيع</span>' : st === "resend" ? '<span class="vp-re">🔁 أعد الإرسال</span>' : sig(""))(vpCellState(p, "t", r.teacher, r.id))) : sig("")) + "</td>" +
-        '<td><select data-f="assignee"' + dis + ">" + opt(VP_ASSIGN, r.assignee, "اختر") + "</select></td><td>" + (p ? ((st => st === "signed" ? sig(vpASig(p, r)) : st === "wait" ? '<span class="vp-wait">⏳ بانتظار التوقيع</span>' : st === "resend" ? '<span class="vp-re">🔁 أعد الإرسال</span>' : sig(""))(vpCellState(p, "a", r.assignee, r.id))) : sig("")) + "</td>" +
+        '<td><select data-f="teacher"' + dis + ">" + opt(T, r.teacher, "اختر") + '</select></td><td><select data-f="spec"' + dis + ">" + opt(VP_SPECS, r.spec, "اختر") + "</select></td>" + (AV ? "" : "<td>" + (p ? ((st => st === "signed" ? sig(vpTSig(p, r)) : st === "wait" ? '<span class="vp-wait">⏳ بانتظار التوقيع</span>' : st === "resend" ? '<span class="vp-re">🔁 أعد الإرسال</span>' : sig(""))(vpCellState(p, "t", r.teacher, r.id))) : sig("")) + "</td>") +
+        (AV ? "" : '<td><select data-f="assignee"' + dis + ">" + opt(VP_ASSIGN, r.assignee, "اختر") + "</select></td><td>" + (p ? ((st => st === "signed" ? sig(vpASig(p, r)) : st === "wait" ? '<span class="vp-wait">⏳ بانتظار التوقيع</span>' : st === "resend" ? '<span class="vp-re">🔁 أعد الإرسال</span>' : sig(""))(vpCellState(p, "a", r.assignee, r.id))) : sig("")) + "</td>") +
         '<td><select data-f="exec"' + dis + ">" + opt(VP_EXEC, r.exec, vpExecAuto(r) && !r.exec ? "✅ نُفذت (تلقائي)" : "—") + '</select></td><td><input type="text" data-f="note" value="' + acEsc(r.note || "") + '"' + dis + "></td>" +
-        (vpEdit ? '<td><button type="button" class="vp-del" data-vdel="' + acEsc(r.id) + '" title="حذف الصف">🗑️</button></td>' : "") + "</tr>"; }).join("") : '<tr><td colspan="11" class="empty-state">لا توجد زيارات في هذا الجدول — اضغط «➕ إضافة صف»</td></tr>') +
+        (vpEdit ? '<td><button type="button" class="vp-del" data-vdel="' + acEsc(r.id) + '" title="حذف الصف">🗑️</button></td>' : "") + "</tr>"; }).join("") : '<tr><td colspan="' + (AV ? 8 : 11) + '" class="empty-state">لا توجد زيارات في هذا الجدول — اضغط «➕ إضافة صف»</td></tr>') +
       "</tbody></table></div>" +
-      (p ? '<div class="vp-foot"><div><b>وكيل الشؤون التعليمية</b><span>' + acEsc((vpStaff("وكيل الشؤون التعليمية") || {}).name || "") + "</span>" + footCell("وكيل الشؤون التعليمية") + "</div><div><b>مدير المدرسة</b><span>" + acEsc((vpStaff("مدير المدرسة") || {}).name || "") + "</span>" + footCell("مدير المدرسة") + "</div></div>" : "") +
+      (p && AV ? (() => { const st = vpAsState(p, vpView), sf = vpStaff(vpView) || {}; return '<div class="vp-foot"><div><b>' + acEsc(vpView) + "</b><span>" + acEsc(sf.name || "") + "</span>" + (st === "signed" ? sig(vpAsSig(p, vpView)) : st === "wait" ? '<span class="vp-wait">⏳ بانتظار التوقيع</span>' : st === "resend" ? '<span class="vp-re">🔁 تعدّل الجدول — أعد الإرسال</span>' : sig("")) + "</div></div>"; })() : "") +
+      (p && !AV ? '<div class="vp-foot"><div><b>وكيل الشؤون التعليمية</b><span>' + acEsc((vpStaff("وكيل الشؤون التعليمية") || {}).name || "") + "</span>" + footCell("وكيل الشؤون التعليمية") + "</div><div><b>مدير المدرسة</b><span>" + acEsc((vpStaff("مدير المدرسة") || {}).name || "") + "</span>" + footCell("مدير المدرسة") + "</div></div>" : "") +
       "</div>" +
       '<div class="wem-foot vp-btns">' + (vpEdit ? '<button type="button" class="export-btn" id="vpAdd">➕ إضافة صف</button><button type="button" class="export-btn" id="vpSave" style="background:#174a59; color:#fff; border-color:#174a59;">💾 حفظ</button>' : '<button type="button" class="export-btn" id="vpEditBtn">✏️ تعديل</button>') +
-      '<button type="button" class="export-btn" id="vpPrint">🖨️ طباعة</button><button type="button" class="export-btn" id="vpXls">📊 تصدير Excel</button><button type="button" class="export-btn" id="vpLinks">🔗 روابط التوقيع</button><button type="button" class="export-btn" data-vp-close>إغلاق</button></div></div>';
+      '<button type="button" class="export-btn" id="vpPrint">🖨️ طباعة</button><button type="button" class="export-btn" id="vpXls">📊 تصدير Excel</button>' + (AV ? '<button type="button" class="export-btn" id="vpAsSend">🔗 إرسال الجدول لـ' + acEsc(vpAsLbl(vpView)) + "</button>" : "") + '<button type="button" class="export-btn" id="vpLinks">🔗 روابط التوقيع</button><button type="button" class="export-btn" data-vp-close>إغلاق</button></div></div>';
     const sw = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } };
     document.getElementById("vpYear").onchange = e => { sw(); vpYear = e.target.value; const pp = vpPlan(false); vpEdit = !pp || !pp.rows.length || !pp.locked; vpRender(); };
+    document.getElementById("vpView").onchange = e => { sw(); vpView = e.target.value; vpRender(); };
+    const asb = document.getElementById("vpAsSend"); if (asb) asb.onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } if (!pp || !pp.rows.some(r => r.assignee === vpView)) { showToast("لا توجد زيارات لهذا المكلف"); return; } vpSend(pp, "as", vpView); };
     document.getElementById("vpTerm").onchange = e => { sw(); vpTerm = e.target.value; const pp = vpPlan(false); vpEdit = !pp || !pp.rows.length || !pp.locked; vpRender(); };
     vpM.querySelectorAll('input[data-f="date"]').forEach(el => el.onchange = () => { if (el.value && !dayNameFromDate(el.value)) showToast("التاريخ المختار ليس يوم دوام");
       // إعادة الترتيب فورًا حسب التاريخ مع إبقاء الصف المعدّل ظاهرًا
       const pp = vpPlan(false); if (!pp) return; vpCollect(pp); const rid = el.closest("tr").dataset.vr; vpSortRows(pp); saveData(); vpRender();
       const tr = vpM.querySelector('tr[data-vr="' + rid + '"]'); if (tr) { tr.scrollIntoView({ block: "nearest" }); tr.classList.add("vp-flash"); setTimeout(() => tr.classList.remove("vp-flash"), 1600); } });
-    const add = document.getElementById("vpAdd"); if (add) add.onclick = () => { const pp = vpPlan(true); vpCollect(pp); const last = pp.rows[pp.rows.length - 1]; pp.rows.push({ id: "vr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), week: last ? last.week : "", date: "", teacher: "", spec: "", assignee: last ? last.assignee : "", exec: "", note: "" }); vpRender(); const trs = vpM.querySelectorAll("tr[data-vr]"); if (trs.length) trs[trs.length - 1].scrollIntoView({ block: "nearest" }); };
+    const add = document.getElementById("vpAdd"); if (add) add.onclick = () => { const pp = vpPlan(true); vpCollect(pp); const last = pp.rows[pp.rows.length - 1]; pp.rows.push({ id: "vr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), week: last ? last.week : "", date: "", teacher: "", spec: "", assignee: vpView || (last ? last.assignee : ""), exec: "", note: "" }); vpRender(); const trs = vpM.querySelectorAll("tr[data-vr]"); if (trs.length) trs[trs.length - 1].scrollIntoView({ block: "nearest" }); };
     vpM.querySelectorAll("[data-vdel]").forEach(b => b.onclick = () => { const pp = vpPlan(false); if (!pp || !confirm("حذف هذا الصف؟")) return; vpCollect(pp); pp.rows = pp.rows.filter(x => x.id !== b.dataset.vdel); saveData(); vpRender(); });
     const sv = document.getElementById("vpSave"); if (sv) sv.onclick = () => { const pp = vpPlan(true); vpCollect(pp);
       const bad = pp.rows.findIndex(r => !r.teacher || !r.date); if (bad >= 0) { showToast("أكمل المعلم والتاريخ في الصف " + (bad + 1)); return; }
@@ -12582,23 +12591,31 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       const nCh = vpInvalidate(pp);
       pp.locked = true; pp.updatedAt = Date.now(); saveData(); vpEdit = false; vpRender(); showToast(nCh ? "حُفظ الجدول — أُلغي توقيع " + nCh + " صف تغيّرت بياناته؛ أعد إرسال الرابط لأصحابها" : "حُفظ جدول الزيارات الصفية"); };
     const ed = document.getElementById("vpEditBtn"); if (ed) ed.onclick = () => { vpEdit = true; vpRender(); };
-    document.getElementById("vpPrint").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } if (!pp || !pp.rows.length) { showToast("لا توجد زيارات للطباعة"); return; } vpPrint(pp); };
+    document.getElementById("vpPrint").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } if (!pp || !pp.rows.length) { showToast("لا توجد زيارات للطباعة"); return; } if (vpView) { if (!pp.rows.some(r => r.assignee === vpView)) { showToast("لا توجد زيارات لهذا المكلف"); return; } vpPrintAs(pp, vpView); } else vpPrint(pp); };
     document.getElementById("vpXls").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) vpCollect(pp); if (!pp || !pp.rows.length) { showToast("لا توجد بيانات لتصديرها"); return; } vpExcel(pp); };
     document.getElementById("vpLinks").onclick = () => { const pp = vpPlan(false); if (pp && vpEdit) { vpCollect(pp); saveData(); } if (!pp || !pp.rows.length) { showToast("أضف الزيارات واحفظ الجدول أولاً"); return; } vpLinksOpen(pp); };
   }
   function vpPrint(p) {
     const sig = s => s ? '<img src="' + s + '" style="max-height:30px; max-width:90px;">' : "";
-    const body = p.rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : {}; return "<tr><td>" + (i + 1) + "</td><td>" + wpEsc(r.week ? "الأسبوع " + r.week : "") + "</td><td>" + wpEsc(dp.dayName || "") + '<br><b>' + wpEsc(dp.hijri || "") + "</b><br><small>" + wpEsc(r.date ? r.date.split("-").reverse().join("/") + " م" : "") + "</small></td><td><b>" + wpEsc(tFull(r.teacher)) + "</b></td><td>" + wpEsc(r.spec || "") + "</td><td>" + sig(vpTSig(p, r)) + "</td><td>" + wpEsc(vpAsLbl(r.assignee)) + "</td><td>" + sig(vpASig(p, r)) + "</td><td>" + wpEsc(vpExecAuto(r)) + "</td><td>" + wpEsc(r.note || "") + "</td></tr>"; }).join("");
+    const body = p.rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : {}; return "<tr><td>" + (i + 1) + "</td><td>" + wpEsc(r.week ? "الأسبوع " + r.week : "") + "</td><td>" + wpEsc(dp.dayName || "") + '<br><b>' + wpEsc(dp.hijri || "") + "</b><br><small>" + wpEsc(r.date ? r.date.split("-").reverse().join("/") + " م" : "") + "</small></td><td><b>" + wpEsc(r.teacher) + "</b></td><td>" + wpEsc(r.spec || "") + "</td><td>" + sig(vpTSig(p, r)) + "</td><td>" + wpEsc(vpAsLbl(r.assignee)) + "</td><td>" + sig(vpASig(p, r)) + "</td><td>" + wpEsc(vpExecAuto(r)) + "</td><td>" + wpEsc(r.note || "") + "</td></tr>"; }).join("");
     const fs = role => { const st = vpStaff(role) || {}; return '<div style="flex:1; text-align:center;"><div style="font-weight:800; color:#174a59;">' + wpEsc(role) + '</div><div style="margin:6px 0;">' + wpEsc(st.name || "") + '</div><div style="min-height:36px;">' + (sig(vpFootSig(p, role)) || "التوقيع: ............") + "</div></div>"; };
     const html = '<p style="text-align:center; margin:-4px 0 10px; font-weight:700;">العام الدراسي ' + wpEsc(p.year) + " هـ — الفصل الدراسي " + wpEsc(p.term) + '</p><style>table.vpp{width:100%;border-collapse:collapse;font-size:12px}table.vpp th{background:#174a59;color:#fff;padding:6px 3px;border:1px solid #174a59}table.vpp td{border:1px solid #9fb8b3;padding:4px 3px;text-align:center;vertical-align:middle}</style>' +
       '<table class="vpp"><thead><tr><th style="width:4%">م</th><th style="width:8%">الأسبوع</th><th style="width:14%">التاريخ</th><th style="width:17%">المعلم</th><th style="width:9%">التخصص</th><th style="width:10%">التوقيع</th><th style="width:11%">المكلف بالزيارة</th><th style="width:10%">التوقيع</th><th style="width:7%">التنفيذ</th><th>ملاحظات</th></tr></thead><tbody>' + body + "</tbody></table>" +
       '<div style="display:flex; gap:20px; margin-top:26px;">' + fs("وكيل الشؤون التعليمية") + fs("مدير المدرسة") + "</div>";
     wpOpenDoc(wpShellDoc("جدول الزيارات الصفية", wpGenericPage("جدول الزيارات الصفية", html, todayISODate()), {}), "جدول_الزيارات_الصفية_" + p.year.replace("/", "-") + "_" + p.term);
   }
+  function vpPrintAs(p, role) {
+    const rows = p.rows.filter(r => r.assignee === role), sf = vpStaff(role) || {}, sg = vpAsSig(p, role);
+    const body = rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : {}; return "<tr><td>" + (i + 1) + "</td><td>" + wpEsc(r.week ? "الأسبوع " + r.week : "") + "</td><td>" + wpEsc(dp.dayName || "") + "<br><b>" + wpEsc(dp.hijri || "") + "</b><br><small>" + wpEsc(r.date ? r.date.split("-").reverse().join("/") + " م" : "") + "</small></td><td><b>" + wpEsc(r.teacher || "") + "</b></td><td>" + wpEsc(r.spec || "") + "</td><td>" + wpEsc(vpExecAuto(r)) + "</td><td>" + wpEsc(r.note || "") + "</td></tr>"; }).join("");
+    const html = '<p style="text-align:center; margin:-4px 0 10px; font-weight:700;">العام الدراسي ' + wpEsc(p.year) + " هـ — الفصل الدراسي " + wpEsc(p.term) + '</p><style>table.vpp{width:100%;border-collapse:collapse;font-size:13px}table.vpp th{background:#174a59;color:#fff;padding:7px 3px;border:1px solid #174a59}table.vpp td{border:1px solid #9fb8b3;padding:5px 3px;text-align:center;vertical-align:middle}table.vpp tr{break-inside:avoid}</style>' +
+      '<table class="vpp"><thead><tr><th style="width:5%">م</th><th style="width:11%">الأسبوع</th><th style="width:18%">التاريخ</th><th style="width:22%">المعلم</th><th style="width:12%">التخصص</th><th style="width:10%">التنفيذ</th><th>ملاحظات</th></tr></thead><tbody>' + body + "</tbody></table>" +
+      '<div style="margin:30px 0 0 6%; width:40%; margin-right:auto; text-align:center; break-inside:avoid;"><div style="font-weight:800; color:#174a59;">' + wpEsc(role) + '</div><div style="margin:8px 0;">' + wpEsc(sf.name || "") + '</div><div style="min-height:40px;">' + (sg ? '<img src="' + sg + '" style="max-height:44px; max-width:150px;">' : "التوقيع: ............") + "</div></div>";
+    wpOpenDoc(wpShellDoc("جدول الزيارات الصفية", wpGenericPage("جدول الزيارات الصفية", html, todayISODate()), {}), "جدول_الزيارات_" + vpAsLbl(role).replace(/ /g, "_") + "_" + p.year.replace("/", "-"));
+  }
   function vpExcel(p) {
     if (typeof XLSX === "undefined") { showToast("تعذر تحميل أداة Excel، تحقق من الاتصال"); return; }
     try { const H = ["م", "الأسبوع", "اليوم", "التاريخ الهجري", "التاريخ الميلادي", "المعلم", "التخصص", "توقيع المعلم", "المكلف بالزيارة", "توقيع المكلف", "التنفيذ", "ملاحظات"];
-      const R = p.rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : {}; return [i + 1, r.week ? "الأسبوع " + r.week : "", dp.dayName || "", dp.hijri || "", r.date ? r.date.split("-").reverse().join("/") : "", tFull(r.teacher), r.spec || "", vpTSig(p, r) ? "✓ وقّع" : "", vpAsLbl(r.assignee), vpASig(p, r) ? "✓ وقّع" : "", vpExecAuto(r), r.note || ""]; });
+      const R = p.rows.map((r, i) => { const dp = r.date ? wpDateParts(r.date) : {}; return [i + 1, r.week ? "الأسبوع " + r.week : "", dp.dayName || "", dp.hijri || "", r.date ? r.date.split("-").reverse().join("/") : "", r.teacher, r.spec || "", vpTSig(p, r) ? "✓ وقّع" : "", vpAsLbl(r.assignee), vpASig(p, r) ? "✓ وقّع" : "", vpExecAuto(r), r.note || ""]; });
       const t = "جدول الزيارات الصفية — " + p.year + " هـ — الفصل " + p.term, ws = wpSheetFromAoa([H].concat(R), t); ws["!cols"] = H.map(h => ({ wch: Math.max(10, h.length + 6) }));
       saveFile("جدول_الزيارات_الصفية_" + p.year.replace("/", "-") + "_" + p.term + ".xlsx", XLSX.write(wpBook([[ws, "جدول الزيارات"]]), { bookType: "xlsx", type: "array" }));
     } catch (e) { console.error(e); showToast("تعذر تصدير الملف"); }
@@ -12608,10 +12625,12 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-vpl-close]")) { m.hidden = true; } }); return m; })();
   function vpLinksOpen(p) {
     const st = (kind, who) => { const x = vpPersonState(p, kind, who); return x === "signed" ? '<span class="vp-ok">✅ وقّع</span>' : x === "wait" ? '<span class="vp-wait">⏳ أُرسل — بانتظار التوقيع</span>' : x === "resend" ? '<span class="vp-re">🔁 تغيّرت بياناته — أعد الإرسال</span>' : '<span class="vp-no">لم يُرسل</span>'; };
-    const teachers = [...new Set(p.rows.map(r => r.teacher).filter(Boolean))], roles = [...new Set(p.rows.map(r => r.assignee).filter(Boolean).concat(["وكيل الشؤون التعليمية", "مدير المدرسة"]))];
+    const teachers = [...new Set(p.rows.map(r => r.teacher).filter(Boolean))], roles = ["وكيل الشؤون التعليمية", "مدير المدرسة"], asRoles = VP_ASSIGN.map(x => x[0]).filter(r => p.rows.some(x => x.assignee === r));
+    const stAs = r => { const x = vpAsState(p, r); return x === "signed" ? '<span class="vp-ok">✅ وقّع</span>' : x === "wait" ? '<span class="vp-wait">⏳ أُرسل — بانتظار التوقيع</span>' : x === "resend" ? '<span class="vp-re">🔁 تعدّل الجدول — أعد الإرسال</span>' : '<span class="vp-no">لم يُرسل</span>'; };
     vpLM.innerHTML = '<div class="wem-box" style="max-width:560px;"><div class="wem-head"><div class="wem-top"><b>🔗 روابط التوقيع — جدول الزيارات</b><button type="button" class="wem-x" data-vpl-close aria-label="إغلاق">✕</button></div><div class="wem-info">يصل كل شخص رابط فيه زياراته (الأسبوع واليوم والتاريخ والمكلف بالزيارة) ومربع للتوقيع؛ بعد التأكيد يظهر توقيعه في الجدول والطباعة.</div></div><div class="wem-body">' +
       '<div class="rm-sec">المعلمون</div>' + teachers.map(t => '<div class="vp-li"><b>' + acEsc(t) + "</b>" + st("t", t) + '<button type="button" class="export-btn" data-vps="t" data-who="' + acEsc(t) + '">📤 إرسال</button></div>').join("") +
-      '<div class="rm-sec">الهيئة الإدارية</div>' + roles.map(r => { const sf = vpStaff(r); return '<div class="vp-li"><b>' + acEsc(vpAsLbl(r)) + "<small>" + acEsc(sf ? sf.name : "غير مسجل في «بيانات الهيئة الإدارية»") + "</small></b>" + st("a", r) + '<button type="button" class="export-btn" data-vps="a" data-who="' + acEsc(r) + '"' + (sf ? "" : " disabled") + ">📤 إرسال</button></div>"; }).join("") +
+      '<div class="rm-sec">جداول المكلفين بالزيارة</div>' + (asRoles.length ? asRoles.map(r => { const sf = vpStaff(r); return '<div class="vp-li"><b>جدول ' + acEsc(vpAsLbl(r)) + "<small>" + acEsc(sf ? sf.name : "غير مسجل في «بيانات الهيئة الإدارية»") + "</small></b>" + stAs(r) + '<button type="button" class="export-btn" data-vps="as" data-who="' + acEsc(r) + '"' + (sf ? "" : " disabled") + ">📤 إرسال</button></div>"; }).join("") : '<div class="empty-state" style="padding:8px;">لا يوجد مكلفون في الجدول</div>') +
+      '<div class="rm-sec">اعتماد الجدول الكامل</div>' + roles.map(r => { const sf = vpStaff(r); return '<div class="vp-li"><b>' + acEsc(vpAsLbl(r)) + "<small>" + acEsc(sf ? sf.name : "غير مسجل في «بيانات الهيئة الإدارية»") + "</small></b>" + st("a", r) + '<button type="button" class="export-btn" data-vps="a" data-who="' + acEsc(r) + '"' + (sf ? "" : " disabled") + ">📤 إرسال</button></div>"; }).join("") +
       '</div><div class="wem-foot"><button type="button" class="export-btn" id="vplSync">🔄 تحديث التواقيع</button><button type="button" class="export-btn" data-vpl-close>إغلاق</button></div></div>';
     vpLM.querySelectorAll("[data-vps]").forEach(b => b.onclick = () => vpSend(p, b.dataset.vps, b.dataset.who));
     document.getElementById("vplSync").onclick = () => Promise.resolve(linkSyncAll(false)).then(() => { vpLinksOpen(p); if (!vpM.hidden) vpRender(); showToast("تم تحديث التواقيع"); });
@@ -12622,8 +12641,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (kind === "t") { name = who; civil = (data.teacherCivil || {})[who]; phone = (data.teacherPhones || {})[who]; rows = p.rows.filter(r => r.teacher === who);
       H = ["الأسبوع", "اليوم", "التاريخ", "المكلف بالزيارة"]; mk = r => { const dp = r.date ? wpDateParts(r.date) : {}; return [r.week ? "الأسبوع " + r.week : "", dp.dayName || "", (dp.hijri || "") + "\n" + (r.date ? r.date.split("-").reverse().join("/") + " م" : ""), vpAsLbl(r.assignee)]; }; }
     else { const sf = vpStaff(who); if (!sf) { showToast("أضف بياناته في «بيانات الهيئة الإدارية»"); return; } name = sf.name; civil = sf.civil; phone = sf.phone;
-      const full = who === "وكيل الشؤون التعليمية" || who === "مدير المدرسة"; rows = full ? p.rows : p.rows.filter(r => r.assignee === who);
-      H = ["الأسبوع", "اليوم", "التاريخ", "المعلم", "التخصص"].concat(full ? ["المكلف بالزيارة"] : []); mk = r => { const dp = r.date ? wpDateParts(r.date) : {}; return [r.week ? "الأسبوع " + r.week : "", dp.dayName || "", (dp.hijri || "") + "\n" + (r.date ? r.date.split("-").reverse().join("/") + " م" : ""), tFull(r.teacher), r.spec || ""].concat(full ? [vpAsLbl(r.assignee)] : []); }; }
+      const full = kind === "a" && (who === "وكيل الشؤون التعليمية" || who === "مدير المدرسة"); rows = full ? p.rows : p.rows.filter(r => r.assignee === who);
+      H = ["الأسبوع", "اليوم", "التاريخ", "المعلم", "التخصص"].concat(full ? ["المكلف بالزيارة"] : []); mk = r => { const dp = r.date ? wpDateParts(r.date) : {}; return [r.week ? "الأسبوع " + r.week : "", dp.dayName || "", (dp.hijri || "") + "\n" + (r.date ? r.date.split("-").reverse().join("/") + " م" : ""), r.teacher, r.spec || ""].concat(full ? [vpAsLbl(r.assignee)] : []); }; }
     if (!/^\d{10}$/.test(civil || "")) { showToast("لا يوجد سجل مدني محفوظ لـ " + name); return; }
     if (!phone) { showToast("لا يوجد رقم جوال لـ " + name); return; }
     if (!rows.length) { showToast("لا توجد زيارات مرتبطة بـ " + name); return; }
@@ -12632,16 +12651,16 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const go = url => { if (w && !w.closed) w.location.href = url; else openExternalLink(url); };
     (async () => {
       const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6), hh = await ackHash(civil, id), dp = wpDateParts(todayISODate());
-      const isT = kind === "t", appr = !isT && (who === "وكيل الشؤون التعليمية" || who === "مدير المدرسة");
-      const title = "جدول الزيارات الصفية — العام " + p.year + " هـ — الفصل " + p.term;
-      const body = (isT ? "المكرم المعلم / " + tFull(name) : "المكرم / " + name + " (" + vpAsLbl(who) + ")") + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\n" + (isT ? "نفيدكم بمواعيد الزيارات الصفية المجدولة لكم، نأمل الاطلاع والتوقيع بالعلم." : appr ? "نأمل الاطلاع على جدول الزيارات الصفية واعتماده بالتوقيع." : "نأمل الاطلاع على الزيارات الصفية المكلف بها والتوقيع بالعلم.");
+      const isT = kind === "t", appr = kind === "a" && (who === "وكيل الشؤون التعليمية" || who === "مدير المدرسة");
+      const title = "جدول الزيارات الصفية" + (kind === "as" ? " — " + vpAsLbl(who) : "") + " — العام " + p.year + " هـ — الفصل " + p.term;
+      const body = (isT ? "المكرم المعلم / " + name : "المكرم / " + name + " (" + vpAsLbl(who) + ")") + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\n" + (isT ? "نفيدكم بمواعيد الزيارات الصفية المجدولة لكم، نأمل الاطلاع والتوقيع بالعلم." : appr ? "نأمل الاطلاع على جدول الزيارات الصفية واعتماده بالتوقيع." : "نأمل الاطلاع على الزيارات الصفية المكلف بها والتوقيع بالعلم.");
       await window.__fbdb.collection("notices").doc(id).set({ title, body, dateText: (dp.dayName || "") + " " + dp.hijri + " — " + dp.greg, hashes: { [hh]: name }, createdAt: new Date().toISOString(), mode: "sign", needSig: true, sigOnly: true, vrows: JSON.stringify({ h: H, r: rows.map(mk) }) });
       if (!Array.isArray(data.notices)) data.notices = [];
       data.notices.unshift({ id, title, date: todayISODate(), createdAt: Date.now(), recipients: { [name]: hh }, acks: {}, single: true, src: "vplan" });
       if (!Array.isArray(p.links)) p.links = [];
       p.links.push({ id: "vl" + Date.now().toString(36), kind, who, ackId: id, ackIds: [id], rowIds: rows.map(r => r.id), sentAt: Date.now() });
       saveData(); vpLinksOpen(p);
-      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + (isT ? "المكرم المعلم / " + tFull(name) : "المكرم / " + name) + "\n\n" + (isT ? "نفيدكم بمواعيد الزيارات الصفية المجدولة لكم (" + rows.length + ")، للاطلاع والتوقيع عبر الرابط:" : "جدول الزيارات الصفية للاطلاع والتوقيع عبر الرابط:") + "\n" + ackBaseUrl() + "?ack=" + id));
+      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + (isT ? "المكرم المعلم / " + name : "المكرم / " + name) + "\n\n" + (isT ? "نفيدكم بمواعيد الزيارات الصفية المجدولة لكم (" + rows.length + ")، للاطلاع والتوقيع عبر الرابط:" : "جدول الزيارات الصفية للاطلاع والتوقيع عبر الرابط:") + "\n" + ackBaseUrl() + "?ack=" + id));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
   }
 
@@ -15229,7 +15248,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-03-06";
+window.APP_BUILD = "2026-12-04-01";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
