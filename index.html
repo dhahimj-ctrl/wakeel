@@ -11070,21 +11070,35 @@ ${contentEl.innerHTML}
     const t1 = `<table style="width:100%; border-collapse:collapse; margin:8px 0 12px; table-layout:fixed;">
         <tr><td style="${H}">اسم المعلم</td><td style="${H}">السجل المدني</td></tr>
         <tr><td style="${B} font-weight:700; height:32px;">${wpEsc(v.teacher || "")}</td><td style="${B} font-weight:700; letter-spacing:1px;">${wpEsc(v.civil || "")}</td></tr></table>`;
-    const t2 = (rng ? `<div style="text-align:center; font-weight:800; color:#174a59; font-size:15.5px; margin:2px 0 6px;">${wpEsc(rng)}</div>` : "") + `<table style="width:100%; border-collapse:collapse; margin:0 0 12px;">
-        <tr><th style="${H} width:7%">م</th><th style="${H} width:13%">اليوم</th><th style="${H} width:22%">التاريخ الهجري</th><th style="${H} width:17%">التاريخ الميلادي</th><th style="${H} width:13%">دقائق التأخير</th><th style="${H}">ملاحظات</th></tr>
-        ${rows.length ? rows.map((r, i) => { const p = wpDateParts(r.date); return `<tr><td style="${B}">${i + 1}</td><td style="${B}">${wpEsc(p.dayName || "")}</td><td style="${B}">${wpEsc(p.hijri || "")}</td><td style="${B}">${wpEsc(ioGreg(r.date))}</td><td style="${B} font-weight:700;">${Number(r.minutes) || 0}</td><td style="${B}">${wpEsc(r.note || "")}</td></tr>`; }).join("") : `<tr><td colspan="6" style="${B}">—</td></tr>`}
-        <tr><td colspan="4" style="${H}">المجموع</td><td style="${B} font-weight:800; background:#eef5f3;">${tot}</td><td style="${B} font-weight:800; background:#eef5f3;">${wpEsc(alFmtHM(tot))}</td></tr></table>`;
+    // تقسيم الجدول على عدة أوراق مع تكرار بيانات التوقيع في كل ورقة
+    const rowHtml = (r, i) => { const p = wpDateParts(r.date); return `<tr><td style="${B}">${i + 1}</td><td style="${B}">${wpEsc(p.dayName || "")}</td><td style="${B}">${wpEsc(p.hijri || "")}</td><td style="${B}">${wpEsc(ioGreg(r.date))}</td><td style="${B} font-weight:700;">${Number(r.minutes) || 0}</td><td style="${B}">${wpEsc(r.note || "")}</td></tr>`; };
+    const tblHead = `<table style="width:100%; border-collapse:collapse; margin:0 0 12px;"><tr><th style="${H} width:7%">م</th><th style="${H} width:13%">اليوم</th><th style="${H} width:22%">التاريخ الهجري</th><th style="${H} width:17%">التاريخ الميلادي</th><th style="${H} width:13%">دقائق التأخير</th><th style="${H}">ملاحظات</th></tr>`;
+    const totRow = `<tr><td colspan="4" style="${H}">المجموع</td><td style="${B} font-weight:800; background:#eef5f3;">${tot}</td><td style="${B} font-weight:800; background:#eef5f3;">${wpEsc(alFmtHM(tot))}</td></tr>`;
+    const rngHtml = rng ? `<div style="text-align:center; font-weight:800; color:#174a59; font-size:15.5px; margin:2px 0 6px;">${wpEsc(rng)}</div>` : "";
     const sig = !conf ? "...................." : noSign ? '<b style="color:#9a5b00;">تم العلم ولم يوقّع</b>' : rec.teacherSig ? '<img src="' + rec.teacherSig + '" alt="توقيع" style="height:48px; vertical-align:middle;">' : '<b style="color:#146c3a;">تم العلم والتوقيع ✓</b>';
     const sigDate = conf && conf !== "?" ? wpEsc(wpDateParts(new Date(conf).toISOString().slice(0, 10)).hijri || "") : "......./......./.......";
-    const inner = `${t1}${t2}
-      <div style="font-size:16.5px; line-height:2.1; white-space:pre-line; margin:4px 6px 0; font-weight:600;">${wpEsc(v.body || "")}</div>
-      <div style="display:flex; justify-content:space-between; margin:26px 12px 0; font-size:15px;">
+    const bodyHtml = `<div style="font-size:16.5px; line-height:2.1; white-space:pre-line; margin:4px 6px 0; font-weight:600;">${wpEsc(v.body || "")}</div>`;
+    const sigsHtml = `<div style="break-inside:avoid;"><div style="display:flex; justify-content:space-between; margin:22px 12px 0; font-size:15px;">
         <div><b style="color:#174a59;">اسم المعلم:</b> ${wpEsc(v.teacher || "....................")}</div><div>التوقيع: ${sig}</div><div>التاريخ: ${sigDate}</div>
       </div>
-      <div style="display:flex; justify-content:space-between; margin:30px 12px 0; font-size:15px;">
+      <div style="display:flex; justify-content:space-between; margin:26px 12px 0; font-size:15px;">
         <div><b style="color:#174a59;">مدير المدرسة:</b> موسى آل عبيد</div><div>التوقيع: ....................</div><div>التاريخ: ......./......./.......</div>
-      </div>`;
-    wpOpenDoc(wpShellDoc(title, wpGenericPage(title, inner, v.dateIso || todayISODate()), { fitOnePage: true }), "تنبيه_ساعات_التأخير" + (v.teacher ? "_" + v.teacher : ""));
+      </div></div>`;
+    const FIRST = 12, NEXT = 17, ONE = 10;
+    const chunks = [];
+    if (rows.length <= ONE) chunks.push(rows);
+    else { chunks.push(rows.slice(0, FIRST)); for (let k = FIRST; k < rows.length; k += NEXT) chunks.push(rows.slice(k, k + NEXT)); }
+    const bodySeparate = chunks.length > 1 && chunks[chunks.length - 1].length > 12;
+    const total = chunks.length + (bodySeparate ? 1 : 0), dIso = v.dateIso || todayISODate();
+    let start = 0; const pages = [];
+    chunks.forEach((ch, n) => {
+      const last = n === chunks.length - 1, tbl = tblHead + (ch.length ? ch.map((r, k) => rowHtml(r, start + k)).join("") : `<tr><td colspan="6" style="${B}">—</td></tr>`) + (last ? totRow : "") + "</table>";
+      start += ch.length;
+      const pg = total > 1 ? `<div style="text-align:left; font-size:12px; color:#5c6b68; margin:-4px 4px 4px;">صفحة ${n + 1} من ${total}${n ? " — تابع: " + wpEsc(v.teacher || "") : ""}</div>` : "";
+      pages.push(wpGenericPage(title, pg + (n === 0 ? t1 + rngHtml : "") + tbl + (last && !bodySeparate ? bodyHtml : "") + sigsHtml, dIso));
+    });
+    if (bodySeparate) pages.push(wpGenericPage(title, `<div style="text-align:left; font-size:12px; color:#5c6b68; margin:-4px 4px 4px;">صفحة ${total} من ${total} — تابع: ${wpEsc(v.teacher || "")}</div>` + bodyHtml + sigsHtml, dIso));
+    wpOpenDoc(wpShellDoc(title, pages.join(""), { fitOnePage: true }), "تنبيه_ساعات_التأخير" + (v.teacher ? "_" + v.teacher : ""));
   }
   const AL_SHORT = { late: "التأخر" };
   function alTitle(v) { const t = AL_SHORT[v.type] || v.typeName || ""; return "خطاب تنبيه" + (t ? " - " + t : ""); }
@@ -15030,7 +15044,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-02-08";
+window.APP_BUILD = "2026-12-03-01";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
