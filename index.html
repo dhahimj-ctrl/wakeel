@@ -11084,21 +11084,14 @@ ${contentEl.innerHTML}
       <div style="display:flex; justify-content:space-between; margin:26px 12px 0; font-size:15px;">
         <div><b style="color:#174a59;">مدير المدرسة:</b> موسى آل عبيد</div><div>التوقيع: ....................</div><div>التاريخ: ......./......./.......</div>
       </div></div>`;
-    const FIRST = 12, NEXT = 17, ONE = 10;
-    const chunks = [];
-    if (rows.length <= ONE) chunks.push(rows);
-    else { chunks.push(rows.slice(0, FIRST)); for (let k = FIRST; k < rows.length; k += NEXT) chunks.push(rows.slice(k, k + NEXT)); }
-    const bodySeparate = chunks.length > 1 && chunks[chunks.length - 1].length > 12;
-    const total = chunks.length + (bodySeparate ? 1 : 0), dIso = v.dateIso || todayISODate();
-    let start = 0; const pages = [];
-    chunks.forEach((ch, n) => {
-      const last = n === chunks.length - 1, tbl = tblHead + (ch.length ? ch.map((r, k) => rowHtml(r, start + k)).join("") : `<tr><td colspan="6" style="${B}">—</td></tr>`) + (last ? totRow : "") + "</table>";
-      start += ch.length;
-      const pg = total > 1 ? `<div style="text-align:left; font-size:12px; color:#5c6b68; margin:-4px 4px 4px;">صفحة ${n + 1} من ${total}${n ? " — تابع: " + wpEsc(v.teacher || "") : ""}</div>` : "";
-      pages.push(wpGenericPage(title, pg + (n === 0 ? t1 + rngHtml : "") + tbl + (last && !bodySeparate ? bodyHtml : "") + sigsHtml, dIso));
-    });
-    if (bodySeparate) pages.push(wpGenericPage(title, `<div style="text-align:left; font-size:12px; color:#5c6b68; margin:-4px 4px 4px;">صفحة ${total} من ${total} — تابع: ${wpEsc(v.teacher || "")}</div>` + bodyHtml + sigsHtml, dIso));
-    wpOpenDoc(wpShellDoc(title, pages.join(""), { fitOnePage: true }), "تنبيه_ساعات_التأخير" + (v.teacher ? "_" + v.teacher : ""));
+    // جدول واحد: رأس الأعمدة (thead) والتواقيع (tfoot) يتكرران تلقائيًا في كل ورقة عند الطباعة
+    const thRow = tblHead.replace(/^<table[^>]*>/, ""), long = rows.length > 10, dIso = v.dateIso || todayISODate();
+    const bodyRows = rows.length ? rows.map((r, k) => rowHtml(r, k)).join("") : `<tr><td colspan="6" style="${B}">—</td></tr>`;
+    const tableHtml = `<style>table.alp tr{break-inside:avoid;page-break-inside:avoid} table.alp thead{display:table-header-group} table.alp tfoot{display:table-footer-group} table.alp td.alp-x{border:0!important;padding:0!important;background:none!important}</style>
+      <table class="alp" style="width:100%; border-collapse:collapse; margin:0 0 4px;"><thead>${thRow}</thead>
+      <tfoot><tr><td colspan="6" class="alp-x">${sigsHtml}</td></tr></tfoot>
+      <tbody>${bodyRows}${totRow}<tr><td colspan="6" class="alp-x" style="text-align:right; padding-top:10px!important;">${bodyHtml}</td></tr></tbody></table>`;
+    wpOpenDoc(wpShellDoc(title, wpGenericPage(title, t1 + rngHtml + tableHtml, dIso), { fitOnePage: !long }), "تنبيه_ساعات_التأخير" + (v.teacher ? "_" + v.teacher : ""));
   }
   const AL_SHORT = { late: "التأخر" };
   function alTitle(v) { const t = AL_SHORT[v.type] || v.typeName || ""; return "خطاب تنبيه" + (t ? " - " + t : ""); }
@@ -15044,7 +15037,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-03-01";
+window.APP_BUILD = "2026-12-03-02";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
