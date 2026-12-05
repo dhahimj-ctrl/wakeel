@@ -148,6 +148,7 @@
   #mnArcModal { z-index: 10040; } #mnLinkModal { z-index: 10070; } #cvViewModal { z-index: 10060; }
   .cv2-g { background: #3b2a6b; color: #fff; font-weight: 800; padding: 8px 10px; border-radius: 10px; margin: 14px 0 6px; font-size: 13.5px; line-height: 1.6; }
   .cv2-it { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 6px 0; background: #fff; } .cv2-t { font-weight: 700; color: #174a59; line-height: 1.7; } .cv2-r { display: flex; gap: 10px; margin: 6px 0; }
+  .cv2-ro { pointer-events: none; } .cv2-r { align-items: center; flex-wrap: wrap; } .cv2-auto { display: none !important; }
   .cv2-o summary { cursor: pointer; color: #5c6b68; font-size: 13px; font-weight: 700; } .cv2-c { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 5px 0; line-height: 1.6; } .cv2-c input { margin-top: 4px; width: 17px; height: 17px; flex: none; }
   .cv-fold { border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; margin: 6px 0; padding: 4px 8px; } .cv-fold summary { cursor: pointer; font-weight: 800; color: #174a59; padding: 6px 2px; }
   .cv-item { flex-wrap: wrap; } .cv-lk { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-start; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
@@ -749,7 +750,7 @@
   .v2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } .v2-f label { margin-top: 6px !important; }
   .v2-g { background: #3b2a6b; color: #fff; font-weight: 800; padding: 8px 10px; border-radius: 10px; margin: 14px 0 6px; font-size: 13.5px; line-height: 1.6; }
   .v2-it { border: 1px solid #dfe7e5; border-radius: 10px; padding: 8px; margin: 6px 0; background: #fff; } .v2-t { font-weight: 700; color: #174a59; font-size: 14px; line-height: 1.7; } .v2-r { display: flex; gap: 10px; margin: 6px 0; }
-  .v2-r .vf-r span { width: 34px; height: 34px; font-size: 15px; } .v2-o summary { cursor: pointer; color: #5c6b68; font-size: 13px; font-weight: 700; padding: 3px 0; } .v2-c { display: flex !important; gap: 6px; align-items: flex-start; font-weight: 400 !important; font-size: 13px !important; color: #333 !important; margin: 5px 0 !important; line-height: 1.6; } .v2-c input { margin: 4px 0 0 !important; width: 18px !important; min-width: 18px; height: 18px !important; padding: 0 !important; flex: none; box-shadow: none !important; } .v2-c span { flex: 1; text-align: right; }
+  .v2-r .vf-r span { width: 34px; height: 34px; font-size: 15px; } .v2-ro { pointer-events: none; } .v2-r { align-items: center; flex-wrap: wrap; } .v2-auto { display: none !important; } .v2-o summary { cursor: pointer; color: #5c6b68; font-size: 13px; font-weight: 700; padding: 3px 0; } .v2-c { display: flex !important; gap: 6px; align-items: flex-start; font-weight: 400 !important; font-size: 13px !important; color: #333 !important; margin: 5px 0 !important; line-height: 1.6; } .v2-c input { margin: 4px 0 0 !important; width: 18px !important; min-width: 18px; height: 18px !important; padding: 0 !important; flex: none; box-shadow: none !important; } .v2-c span { flex: 1; text-align: right; }
   .vf-date { font-size: 13.5px; color: #174a59; font-weight: 700; margin: 4px 2px 8px; }
   .vp-tw { overflow-x: auto; margin: 10px 0; } .vp-t { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; } .vp-t th { background: #174a59; color: #fff; padding: 6px 4px; } .vp-t td { border: 1px solid #dfe7e5; padding: 6px 4px; text-align: center; }
   .vf label { display: block; font-weight: 700; color: #174a59; margin: 8px 0 4px; font-size: 14px; } .vf-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line, #ddd); background: #fff; }
@@ -3241,11 +3242,9 @@
             return '<div class="ack-form vf">' +
               (role ? '<div class="vf-info" style="background:#e8f4ff; color:#174a59; margin-bottom:6px;">✍️ <b>' + (role === "t" ? "اطّلع على استمارة زيارتك ثم وقّع بالعلم" : "وقّع على الاستمارة بعد توقيع المعلم") + "</b>" + (role === "v" ? " — ✅ وقّع المعلم" : "") + "</div>" : vf("prefill") ? '<div class="vf-info" style="background:#fff3d6; color:#7a4b00; margin-bottom:6px;">✏️ <b>للتعديل</b> — هذه بيانات الزيارة السابقة؛ عدّل ما تريد ثم أرسل</div>' : "") +
               '<div class="vf-info"><b>المعلم:</b> ' + esc(vf("visitTeacher")) + '</div>' +
-              '<div class="v2-grid">' + fld("vfSubject", "المادة", "text", vf("visitSubject")) + fld("vfPeriod", "الحصة", "text", "") + fld("vfClass", "الفصل", "text", vf("visitClass"), ' dir="ltr" style="text-align:right;"') + fld("vfLesson", "موضوع الدرس", "text", "") +
-              fld("vfStudents", "عدد الطلاب", "number", "") + fld("vfAbsent", "الغياب", "number", "") + fld("vfDisab", "عدد الإعاقة", "number", "") + fld("vfGifted", "عدد الموهوبين", "number", "") +
-              '<div class="v2-f"><label>رتبة المعلم</label><select id="vfRank" class="vf-in"><option value="">اختر</option><option>خبير</option><option>متقدم</option><option>ممارس</option></select></div>' + fld("vfSpecs", "أسماء الأخصائيين", "text", "") + fld("vfTeam", "فريق المعايشة", "text", "") + "</div>" +
-              '<div class="vf-sec">معايير الأداء (من 1 إلى 4)</div>' +
-              G.map(g => '<div class="v2-g">المؤشر (' + esc(g[0]) + '): ' + esc(g[1]) + "</div>" + g[2].map(it => { const i = n++; return '<div class="v2-it"><div class="v2-t">' + (i + 1) + ". " + esc(it[0]) + '</div><div class="v2-r">' + [1, 2, 3, 4].map(k => '<label class="vf-r"><input type="radio" name="vfs' + i + '" value="' + k + '"><span>' + k + "</span></label>").join("") + '</div><details class="v2-o"><summary>المشاهدات الدالة <span data-oc="' + i + '">(0 من ' + it[1].length + ")</span></summary>" + it[1].map((o, j) => '<label class="v2-c"><input type="checkbox" data-o="' + i + "_" + j + '"><span>' + esc(o) + "</span></label>").join("") + "</details></div>"; }).join("")).join("") +
+              '<div class="v2-grid">' + fld("vfSubject", "المادة", "text", vf("visitSubject")) + fld("vfPeriod", "الحصة", "text", "") + fld("vfClass", "الفصل", "text", vf("visitClass"), ' dir="ltr" style="text-align:right;"') + fld("vfLesson", "موضوع الدرس", "text", "") + "</div>" +
+              '<div class="vf-sec"></div>' +
+              G.map(g => g[2].map(it => { const i = n++; return '<div class="v2-it"><div class="v2-t">' + (i + 1) + ". " + esc(it[0]) + '</div><div class="v2-r">' + [1, 2, 3, 4].map(k => '<label class="vf-r v2-ro"><input type="radio" name="vfs' + i + '" value="' + k + '" disabled><span>' + k + "</span></label>").join("") + '<span class="v2-auto" data-auto="' + i + '"></span></div><details class="v2-o"><summary>المشاهدات الدالة <span data-oc="' + i + '">(0 من ' + it[1].length + ")</span></summary>" + it[1].map((o, j) => '<label class="v2-c"><input type="checkbox" data-o="' + i + "_" + j + '"><span>' + esc(o) + "</span></label>").join("") + "</details></div>"; }).join("")).join("") +
               '<div class="vf-score" id="vfScore">النتيجة: 0 / ' + (n * 4) + '</div>' +
               '<div class="vf-sec">الملاحظات والتوصيات' + (role ? "" : ' <button type="button" id="vfGen" class="vf-gen">✨ توليد ذكي</button>') + '</div>' +
               '<div class="vf-fbh" style="background:#10b981;">نقاط القوة</div><textarea id="vf_strengths" rows="3" maxlength="600" class="vf-fb"></textarea>' +
@@ -3359,9 +3358,14 @@
       const oStr = () => Object.entries(obs()).map(([i, a]) => i + ":" + a.join(".")).join("|");
       const upd = () => { const o = sc(), t = Object.values(o).reduce((a, b) => a + b, 0); document.getElementById("vfScore").textContent = "النتيجة: " + t + " / " + (N * 4) + " (" + Math.round(t / (N * 4) * 100) + "%) — قُيّم " + Object.keys(o).length + " من " + N;
         const ob = obs(); for (let i = 0; i < N; i++) { const el = page.querySelector('[data-oc="' + i + '"]'); if (el) el.textContent = "(" + ((ob[i] || []).length) + " من " + items[i][1].length + ")"; } };
-      page.addEventListener("change", e => { if ((e.target.name && e.target.name.startsWith("vfs")) || e.target.dataset.o != null) upd(); });
-      page.addEventListener("click", e => { const l = e.target.closest(".vf-r"); if (!l) return; const r = l.querySelector("input"); if (!r || r.disabled) return; e.preventDefault(); if (!r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); } });
-      const FM = [["vfSubject", "subject"], ["vfPeriod", "period"], ["vfClass", "className"], ["vfLesson", "lesson"], ["vfStudents", "students"], ["vfAbsent", "absent"], ["vfDisab", "disab"], ["vfGifted", "gifted"], ["vfRank", "rank"], ["vfSpecs", "specialists"], ["vfTeam", "team"], ["vfVisitor", "visitor"]];
+      // الدرجة تُحسب تلقائيًا من المشاهدات المختارة: (المختار ÷ الكل) × 4 مع جبر الكسر لأعلى؛ بند نسبة التوافق حسب الفئة المختارة
+      const isBand = i => /نسبة التوافق/.test((items[i][1] || []).join(" "));
+      const autoScore = i => { const cb = Array.from(page.querySelectorAll('input[data-o^="' + i + '_"]')), ch = cb.filter(x => x.checked); let v2s, note;
+        if (isBand(i)) { const mx = ch.length ? Math.max(...ch.map(x => Number(x.dataset.o.split("_")[1]))) : -1; v2s = mx < 0 ? 1 : mx + 1; note = mx < 0 ? "اختر نسبة التوافق" : "حسب نسبة التوافق"; }
+        else { v2s = ch.length ? Math.min(4, Math.ceil(ch.length / cb.length * 4)) : 1; note = ch.length + " من " + cb.length + " ← " + (Math.round(ch.length / cb.length * 40) / 10) + " ← " + v2s; }
+        const r = page.querySelector('input[name="vfs' + i + '"][value="' + v2s + '"]'); if (r) r.checked = true; const t = page.querySelector('[data-auto="' + i + '"]'); if (t) t.textContent = note; };
+      page.addEventListener("change", e => { const d = e.target.dataset && e.target.dataset.o; if (d != null) { const i = Number(d.split("_")[0]); if (isBand(i) && e.target.checked) page.querySelectorAll('input[data-o^="' + i + '_"]').forEach(x => { if (x !== e.target) x.checked = false; }); autoScore(i); upd(); } });
+      const FM = [["vfSubject", "subject"], ["vfPeriod", "period"], ["vfClass", "className"], ["vfLesson", "lesson"], ["vfVisitor", "visitor"]];
       const fillP = P => {
         String(P.s || "").split("").forEach((c, i) => { const r = document.querySelector('input[name="vfs' + i + '"][value="' + c + '"]'); if (r) r.checked = true; });
         String(P.o || "").split("|").filter(Boolean).forEach(x => { const [i, a] = x.split(":"); String(a || "").split(".").filter(Boolean).forEach(j => { const c = page.querySelector('input[data-o="' + i + "_" + j + '"]'); if (c) c.checked = true; }); });
@@ -3372,6 +3376,7 @@
         ["ackCivil", "ackBtn", "vfGen"].forEach(k => { const x = document.getElementById(k); if (x) x.style.display = "none"; }); const lc = document.querySelector('label[for="ackCivil"]'); if (lc) lc.style.display = "none";
         document.querySelectorAll(".vf .ack-pad").forEach(pd => pd.style.display = "none"); msg("✅ تم إرسال هذه الزيارة سابقًا وحُفظت في سجل المعلم — هذه نسخة للاطلاع فقط", true); return; } } catch (e) {}
       try { const pf = (f.prefill || {}).stringValue; if (pf) fillP(JSON.parse(pf)); } catch (e) {}
+      for (let i = 0; i < N; i++) autoScore(i); upd();
       if (role) { page.querySelectorAll(".vf input:not(#ackCivil), .vf textarea, .vf select").forEach(x => x.disabled = true); page.querySelectorAll(".vf details").forEach(d => d.open = false); }
       const gb = document.getElementById("vfGen"); if (gb) gb.addEventListener("click", () => {
         const o = sc(), ob = obs(); if (!Object.keys(o).length) { msg("قيّم البنود أولاً ثم اضغط «توليد ذكي»"); return; }
@@ -12233,7 +12238,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     ["2-1-1-2", "تدعم المدرسة تنفيذ المناهج؛ لتحقيق نواتج التعلم المستهدفة وفق الخطة الدراسية.", [
       ["يتوافق تنفيذ محتوى المناهج المستهدفة مع الخطة الزمنية لتوزيع المنهج.", ["يتوافق تنفيذ محتوى المنهج مع الخطة الزمنية لتوزيع المنهج بنسبة أقل من 50%", "نسبة التوافق (من 50 – أقل من 75%)", "نسبة التوافق (من 75 – أقل من 90%)", "نسبة التوافق 90% فأعلى"]]]],
     ["2-1-1-3", "تنوع المدرسة في استراتيجيات التدريس لتلبية احتياجات المتعلمين، ودعم تعلمهم.", [
-      ["يستخدم المعلمون استراتيجيات تدريس تتسق مع نواتج التعلم المستهدفة، والمواقف التعليمية.", ["تتسق استراتيجيات التدريس مع الموقف التعليمي", "تركز على المتعلم وتراعي طبيعته", "تلائم خصائص المرحلة العمرية للمتعلمين", "تتسق مع الأنشطة ومحتوى المادة العلمية (مادة نظرية، عملية)", "تتسق مع نواتج التعلم المستهدفة", "التوجيه الفردي", "تشجع على التعلم النشط", "تتسم بالشمول", "تتسم بالتمايز"]],
+      ["يستخدم المعلم استراتيجيات تدريس تتسق مع نواتج التعلم المستهدفة، والمواقف التعليمية.", ["تتسق استراتيجيات التدريس مع الموقف التعليمي", "تركز على المتعلم وتراعي طبيعته", "تلائم خصائص المرحلة العمرية للمتعلمين", "تتسق مع الأنشطة ومحتوى المادة العلمية (مادة نظرية، عملية)", "تتسق مع نواتج التعلم المستهدفة", "التوجيه الفردي", "تشجع على التعلم النشط", "تتسم بالشمول", "تتسم بالتمايز"]],
       ["تتنوع استراتيجيات التدريس وفقًا لقدرات المتعلمين وتراعي الفروق الفردية بينهم.", ["تطبيق أساليب لتشخيص مستويات المتعلمين وتحديد احتياجاتهم (قد تكون أسئلة التهيئة)", "استخدام استراتيجيات تدريس متنوعة (أكثر من طريقة أو أسلوب)، مثل: العروض التقديمية، التعلم التشاركي التعاوني، التعلم الذاتي، المناقشة الجماعية، التوجيه الفردي، الأنشطة التفاعلية، التقنية الرقمية، الكرسي الساخن، المفاهيم الكرتونية، الصور والرسوم والأفلام، تمثيل الأدوار... وغيرها", "تنوع استراتيجيات التدريس تراعي الفروق الفردية بين المتعلمين", "استراتيجيات التدريس تشجع المتعلمين على المشاركة والتعلم", "الاستراتيجيات متنوعة (أكثر من طريقة أو أسلوب)", "يستخدم أنشطة ومواد إضافية لدعم تعلم ذوي صعوبات التعلم وذوي الإعاقة", "يستخدم أنشطة ومواد إثرائية لسريعي التعلم والموهوبين"]]]],
     ["2-1-1-4", "تفعّل المدرسة التعلم الإلكتروني لتلبية احتياجات المتعلمين، ودعم تعلمهم.", [
       ["يدمج المعلم بين التعلم الصفي والتعلم الإلكتروني وفقًا للموقف التعليمي.", ["يوظف أدوات وتطبيقات التعلم الإلكتروني في دعم التعلم داخل الصف (كمصدر لتوسيع المعرفة - تحديد مواد تعليمية)", "يقدم محتوى إلكترونيًا يتناسب مع موضوع الدرس", "يستخدم أدوات وتطبيقات التعلم الإلكتروني التي تناسب الموقف التعليمي", "يستخدم أدوات وتطبيقات التعلم الإلكتروني وفقًا لقدرات وخصائص المتعلمين", "يستخدم أدوات وتطبيقات إلكترونية متنوعة (الحاسوب - الإنترنت - الوسائط المتعددة)", "يوظف أدوات التعلم الإلكتروني في تنفيذ المهام والواجبات المنزلية", "بأنشطة مبتكرة"]]]],
@@ -12260,7 +12265,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const CV_ACTIVE = 2; // النموذج المعتمد للزيارات الجديدة
   const cvForm = v => v && v.form === 2 ? 2 : 1;
   const cvMax = v => cvForm(v) === 2 ? CV2_FLAT.length * 4 : CV_MAX;
-  const CV2_F = [["subject", "المادة"], ["period", "الحصة"], ["className", "الفصل"], ["lesson", "موضوع الدرس"], ["students", "عدد الطلاب"], ["absent", "الغياب"], ["disab", "عدد الإعاقة"], ["gifted", "عدد الموهوبين"], ["rank", "رتبة المعلم"], ["specialists", "أسماء الأخصائيين"], ["team", "فريق المعايشة"]];
+  const CV2_F = [["subject", "المادة"], ["period", "الحصة"], ["className", "الفصل"], ["lesson", "موضوع الدرس"]];
   const cv2ObsStr = v => Object.entries(v.obs || {}).filter(([i, a]) => a && a.length).map(([i, a]) => (Number(i) - 1) + ":" + a.join(".")).join("|");
   const cv2ObsParse = str => { const o = {}; String(str || "").split("|").filter(Boolean).forEach(x => { const [i, a] = x.split(":"); const arr = String(a || "").split(".").filter(y => y !== "").map(Number); if (arr.length) o[Number(i) + 1] = arr; }); return o; };
   const CV_FB = [["strengths", "نقاط القوة", "#f5b82e"], ["improve", "فرص التحسين", "#3b82f6"], ["corrective", "التوصيات - تغذية راجعة تصحيحية", "#f43f5e"], ["explanatory", "التوصيات - تغذية راجعة تفسيرية", "#a855f7"], ["reinforcing", "التوصيات - تغذية راجعة تعزيزية", "#10b981"]];
@@ -12406,13 +12411,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         '<label>التاريخ (ميلادي)<input type="date" id="cvDate" class="date-input" value="' + acEsc(v.date || "") + '"><small id="cvDateH"></small></label>' +
         inp("cv2_subject", "المادة", v.subject) + inp("cv2_period", "الحصة", v.period) +
         '<label>الفصل<select id="cv2_className" class="select-styled">' + cOpts + "</select></label>" + inp("cv2_lesson", "موضوع الدرس", v.lesson) +
-        inp("cv2_students", "عدد الطلاب", v.students, "number") + inp("cv2_absent", "الغياب", v.absent, "number") + inp("cv2_disab", "عدد الإعاقة", v.disab, "number") + inp("cv2_gifted", "عدد الموهوبين", v.gifted, "number") +
-        '<label>رتبة المعلم<select id="cv2_rank" class="select-styled"><option value="">اختر</option>' + ["خبير", "متقدم", "ممارس"].map(x => "<option" + (v.rank === x ? " selected" : "") + ">" + x + "</option>").join("") + "</select></label>" +
-        inp("cv2_specialists", "أسماء الأخصائيين", v.specialists) + '<label class="wide">فريق المعايشة<input type="text" id="cv2_team" class="date-input" value="' + acEsc(v.team || "") + '"></label>' +
       "</div>" +
-      '<div class="cv-sec">معايير الأداء <small>(من 1 إلى 4)</small></div>' +
-      CV2.map(g => '<div class="cv2-g">المؤشر (' + acEsc(g[0]) + "): " + acEsc(g[1]) + "</div>" + g[2].map(it => { const i = n++, sel = Number(v.scores[i + 1]), ob = v.obs[i + 1] || [];
-        return '<div class="cv2-it"><div class="cv2-t">' + (i + 1) + ". " + acEsc(it[0]) + '</div><div class="cv2-r">' + [1, 2, 3, 4].map(k => '<label class="cv-r"><input type="radio" name="cvs' + i + '" value="' + k + '"' + (sel === k ? " checked" : "") + "><span>" + k + "</span></label>").join("") +
+      '<div class="cv-sec"></div>' +
+      CV2.map(g => g[2].map(it => { const i = n++, sel = Number(v.scores[i + 1]), ob = v.obs[i + 1] || [];
+        return '<div class="cv2-it"><div class="cv2-t">' + (i + 1) + ". " + acEsc(it[0]) + '</div><div class="cv2-r">' + [1, 2, 3, 4].map(k => '<label class="cv-r cv2-ro"><input type="radio" name="cvs' + i + '" value="' + k + '"' + (sel === k ? " checked" : "") + " disabled><span>" + k + "</span></label>").join("") + '<span class="cv2-auto" data-auto="' + i + '"></span>' +
           '</div><details class="cv2-o"' + (ob.length ? " open" : "") + '><summary>المشاهدات الدالة (' + ob.length + " من " + it[1].length + ")</summary>" + it[1].map((o, j) => '<label class="cv2-c"><input type="checkbox" data-o="' + i + "_" + j + '"' + (ob.includes(j) ? " checked" : "") + "><span>" + acEsc(o) + "</span></label>").join("") + "</details></div>"; }).join("")).join("") +
       '<div class="cv-score" id="cvScore"></div>' +
       '<div class="cv-sec">الملاحظات والتوصيات <button type="button" class="export-btn cv-gen" id="cvGen">✨ توليد ذكي</button></div>' +
@@ -12432,8 +12434,14 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       document.querySelectorAll("#cvBody .cv2-it").forEach((el, i) => { const sm = el.querySelector("summary"); if (sm) sm.textContent = "المشاهدات الدالة (" + ((s2.obs[i + 1] || []).length) + " من " + CV2_FLAT[i].obs.length + ")"; }); };
     document.getElementById("cvDate").addEventListener("change", upd);
     document.getElementById("cvTeacher").addEventListener("change", e => { document.getElementById("cvTName").value = e.target.value; });
-    document.getElementById("cvBody").addEventListener("change", e => { if ((e.target.name && e.target.name.startsWith("cvs")) || (e.target.dataset && e.target.dataset.o != null)) score(); });
-    document.getElementById("cvBody").addEventListener("click", e => { const l = e.target.closest(".cv-r"); if (!l) return; const r = l.querySelector("input"); if (!r) return; e.preventDefault(); if (!r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); } });
+    const body = document.getElementById("cvBody");
+    const isBand = i => /نسبة التوافق/.test(CV2_FLAT[i].obs.join(" "));
+    const autoScore = i => { const cb = Array.from(body.querySelectorAll('input[data-o^="' + i + '_"]')), ch = cb.filter(x => x.checked); let v2s, note;
+      if (isBand(i)) { const mx = ch.length ? Math.max(...ch.map(x => Number(x.dataset.o.split("_")[1]))) : -1; v2s = mx < 0 ? 1 : mx + 1; note = mx < 0 ? "اختر نسبة التوافق" : "حسب نسبة التوافق"; }
+      else { v2s = ch.length ? Math.min(4, Math.ceil(ch.length / cb.length * 4)) : 1; note = ch.length + " من " + cb.length + " ← " + (Math.round(ch.length / cb.length * 40) / 10) + " ← " + v2s; }
+      const r = body.querySelector('input[name="cvs' + i + '"][value="' + v2s + '"]'); if (r) r.checked = true; const t = body.querySelector('[data-auto="' + i + '"]'); if (t) t.textContent = note; };
+    body.addEventListener("change", e => { const d = e.target.dataset && e.target.dataset.o; if (d != null) { const i = Number(d.split("_")[0]); if (isBand(i) && e.target.checked) body.querySelectorAll('input[data-o^="' + i + '_"]').forEach(x => { if (x !== e.target) x.checked = false; }); autoScore(i); score(); } });
+    for (let i = 0; i < CV2_FLAT.length; i++) autoScore(i);
     document.querySelectorAll("#cvBody .cv-clr").forEach(b => b.addEventListener("click", () => cvPads[b.dataset.pad].clear()));
     document.getElementById("cvGen").addEventListener("click", cvGenerate);
     upd(); score();
@@ -12465,13 +12473,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const civil = (data.teacherCivil || {})[v.teacher] || "", ck = b => b ? "☑" : "☐";
     const head = '<table style="width:100%; border-collapse:collapse; font-size:12.5px; margin:4px 0 10px;">' +
       "<tr><td style='" + th + "'>اسم المدرسة</td><td style='" + td + "'>مدرسة عطاء بن أبي رباح المتوسطة</td><td style='" + th + "'>اسم المعلم</td><td style='" + td + "'>" + wpEsc(v.teacher || "") + "</td><td style='" + th + "'>الهوية الوطنية</td><td style='" + td + "'>" + wpEsc(civil) + "</td></tr>" +
-      "<tr><td style='" + th + "'>اليوم</td><td style='" + td + "'>" + wpEsc(p.dayName || "") + "</td><td style='" + th + "'>التاريخ</td><td style='" + td + "'>" + wpEsc(p.hijri || "") + "<br><small>" + wpEsc(v.date ? v.date.split("-").reverse().join("/") + " م" : "") + "</small></td><td style='" + th + "'>رتبة المعلم</td><td style='" + td + "'>" + ["خبير", "متقدم", "ممارس"].map(x => ck(v.rank === x) + " " + x).join("&nbsp;&nbsp;") + "</td></tr>" +
-      "<tr><td style='" + th + "'>عدد الإعاقة</td><td style='" + td + "'>" + wpEsc(v.disab || "") + "</td><td style='" + th + "'>عدد الموهوبين</td><td style='" + td + "'>" + wpEsc(v.gifted || "") + "</td><td style='" + th + "'>أسماء الأخصائيين</td><td style='" + td + "'>" + wpEsc(v.specialists || "") + "</td></tr>" +
-      "<tr><td style='" + th + "'>المادة</td><td style='" + td + "'>" + wpEsc(v.subject || "") + "</td><td style='" + th + "'>الحصة</td><td style='" + td + "'>" + wpEsc(v.period || "") + "</td><td style='" + th + "'>الفصل</td><td style='" + td + "'>" + wpEsc(v.className || "") + "</td></tr>" +
-      "<tr><td style='" + th + "'>موضوع الدرس</td><td style='" + td + "' colspan='3'>" + wpEsc(v.lesson || "") + "</td><td style='" + th + "'>عدد الطلاب / الغياب</td><td style='" + td + "'>" + wpEsc(v.students || "") + " / " + wpEsc(v.absent || "") + "</td></tr>" +
-      "<tr><td style='" + th + "'>فريق المعايشة</td><td style='" + td + "' colspan='5'>" + wpEsc(v.team || "") + "</td></tr></table>";
+      "<tr><td style='" + th + "'>اليوم</td><td style='" + td + "'>" + wpEsc(p.dayName || "") + "</td><td style='" + th + "'>التاريخ</td><td style='" + td + "'>" + wpEsc(p.hijri || "") + "<br><small>" + wpEsc(v.date ? v.date.split("-").reverse().join("/") + " م" : "") + "</small></td><td style='" + th + "'>المادة</td><td style='" + td + "'>" + wpEsc(v.subject || "") + "</td></tr>" +
+      "<tr><td style='" + th + "'>الحصة</td><td style='" + td + "'>" + wpEsc(v.period || "") + "</td><td style='" + th + "'>الفصل</td><td style='" + td + "'>" + wpEsc(v.className || "") + "</td><td style='" + th + "'>موضوع الدرس</td><td style='" + td + "'>" + wpEsc(v.lesson || "") + "</td></tr></table>";
     let n = 0;
-    const body = CV2.map(g => '<div style="background:#3b2a6b; color:#fff; font-weight:800; padding:6px 8px; font-size:12.5px; margin-top:8px; break-after:avoid;">المؤشر (' + wpEsc(g[0]) + "): " + wpEsc(g[1]) + "</div>" + g[2].map(it => { const i = n++, s2 = Number(v.scores[i + 1]), ob = (v.obs || {})[i + 1] || [];
+    const body = CV2.map(g => g[2].map(it => { const i = n++, s2 = Number(v.scores[i + 1]), ob = (v.obs || {})[i + 1] || [];
       return '<table style="width:100%; border-collapse:collapse; font-size:12px; break-inside:avoid;"><tr><td style="' + td + 'background:#f6f6f6; font-weight:800;">' + (i + 1) + ". " + wpEsc(it[0]) + "</td>" + [1, 2, 3, 4].map(k => '<td style="' + td + 'width:6%; text-align:center; font-weight:800;' + (s2 === k ? " background:#174a59; color:#fff;" : "") + '">' + k + "</td>").join("") + "</tr>" +
         '<tr><td colspan="5" style="' + td + '"><div style="display:grid; grid-template-columns:1fr 1fr; gap:2px 14px;">' + it[1].map((o, j) => "<div>" + ck(ob.includes(j)) + " " + wpEsc(o) + "</div>").join("") + "</div></td></tr></table>"; }).join("")).join("");
     const total = '<div style="text-align:center; font-weight:800; font-size:15px; margin:10px 0; color:#174a59; break-inside:avoid;">النتيجة: ' + cvTotal(v) + " / " + cvMax(v) + " (" + cvPct(v) + "%)</div>";
@@ -15526,7 +15531,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-05-03";
+window.APP_BUILD = "2026-12-06-03";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
