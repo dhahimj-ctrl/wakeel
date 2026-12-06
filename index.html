@@ -10449,7 +10449,7 @@ ${contentEl.innerHTML}
   /* ===== نماذج المناوبة الأسبوعية (حفظ أكثر من نموذج وتطبيقه وتعديله) ===== */
   const dtSel = {};
   function dtList(type) { return (data.dutyTemplates || []).filter(t => t.type === type); }
-  function dtCurrentRoster(type) { return (data.dutyRoster || []).filter(r => r.type === type).map(r => ({ day: r.day, teacher: r.teacher })); }
+  function dtCurrentRoster(type) { return (data.dutyRoster || []).filter(r => r.type === type).map(r => r.loc ? { day: r.day, teacher: r.teacher, loc: r.loc } : { day: r.day, teacher: r.teacher }); }
   function dtRender(type) {
     const sel = document.getElementById(type + "TplSelect");
     if (!sel) return;
@@ -10474,21 +10474,17 @@ ${contentEl.innerHTML}
   }
   function dtInit(type) {
     if (!Array.isArray(data.dutyTemplates)) data.dutyTemplates = [];
-    document.getElementById(type + "TplSelect").addEventListener("change", e => { dtSel[type] = e.target.value; dtRender(type); });
+    // اختيار النموذج يطبّقه مباشرة فتظهر أسماء المناوبين في الجدول فوراً
+    const dtApply = tpl => {
+      data.dutyRoster = (data.dutyRoster || []).filter(r => r.type !== type).concat(tpl.roster.filter(r => data.teachers.includes(r.teacher)).map(r => Object.assign({ type, day: r.day, teacher: r.teacher }, r.loc ? { loc: r.loc } : {})));
+      saveData(); dtRefreshView(type);
+      showToast("تم تطبيق النموذج «" + tpl.name + "»");
+    };
+    document.getElementById(type + "TplSelect").addEventListener("change", e => { dtSel[type] = e.target.value; const tpl = dtList(type).find(t => t.id === dtSel[type]); if (tpl) dtApply(tpl); else dtRender(type); });
     document.getElementById(type + "TplApply").addEventListener("click", e => {
       const tpl = dtList(type).find(t => t.id === dtSel[type]);
       if (!tpl) return;
-      const btn = e.currentTarget;
-      if (btn.dataset.confirm !== "1") {
-        btn.dataset.confirm = "1"; btn.classList.add("danger"); btn.textContent = "⚠️ تأكيد الاستبدال";
-        showToast("سيُستبدل الجدول الأسبوعي الحالي بالنموذج — اضغط مرة أخرى للتأكيد");
-        setTimeout(() => { if (btn.isConnected) { btn.dataset.confirm = ""; btn.classList.remove("danger"); btn.textContent = "📥 تطبيق"; } }, 6000);
-        return;
-      }
-      btn.dataset.confirm = ""; btn.classList.remove("danger"); btn.textContent = "📥 تطبيق";
-      data.dutyRoster = (data.dutyRoster || []).filter(r => r.type !== type).concat(tpl.roster.filter(r => data.teachers.includes(r.teacher)).map(r => ({ type, day: r.day, teacher: r.teacher })));
-      saveData(); dtRefreshView(type);
-      showToast("تم تطبيق النموذج «" + tpl.name + "»");
+      dtApply(tpl);
     });
     document.getElementById(type + "TplSaveNew").addEventListener("click", () => {
       const name = document.getElementById(type + "TplName").value.trim();
@@ -12480,7 +12476,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const extra = '<table style="width:100%; border-collapse:collapse; font-size:12px; margin:0 0 6px;"><tr>' + "<td style='" + th + "width:9%'>المادة</td><td style='" + td + "'>" + wpEsc(v.subject || "") + "</td><td style='" + th + "width:11%'>موضوع الدرس</td><td style='" + td + "'>" + wpEsc(v.lesson || "") + "</td><td style='" + th + "width:11%'>الهوية الوطنية</td><td style='" + td + "'>" + wpEsc(civil) + "</td></tr></table>";
     let n = 0;
     const rows = CV2.map(g => g[2].map(it => { const i = n++, s2 = Number(v.scores[i + 1]), ob = (v.obs || {})[i + 1] || [];
-      return '<div class="cvp-blk" style="padding-bottom:4px;"><table style="width:100%; border-collapse:collapse; font-size:12px;"><tr><td style="' + td + 'background:#f6f6f6; font-weight:800;">' + (i + 1) + ". " + wpEsc(it[0]) + "</td>" + [1, 2, 3, 4].map(k => '<td style="' + td + 'width:5%; text-align:center; font-weight:800;' + (s2 === k ? " background:#174a59; color:#fff;" : "") + '">' + k + "</td>").join("") + "</tr>" +
+      return '<div class="cvp-blk" style="padding-bottom:4px;"><table style="width:100%; border-collapse:collapse; font-size:12px;"><tr><td style="' + td + 'background:#f6f6f6; font-weight:800;">' + (i + 1) + ". " + wpEsc(it[0]) + "</td>" + [1, 2, 3, 4].map(k => '<td style="' + td + 'width:5%; text-align:center; font-weight:800;">' + (s2 === k ? '<span style="display:inline-block; min-width:18px; line-height:18px; border:2px solid #174a59; border-radius:50%; color:#174a59; font-weight:900;">' + k + "</span>" : k) + "</td>").join("") + "</tr>" +
         '<tr><td colspan="5" style="' + td + 'font-size:11.5px;"><div style="display:grid; grid-template-columns:1fr 1fr; gap:1px 14px;">' + it[1].map((o, j) => "<div>" + ck(ob.includes(j)) + " " + wpEsc(o) + "</div>").join("") + "</div></td></tr></table></div>"; }).join("")).join("");
     const total = Object.keys(v.scores || {}).length ? cvTotal(v) + " / " + cvMax(v) + " (" + cvPct(v) + "%)" : "............ / " + cvMax(v);
     const notes = [["نقاط القوة", v.strengths, "#10b981"], ["التوصيات وفرص التحسين", v.improve, "#3b82f6"]].filter(x => x[1]).map(x => '<div class="cvp-blk" style="border:1px solid #8fa3a0; margin-bottom:4px;"><div style="color:' + x[2] + '; border-bottom:1px solid #8fa3a0; font-weight:800; text-align:center; padding:3px; font-size:12.5px;">' + x[0] + '</div><div style="padding:5px 8px; white-space:pre-line; font-size:12px;">' + wpEsc(x[1]) + "</div></div>").join("");
@@ -15539,7 +15535,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-06-07";
+window.APP_BUILD = "2026-12-07-01";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
