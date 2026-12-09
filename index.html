@@ -1474,7 +1474,7 @@
       <label id="asRoleOtherL" style="display:none;">اكتب العمل<input type="text" id="asRoleOther" maxlength="40"></label>
       <label>السجل المدني<input type="text" id="asCivil" inputmode="numeric" maxlength="10"></label>
       <label>رقم الجوال<input type="tel" id="asPhone" maxlength="15" placeholder="05xxxxxxxx"></label>
-      <div id="asSigBox" style="grid-column:1/-1;"><div style="font-weight:700; color:#174a59; font-size:14px; margin-bottom:4px;">✍️ التوقيع المعتمد <small style="font-weight:400; color:#667;">(لمدير المدرسة: يُضاف تلقائياً مع التاريخ في توقيع المساءلة الذي يسبق إفادة المعلم)</small></div>
+      <div id="asSigBox" style="grid-column:1/-1;"><div style="font-weight:700; color:#174a59; font-size:14px; margin-bottom:4px;">✍️ التوقيع المعتمد <small style="font-weight:400; color:#667;">(يُضاف تلقائياً عند طباعة الجداول — وتوقيع المدير يُضاف أيضاً في توقيع المساءلة الذي يسبق إفادة المعلم)</small></div>
         <canvas id="asSigPad" style="width:100%; max-width:420px; height:110px; border:1.5px dashed #8fa3a0; border-radius:10px; background:#fff; touch-action:none; display:block;"></canvas>
         <div class="export-row" style="margin-top:4px;"><button type="button" class="export-btn" id="asSigClear">🧽 مسح التوقيع</button><button type="button" class="export-btn" id="asSigLast" style="display:none;">↩️ استخدام آخر توقيع وصل من المدير</button></div></div>
       <div class="export-row"><button type="button" class="export-btn" id="asSave">➕ إضافة</button><button type="button" class="export-btn" id="asCancel" style="display:none;">إلغاء التعديل</button></div>
@@ -1546,6 +1546,14 @@
       <button class="export-btn" id="csClassesExportBtn">🏫 جداول الفصول Excel</button>
       <button class="export-btn" id="openTeacherSched">👤 جداول المعلمين</button>
       <button class="export-btn" id="openTimesFromSched">⏰ أوقات الحصص</button>
+    </div>
+    <details class="sched-hint" id="dpBox" style="text-align:right; margin-bottom:8px;"><summary style="cursor:pointer; font-weight:700; color:#174a59;">🔢 عدد الحصص في كل يوم</summary>
+      <div id="dpGrid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; margin-top:8px;"></div>
+      <div style="margin-top:6px; font-size:12px;">الحصص الزائدة عن العدد تظهر ✕ ولا تُطبع في جدول اليوم والجدول العام.</div></details>
+    <div class="export-row" style="align-items:center;">
+      <select id="sdDaySel" class="select-styled" style="width:auto; min-width:110px;" aria-label="يوم الطباعة"></select>
+      <button class="export-btn" id="sdPrintClasses">🖨️ جدول الفصول لليوم</button>
+      <button class="export-btn" id="sdPrintTeachers">🖨️ جدول المعلمين لليوم</button>
     </div>
 
     <div class="sched-form" id="schedForm">
@@ -3616,6 +3624,9 @@
   const STORE_KEY = "school_schedule_data_v2";
   const DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
   const PERIODS = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة"];
+  // عدد الحصص لكل يوم (الأحد–الخميس) — الافتراضي ٧
+  function dayPCount(day) { const n = Number(((typeof data !== "undefined" && data && data.dayPeriods) || {})[day]); return n >= 1 && n <= PERIODS.length ? n : PERIODS.length; }
+  function dayPeriodsOf(day) { return PERIODS.slice(0, dayPCount(day)); }
 
   const DEFAULT_PERIOD_TIMES = [
     { start: "08:00", end: "08:45" },
@@ -3782,6 +3793,7 @@
     if (!Array.isArray(out.reminders)) out.reminders = [];
     if (!Array.isArray(out.visitPlans)) out.visitPlans = [];
     if (!out.dutyTimes || typeof out.dutyTimes !== "object") out.dutyTimes = {};
+    if (!out.dayPeriods || typeof out.dayPeriods !== "object") out.dayPeriods = {};
     if (!Array.isArray(out.customMinutes)) out.customMinutes = [];
     if (!Array.isArray(out.officialInq)) out.officialInq = [];
     if (!Array.isArray(out.officialAlerts)) out.officialAlerts = [];
@@ -5374,12 +5386,13 @@
     showToast(`تم حذف ${removed} حصة من جدول الفصل "${className}"`);
   }
 
-  function buildPeriodCells(row, findEntryForPeriod, rowDay, rowClassName) {
-    PERIODS.forEach((label, i) => {
+  function buildPeriodCells(row, findEntryForPeriod, rowDay, rowClassName, limitToDay) {
+    (limitToDay ? dayPeriodsOf(rowDay) : PERIODS).forEach((label, i) => {
       const period = i + 1;
       const td = document.createElement("td");
       td.className = "cell-slot";
       const entry = findEntryForPeriod(period);
+      if (!entry && rowDay && period > dayPCount(rowDay)) { td.innerHTML = '<span class="cell-empty" title="لا توجد حصة في هذا اليوم">✕</span>'; td.style.background = "#eef0f0"; row.appendChild(td); return; }
       if (entry) {
         const wrap = document.createElement("div");
         wrap.className = "cell-filled";
@@ -5441,12 +5454,12 @@
 
     if (day && className) {
       caption.innerHTML = `جدول <span>${className}</span> — يوم <span>${day}</span>`;
-      headRow.innerHTML = "<th>اليوم</th>" + PERIODS.map(p => `<th>${p}</th>`).join("");
+      headRow.innerHTML = "<th>اليوم</th>" + dayPeriodsOf(day).map(p => `<th>${p}</th>`).join("");
       const row = document.createElement("tr");
       const th = document.createElement("th");
       th.textContent = day;
       row.appendChild(th);
-      buildPeriodCells(row, period => data.schedule.find(s => s.day === day && s.period === period && s.className === className), day, className);
+      buildPeriodCells(row, period => data.schedule.find(s => s.day === day && s.period === period && s.className === className), day, className, true);
       tbody.appendChild(row);
 
     } else if (!day && className) {
@@ -5463,13 +5476,13 @@
 
     } else if (day && !className) {
       caption.innerHTML = `جدول يوم <span>${day}</span> — كل الفصول`;
-      headRow.innerHTML = "<th>الفصل</th>" + PERIODS.map(p => `<th>${p}</th>`).join("");
+      headRow.innerHTML = "<th>الفصل</th>" + dayPeriodsOf(day).map(p => `<th>${p}</th>`).join("");
       data.classes.forEach(c => {
         const row = document.createElement("tr");
         const th = document.createElement("th");
         th.textContent = c;
         row.appendChild(th);
-        buildPeriodCells(row, period => data.schedule.find(s => s.day === day && s.period === period && s.className === c), day, c);
+        buildPeriodCells(row, period => data.schedule.find(s => s.day === day && s.period === period && s.className === c), day, c, true);
         tbody.appendChild(row);
       });
 
@@ -6950,7 +6963,7 @@
     const h1 = ["المعلم"], h2 = [""];
     DAYS.forEach(d => PERIODS.forEach((p, i) => { h1.push(i === 0 ? d : ""); h2.push(String(i + 1)); }));
     h1.push("النصاب"); h2.push("");
-    const teachers = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
+    const teachers = data.teachers.filter(tHasClasses).sort((a, b) => a.localeCompare(b, "ar"));
     const body = teachers.map(t => [t, ...DAYS.flatMap(d => PERIODS.map((p, i) => tsCell(t, d, i + 1))), String(data.schedule.filter(s => s.teacher === t).length)]);
     if (!body.length) body.push(["مثال: اكتب اسم المعلم هنا ثم الفصل تحت كل حصة (احذف هذا الصف)", "1/أ"]);
     const ws = wpSheetFromAoa([h1, h2, ...body], "الجدول المدرسي العام", DAYS.map((d, di) => ({ s: { r: 0, c: 1 + di * PERIODS.length }, e: { r: 0, c: (di + 1) * PERIODS.length } })));
@@ -6990,6 +7003,7 @@
     DAYS.forEach(d => {
       h += `<tr><td><b>${d}</b></td>` + PERIODS.map((p, i) => {
         const base = tsCell(t, d, i + 1);
+        if (!base && i + 1 > dayPCount(d)) return '<td style="background:#eee; color:#999;">✕</td>';
         const w = tsWaitList(t, d, i + 1);
         const wHtml = w.map(l => `<div class="ts-wait">${acEsc(l)}</div>`).join("");
         return `<td${w.length ? ' class="ts-wait-cell"' : ""}>${acEsc(base)}${wHtml}</td>`;
@@ -7039,7 +7053,8 @@ ${pages}
     try { tsSyncWaitUI(); } catch (e) { console.error(e); }
     const sel = document.getElementById("tsTeacherSelect");
     const cur = sel.value;
-    const teachers = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
+    // من ليس له حصص (ولا انتظار ظاهر) لا يُعرض ولا يُطبع جدوله
+    const teachers = data.teachers.filter(t => tHasClasses(t) || tsWaitCount(t) > 0).sort((a, b) => a.localeCompare(b, "ar"));
     sel.innerHTML = '<option value="">كل المعلمين</option>' + teachers.map(t => `<option value="${acEsc(t)}">${acEsc(t)}</option>`).join("");
     if (teachers.includes(cur)) sel.value = cur;
     const list = sel.value ? [sel.value] : teachers;
@@ -7051,7 +7066,7 @@ ${pages}
   function tsExportTeachers() {
     if (typeof XLSX === "undefined") { showToast("تعذر تحميل أداة Excel، تحقق من الاتصال"); return; }
     const sel = document.getElementById("tsTeacherSelect").value;
-    const list = sel ? [sel] : data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
+    const list = sel ? [sel] : data.teachers.filter(t => tHasClasses(t) || tsWaitCount(t) > 0).sort((a, b) => a.localeCompare(b, "ar"));
     if (!list.length) { showToast("لا يوجد معلمون"); return; }
     const wb = XLSX.utils.book_new();
     wb.Workbook = { Views: [{ RTL: true }] };
@@ -8327,13 +8342,13 @@ ${bodyHTML}
     const teachers = data.teachers.filter(tHasClasses).sort((a, b) => a.localeCompare(b, "ar"));
     const prev = tsShowWaiting; tsShowWaiting = !!withWait;
     let h = '<div class="mr-table-wrap ms-wrap"><table class="mr-table ms-table"><thead><tr><th rowspan="2" class="ms-name">المعلم</th>';
-    DAYS.forEach(d => { h += '<th colspan="' + PERIODS.length + '" class="ms-day">' + d + "</th>"; });
+    DAYS.forEach(d => { h += '<th colspan="' + dayPCount(d) + '" class="ms-day">' + d + "</th>"; });
     h += '<th rowspan="2">النصاب</th></tr><tr>';
-    DAYS.forEach(() => PERIODS.forEach((p, i) => { h += '<th class="ms-p' + (i === 0 ? " ms-dstart" : "") + '">' + (i + 1) + "</th>"; }));
+    DAYS.forEach(d => dayPeriodsOf(d).forEach((p, i) => { h += '<th class="ms-p' + (i === 0 ? " ms-dstart" : "") + '">' + (i + 1) + "</th>"; }));
     h += "</tr></thead><tbody>";
     teachers.forEach(t => {
       h += '<tr><td class="ms-name">' + acEsc(t) + "</td>";
-      DAYS.forEach(d => PERIODS.forEach((p, i) => {
+      DAYS.forEach(d => dayPeriodsOf(d).forEach((p, i) => {
         const c = tsCell(t, d, i + 1);
         const w = tsWaitList(t, d, i + 1).map(l => l.replace("منتظر ", "م"));
         h += '<td class="' + (i === 0 ? "ms-dstart" : "") + (w.length ? " ms-w" : "") + '">' + acEsc(c) + (w.length ? '<span class="ms-wl">' + acEsc(w.join(" ")) + "</span>" : "") + "</td>";
@@ -8381,7 +8396,7 @@ ${bodyHTML}
 <div class="page">
   <h1>مدرسة عطاء بن أبي رباح المتوسطة</h1>
   <div class="tbox">${msTableHTML(true).replace(/<div class="mr-table-wrap ms-wrap">|<\/div>$/g, "")}</div>
-  <div class="sigs"><div>وكيل الشؤون التعليمية<br>موسى آل ضاحي</div><div>مدير المدرسة<br>موسى آل عبيد</div></div>
+  ${schedSigsHTML()}
 </div>
 <script>(function(){
 function fit(){var box=document.querySelector(".tbox"),t=box&&box.querySelector("table");if(!t)return;
@@ -8394,6 +8409,85 @@ window.addEventListener("load",function(){var go=function(){setTimeout(function(
 </body></html>`;
     wpOpenDoc(html, "الجدول_العام");
   }
+
+  /* ===== طباعة جدول يوم واحد: الفصول (الفصل × الحصص) أو المعلمين (المعلم × الحصص) ===== */
+  function sdTableHTML(kind, day) {
+    const per = (i) => data.schedule.filter(x => x.day === day && Number(x.period) === i + 1);
+    let h = "<table><thead><tr><th class=\"ms-name\">" + (kind === "classes" ? "الفصل" : "المعلم") + "</th>" + dayPeriodsOf(day).map((p, i) => "<th>" + p + "</th>").join("") + (kind === "classes" ? "" : "<th>عدد الحصص</th>") + "</tr></thead><tbody>";
+    if (kind === "classes") {
+      const all = data.classes.concat(data.schedule.map(x => x.className).filter(c => !data.classes.includes(c)));
+      [...new Set(all)].filter(c => data.schedule.some(x => x.className === c)).forEach(c => {
+        h += "<tr><td class=\"ms-name\">" + acEsc(c) + "</td>" + dayPeriodsOf(day).map((p, i) => "<td>" + acEsc(per(i).filter(x => x.className === c).map(x => x.teacher).join(" / ")) + "</td>").join("") + "</tr>";
+      });
+    } else {
+      const prev = tsShowWaiting; tsShowWaiting = true;
+      // يُطبع فقط من له حصص في هذا اليوم (أو انتظار دائم فيه)
+      data.teachers.filter(t => data.schedule.some(x => x.teacher === t && x.day === day) || PERIODS.some((p, i) => tsWaitList(t, day, i + 1).length)).sort((a, b) => a.localeCompare(b, "ar")).forEach(t => {
+        const n = data.schedule.filter(x => x.teacher === t && x.day === day).length;
+        h += "<tr><td class=\"ms-name\">" + acEsc(t) + "</td>" + dayPeriodsOf(day).map((p, i) => { const w = tsWaitList(t, day, i + 1).map(l => l.replace("منتظر ", "م")); return "<td>" + acEsc(tsCell(t, day, i + 1)) + (w.length ? "<span class=\"ms-wl\">" + acEsc(w.join(" ")) + "</span>" : "") + "</td>"; }).join("") + "<td><b>" + n + "</b></td></tr>";
+      });
+      tsShowWaiting = prev;
+    }
+    return h + "</tbody></table>";
+  }
+  function sdPrint(kind) {
+    const day = document.getElementById("sdDaySel").value;
+    if (!data.schedule.some(x => x.day === day)) { showToast("لا توجد حصص في يوم " + day); return; }
+    const title = (kind === "classes" ? "جدول الفصول" : "جدول المعلمين") + " — يوم " + day;
+    const html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${acEsc(title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4 portrait; margin: 8mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: "Tajawal", Tahoma, Arial, sans-serif; color: #000; }
+  .page { width: 194mm; height: 278mm; display: flex; flex-direction: column; overflow: hidden; margin: 0 auto; }
+  h1 { text-align: center; font-size: 18px; margin: 0 0 2px; font-weight: 800; flex: none; }
+  h2 { text-align: center; font-size: 16px; margin: 0 0 8px; font-weight: 800; flex: none; }
+  .tbox { flex: 1 1 auto; min-height: 0; position: relative; }
+  table { --fs: 12px; border-collapse: collapse; width: calc(100% - 3px); margin: 0 auto; border: 1.5px solid #000; table-layout: auto; }
+  th, td { border: 1px solid #000; padding: 0.35em 0.3em; text-align: center; font-size: var(--fs); white-space: nowrap; background: #fff; color: #000; }
+  th { font-weight: 800; }
+  td.ms-name, th.ms-name { text-align: right; font-weight: 700; padding-right: 0.5em; }
+  .ms-wl { display: block; font-size: 0.8em; font-weight: 700; }
+  .sigs { flex: none; display: flex; justify-content: space-between; padding: 10px 30px 0; font-size: 14px; font-weight: 700; text-align: center; }
+  .sigs div { min-width: 200px; line-height: 1.9; }
+  .bar { background: #fff8dc; border: 1px solid #e5c76b; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .bar button { font: inherit; padding: 5px 14px; border: 1px solid #333; border-radius: 8px; background: #fff; cursor: pointer; }
+  @media print { .bar { display: none; } }
+</style></head><body>
+<div class="bar"><span>معاينة الطباعة — الجدول يتمدد تلقائياً ليملأ صفحة واحدة.</span><button onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div>
+<div class="page">
+  <h1>مدرسة عطاء بن أبي رباح المتوسطة</h1>
+  <h2>${acEsc(title)}</h2>
+  <div class="tbox">${sdTableHTML(kind, day)}</div>
+  ${schedSigsHTML()}
+</div>
+<script>(function(){
+function fit(){var box=document.querySelector(".tbox"),t=box&&box.querySelector("table");if(!t)return;
+ var W=box.clientWidth-3,H=box.clientHeight;t.style.height="auto";
+ function ok(f){t.style.setProperty("--fs",f+"px");return t.scrollWidth<=W&&t.offsetHeight<=H;}
+ var lo=6,hi=22;for(var i=0;i<14;i++){var m=(lo+hi)/2;if(ok(m))lo=m;else hi=m;}
+ t.style.setProperty("--fs",lo.toFixed(2)+"px");t.style.height=Math.min(H,t.offsetHeight*1.8)+"px";}
+window.addEventListener("load",fit);window.addEventListener("beforeprint",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+window.addEventListener("load",function(){var go=function(){setTimeout(function(){fit();try{window.print();}catch(e){}},300);};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go();});})();<\/script>
+</body></html>`;
+    wpOpenDoc(html, (kind === "classes" ? "جدول_الفصول_" : "جدول_المعلمين_") + day);
+  }
+  (() => {
+    const sel = document.getElementById("sdDaySel"); if (!sel) return;
+    sel.innerHTML = DAYS.map(d => "<option>" + d + "</option>").join("");
+    const td = (wpDateParts(todayISODate()) || {}).dayName; if (DAYS.includes(td)) sel.value = td;
+    document.getElementById("sdPrintClasses").addEventListener("click", () => sdPrint("classes"));
+    const grid = document.getElementById("dpGrid");
+    const dpDraw = () => { grid.innerHTML = DAYS.map(d => '<label style="display:flex; flex-direction:column; gap:3px; font-weight:700;">' + d + '<select class="select-styled" data-dp="' + d + '">' + PERIODS.map((p, i) => '<option value="' + (i + 1) + '"' + (dayPCount(d) === i + 1 ? " selected" : "") + ">" + (i + 1) + (i < 2 ? " حصة" : " حصص") + "</option>").join("") + "</select></label>").join(""); };
+    dpDraw();
+    grid.addEventListener("change", e => { const d = e.target.dataset.dp; if (!d) return; data.dayPeriods = Object.assign({}, data.dayPeriods || {}, { [d]: Number(e.target.value) }); saveData(); renderScheduleTable(); showToast("يوم " + d + ": " + e.target.value + " حصص"); });
+    document.getElementById("dpBox").addEventListener("toggle", dpDraw);
+    document.getElementById("sdPrintTeachers").addEventListener("click", () => sdPrint("teachers"));
+  })();
 
   /* ===== التقرير الشامل ===== */
   const CR_STD = [["absent", "الغياب"], ["late", "التأخر"], ["unavailable", "عدم التواجد"]];
@@ -11743,6 +11837,12 @@ ${contentEl.innerHTML}
   const asUi = { edit: null, pad: null, sig: "" };
   // التوقيع المعتمد لمدير المدرسة: المحفوظ في بياناته، وإلا آخر توقيع وصل منه عبر روابط الاعتماد
   function mgrLastLinkSig() { let best = null; ["officialInq", "officialAlerts", "permRecords", "hudRecords", "taklifs"].forEach(k => (Array.isArray(data[k]) ? data[k] : []).forEach(r => { if (r && r.mgrSig && /^data:image\//.test(r.mgrSig) && (!best || String(r.mgrAt || "") > String(best.mgrAt || ""))) best = r; })); return best ? best.mgrSig : ""; }
+  function staffSigOf(role) { const m = (data.adminStaff || []).find(x => x.role === role && x.sig); return m ? m.sig : ""; }
+  // تواقيع طباعة الجداول: تُضاف تلقائياً من «التوقيع المعتمد» في بيانات الهيئة الإدارية
+  function schedSigsHTML() {
+    const one = (role, name) => { const g = staffSigOf(role); return "<div>" + role + "<br>" + name + "<br>" + (g ? '<img src="' + g + '" alt="توقيع" style="height:52px; max-width:180px;">' : "التوقيع: ................") + "</div>"; };
+    return '<div class="sigs">' + one("وكيل الشؤون التعليمية", "موسى آل ضاحي") + one("مدير المدرسة", "موسى آل عبيد") + "</div>";
+  }
   function mgrAutoSig() { const m = (data.adminStaff || []).find(x => x.role === "مدير المدرسة"); return (m && m.sig) || ""; }
   function asSigInit(sig) {
     const cv = document.getElementById("asSigPad"); if (!cv) return;
@@ -15577,7 +15677,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-09-03";
+window.APP_BUILD = "2026-12-09-08";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
