@@ -8392,7 +8392,7 @@ ${bodyHTML}
   .bar button { font: inherit; padding: 5px 14px; border: 1px solid #333; border-radius: 8px; background: #fff; cursor: pointer; }
   @media print { .bar { display: none; } }
 </style></head><body>
-<div class="bar"><span>معاينة الطباعة — الجدول يتمدد تلقائياً ليملأ صفحة أفقية واحدة.</span><button onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div>
+<div class="bar"><span>معاينة الطباعة — الجدول على صفحة أفقية واحدة. في الجوال: من نافذة الطباعة افتح السهم ⌄ واختر «الاتجاه: أفقي».</span><button onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div>
 <div class="page">
   <h1>مدرسة عطاء بن أبي رباح المتوسطة</h1>
   <div class="tbox">${msTableHTML(true).replace(/<div class="mr-table-wrap ms-wrap">|<\/div>$/g, "")}</div>
@@ -15677,7 +15677,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-09-08";
+window.APP_BUILD = "2026-12-09-10";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
