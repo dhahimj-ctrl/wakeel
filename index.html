@@ -1474,6 +1474,9 @@
       <label id="asRoleOtherL" style="display:none;">اكتب العمل<input type="text" id="asRoleOther" maxlength="40"></label>
       <label>السجل المدني<input type="text" id="asCivil" inputmode="numeric" maxlength="10"></label>
       <label>رقم الجوال<input type="tel" id="asPhone" maxlength="15" placeholder="05xxxxxxxx"></label>
+      <div id="asSigBox" style="grid-column:1/-1;"><div style="font-weight:700; color:#174a59; font-size:14px; margin-bottom:4px;">✍️ التوقيع المعتمد <small style="font-weight:400; color:#667;">(لمدير المدرسة: يُضاف تلقائياً مع التاريخ في توقيع المساءلة الذي يسبق إفادة المعلم)</small></div>
+        <canvas id="asSigPad" style="width:100%; max-width:420px; height:110px; border:1.5px dashed #8fa3a0; border-radius:10px; background:#fff; touch-action:none; display:block;"></canvas>
+        <div class="export-row" style="margin-top:4px;"><button type="button" class="export-btn" id="asSigClear">🧽 مسح التوقيع</button><button type="button" class="export-btn" id="asSigLast" style="display:none;">↩️ استخدام آخر توقيع وصل من المدير</button></div></div>
       <div class="export-row"><button type="button" class="export-btn" id="asSave">➕ إضافة</button><button type="button" class="export-btn" id="asCancel" style="display:none;">إلغاء التعديل</button></div>
     </div>
     <div id="asList"></div>
@@ -3319,6 +3322,19 @@
       } catch (e) { alert("تعذر فتح الملف"); }
     }));
     const msg = (t, ok) => { const m = document.getElementById("ackMsg"); m.textContent = t; m.className = "ack-msg " + (ok ? "ok" : "err"); };
+    // بعد الإرسال الناجح (إفادة المعلم أو قرار المدير): تُغلق الصفحة تلقائياً، وإن منع المتصفح الإغلاق تظهر شاشة الانتهاء فقط
+    const ackDone = (t, again) => {
+      try { localStorage.setItem("ackDone_" + id, t); } catch (e) {}
+      page.innerHTML = '<div class="ack-card" style="text-align:center; padding:34px 18px;"><div style="font-size:54px; line-height:1;">✅</div>' +
+        '<div style="font-size:19px; font-weight:800; color:#146c3a; margin:14px 0 8px;">' + esc(t) + '</div>' +
+        '<div id="ackCloseNote" style="color:#556; font-size:15px;">' + (again ? "سبق الإرسال من هذا الرابط — لا يلزم أي إجراء." : "تُغلق الصفحة تلقائياً خلال <b id=\"ackCnt\">3</b> ثوانٍ…") + '</div>' +
+        '<button type="button" id="ackCloseBtn" style="margin-top:18px; padding:10px 26px; border-radius:12px; border:0; background:#174a59; color:#fff; font:inherit; font-weight:800;">✖ إغلاق الصفحة</button></div>';
+      const close = () => { try { window.close(); } catch (e) {} setTimeout(() => { if (!window.closed) { try { if (history.length > 1) history.back(); } catch (e) {} const n = document.getElementById("ackCloseNote"); if (n) n.textContent = "تم الإرسال — يمكنك إغلاق الصفحة الآن."; } }, 400); };
+      document.getElementById("ackCloseBtn").onclick = close;
+      try { window.scrollTo(0, 0); } catch (e) {}
+      if (!again) { let k = 3; const tm = setInterval(() => { k--; const c = document.getElementById("ackCnt"); if (c) c.textContent = k; if (k <= 0) { clearInterval(tm); close(); } }, 1000); }
+    };
+    if (mode === "reply" || mode === "sign") { let dn = null; try { dn = localStorage.getItem("ackDone_" + id); } catch (e) {} if (dn) { ackDone(dn, true); return; } }
     // لوحة التوقيع باليد
     const mkPad = (cid, clrId) => {
       const cv = document.getElementById(cid); if (!cv) return null;
@@ -3496,7 +3512,7 @@
           if (!hashes[h]) { msg("رقم السجل المدني غير مسجل لهذا التنبيه — تأكد من الرقم أو راجع إدارة المدرسة"); b1.disabled = b2.disabled = false; return; }
           const sig = signed && pad ? pad.data() : "";
           const res = await postAck(h, Object.assign({ signed: { booleanValue: signed } }, sig ? { sig: { stringValue: sig } } : {}, ask ? { reply: { stringValue: ask } } : {}));
-          if (res.ok) { if (pad) pad.lock(); if (askEl) askEl.disabled = true; msg("شكراً " + (hashes[h].stringValue || "") + " — تم تسجيل: " + (signed ? "تم العلم والتوقيع ✓" : "تم العلم ولم يوقّع"), signed); document.getElementById("ackCivil").disabled = true; return; }
+          if (res.ok) { if (pad) pad.lock(); if (askEl) askEl.disabled = true; msg("شكراً " + (hashes[h].stringValue || "") + " — تم تسجيل: " + (signed ? "تم العلم والتوقيع ✓" : "تم العلم ولم يوقّع"), signed); setTimeout(() => ackDone("شكراً " + (hashes[h].stringValue || "") + " — " + (signed ? "تم العلم والتوقيع ✓" : "تم العلم")), 900); document.getElementById("ackCivil").disabled = true; return; }
           if (res.status === 409) { msg("سبق تسجيل ردّك على هذا التنبيه", true); return; }
           msg(res.status === 403 ? "تعذر التسجيل (403) — أبلغ إدارة المدرسة" : "تعذر التسجيل (" + res.status + ") — حاول لاحقاً");
         } catch (e) { msg("تعذر الاتصال — تحقق من الإنترنت وحاول مرة أخرى"); }
@@ -3528,6 +3544,7 @@
           const res = await postAck(h, Object.assign({ reply: { stringValue: reply }, signed: { booleanValue: signed } }, sig ? { sig: { stringValue: sig } } : {}));
           if (res.ok) {
             msg("شكراً " + (hashes[h].stringValue || "") + " — تم إرسال إفادتك" + (signed ? " وتوقيعها ✓" : " (بدون توقيع)"), true);
+            setTimeout(() => ackDone("شكراً " + (hashes[h].stringValue || "") + " — تم الإرسال" + (signed ? " والتوقيع ✓" : "")), 900);
             document.querySelectorAll('input[name="ackOpt"]').forEach(x => x.disabled = true);
             document.getElementById("ackReply").disabled = true; if (tEl) tEl.disabled = true; if (pad) pad.lock(); document.getElementById("ackCivil").disabled = true; return;
           }
@@ -3790,7 +3807,7 @@
       const ap = out.approvers.perm;
       if (ap && ap.name) { const m = out.adminStaff.find(x => x.role === "وكيل الشؤون التعليمية"); Object.assign(m, { name: ap.name, civil: ap.civil || "", phone: ap.phone || "" }); }
     }
-    out.adminStaff = out.adminStaff.filter(x => x && typeof x === "object" && x.name).map((x, i) => ({ id: String(x.id || "as" + Date.now().toString(36) + i), name: String(x.name), role: String(x.role || ""), civil: String(x.civil || ""), phone: String(x.phone || "") }));
+    out.adminStaff = out.adminStaff.filter(x => x && typeof x === "object" && x.name).map((x, i) => ({ id: String(x.id || "as" + Date.now().toString(36) + i), name: String(x.name), role: String(x.role || ""), civil: String(x.civil || ""), phone: String(x.phone || ""), sig: /^data:image\//.test(x.sig || "") ? x.sig : "" }));
     if (!Array.isArray(out.prepMadFollow)) out.prepMadFollow = [];
     if (!Array.isArray(out.prepDays)) out.prepDays = [...new Set(out.prepMadFollow.map(r => r.date).filter(Boolean))];
     // دمج بيانات النسخة السابقة (سجلان منفصلان) في سجل واحد
@@ -10952,7 +10969,7 @@ ${contentEl.innerHTML}
     const line = '<div style="border-bottom:1.5px dotted #174a59; height:30px;"></div>';
     const inner = `${table}
       <div style="display:flex; justify-content:space-between; margin:0 20px; font-size:15px;">
-        <div><b style="color:#174a59;">مدير المدرسة:</b> موسى آل عبيد</div><div>التوقيع: ....................</div><div>التاريخ: ......./......./.......</div>
+        <div><b style="color:#174a59;">مدير المدرسة:</b> موسى آل عبيد</div><div>التوقيع: ${mgrAutoSig() ? '<img src="' + mgrAutoSig() + '" alt="توقيع" style="height:44px; vertical-align:middle;">' : "...................."}</div><div>التاريخ: ${mgrAutoSig() && v.hijri ? wpEsc(v.hijri) : "......./......./......."}</div>
       </div>
       <div style="margin:16px 4px 0; border:1.5px solid #174a59; border-radius:8px; padding:10px 14px; break-inside:avoid;">
         <div style="font-weight:700; color:#174a59; margin-bottom:4px;">إفادة المعلم:</div>
@@ -11487,7 +11504,7 @@ ${contentEl.innerHTML}
     const dots = "...................";
     return { title: ioTitleOf(v), dateIso: v.dateIso, blocks: [
       { t: "table", groups, body: v.body || "" },
-      { t: "sig", items: ["مدير المدرسة: موسى آل عبيد", "التوقيع: " + dots, "التاريخ: ....../....../......"] },
+      (() => { const ms = mgrAutoSig(); return { t: "sig", sigImg: ms ? docSigImgOf(ms) : null, items: ["مدير المدرسة: موسى آل عبيد", "التوقيع: " + (ms ? "" : dots), "التاريخ: " + (ms && v.hijri ? v.hijri : "....../....../......")] }; })(),
       (() => { const rp = v.replyAt ? v : null; return { t: "box", title: "إفادة المعلم:", lines: 3, reply: rp ? (rp.teacherReply || " ") : "", sigImg: rp ? docSigImgOf(rp.teacherSig) : null,
         foot: ["الاسم: " + (v.teacher || dots), "التوقيع: " + (rp ? (rp.teacherSig ? "" : rp.teacherSigned ? "موقّع ✓" : dots) : dots), "التاريخ: " + (rp ? docRpDate(rp) : "....../....../......")] }; })(),
       { t: "box", title: "رأي مدير المدرسة:", text: T.ifada ? "(   ) الإفادة مقبولة      (   ) الإفادة غير مقبولة، ويرجى عمل الآتي:" : v.type === "absence" ? "(  ) العذر مقبول   (  ) العذر غير مقبول ويتم الحسم   (  ) تُحسب من إجازة الموظف الاضطرارية" : "(   ) العذر مقبول      (   ) العذر غير مقبول، وتعتبر ساعات مهدرة", lines: T.ifada ? 3 : 1, foot: ["مدير المدرسة: موسى آل عبيد", "التوقيع: " + dots, "التاريخ: ....../....../......"] }
@@ -11674,7 +11691,7 @@ ${contentEl.innerHTML}
     const go = url => { if (w && !w.closed) w.location.href = url; else openExternalLink(url); };
     (async () => {
       // ورقة المساءلة تُرسم بعد تحميل توقيع المعلم حتى تظهر إفادته وتوقيعه فيها
-      if (typeof files === "function") { await docSigPreload([r.teacherSig]); files = files(); }
+      if (typeof files === "function") { await docSigPreload([r.teacherSig, mgrAutoSig()]); files = files(); }
       const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6);
       const h = await ackHash(a.civil, id), dp = wpDateParts(todayISODate());
       const body = "المكرم " + a.role + " / " + a.name + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\n" +
@@ -11723,7 +11740,16 @@ ${contentEl.innerHTML}
   }
   /* ===== بيانات الهيئة الإدارية ===== */
   const AS_ROLES = ["مدير المدرسة", "وكيل الشؤون التعليمية", "وكيل شؤون الطلاب", "وكيل الشؤون المدرسية", "الموجه الطلابي", "رائد النشاط", "محضر المختبر", "أمين مصادر التعلم", "مساعد إداري", "سكرتير", "أخرى"];
-  const asUi = { edit: null };
+  const asUi = { edit: null, pad: null, sig: "" };
+  // التوقيع المعتمد لمدير المدرسة: المحفوظ في بياناته، وإلا آخر توقيع وصل منه عبر روابط الاعتماد
+  function mgrLastLinkSig() { let best = null; ["officialInq", "officialAlerts", "permRecords", "hudRecords", "taklifs"].forEach(k => (Array.isArray(data[k]) ? data[k] : []).forEach(r => { if (r && r.mgrSig && /^data:image\//.test(r.mgrSig) && (!best || String(r.mgrAt || "") > String(best.mgrAt || ""))) best = r; })); return best ? best.mgrSig : ""; }
+  function mgrAutoSig() { const m = (data.adminStaff || []).find(x => x.role === "مدير المدرسة"); return (m && m.sig) || ""; }
+  function asSigInit(sig) {
+    const cv = document.getElementById("asSigPad"); if (!cv) return;
+    const fresh = cv.cloneNode(false); cv.replaceWith(fresh); asUi.sig = sig || "";
+    asUi.pad = cvPad(fresh, sig || "");
+    const last = mgrLastLinkSig(), lb = document.getElementById("asSigLast"); lb.style.display = last ? "" : "none";
+  }
   function asOpen(editId) { showView("adminStaff"); asFormReset(); asRender(); if (editId) asEdit(editId); }
   function asCount() { const n = (data.adminStaff || []).length, t = n + " موظف"; ["adminStaffCount", "asPill"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; }); }
   function asRender() {
@@ -11740,6 +11766,7 @@ ${contentEl.innerHTML}
     const sel = document.getElementById("asRole"); if (!sel.options.length) sel.innerHTML = AS_ROLES.map(r => "<option>" + r + "</option>").join("");
     sel.selectedIndex = 0; document.getElementById("asRoleOtherL").style.display = "none";
     document.getElementById("asSave").textContent = "➕ إضافة"; document.getElementById("asCancel").style.display = "none";
+    asSigInit("");
   }
   function asEdit(id) {
     const x = (data.adminStaff || []).find(v => v.id === id); if (!x) return;
@@ -11748,11 +11775,15 @@ ${contentEl.innerHTML}
     document.getElementById("asRole").value = known ? x.role : "أخرى"; document.getElementById("asRoleOther").value = known ? "" : x.role;
     document.getElementById("asRoleOtherL").style.display = known ? "none" : "";
     document.getElementById("asSave").textContent = "💾 حفظ التعديل"; document.getElementById("asCancel").style.display = "";
+    asSigInit(x.sig || "");
     try { document.getElementById("asForm").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
   }
   document.getElementById("openAdminStaff").addEventListener("click", () => asOpen());
   document.getElementById("asRole").addEventListener("change", e => document.getElementById("asRoleOtherL").style.display = e.target.value === "أخرى" ? "" : "none");
   document.getElementById("asCancel").addEventListener("click", asFormReset);
+  document.getElementById("asSigClear").addEventListener("click", () => { if (asUi.pad) asUi.pad.clear(); asUi.sig = ""; });
+  document.getElementById("asSigLast").addEventListener("click", () => { const l = mgrLastLinkSig(); if (l) asSigInit(l); });
+  try { docSigPreload([mgrAutoSig()]); } catch (e) {}
   document.getElementById("asSave").addEventListener("click", () => {
     const name = document.getElementById("asName").value.trim(), rs = document.getElementById("asRole").value;
     const role = rs === "أخرى" ? (document.getElementById("asRoleOther").value.trim() || "أخرى") : rs;
@@ -11762,9 +11793,10 @@ ${contentEl.innerHTML}
     if (phone && !/^0?5\d{8}$|^(\+?966)5\d{8}$/.test(phone)) { showToast("رقم الجوال غير صحيح"); return; }
     if (!Array.isArray(data.adminStaff)) data.adminStaff = [];
     if ((role === "مدير المدرسة" || role === "وكيل الشؤون التعليمية") && data.adminStaff.some(x => x.role === role && x.id !== asUi.edit)) { showToast("يوجد موظف مسجّل بعمل «" + role + "» — عدّل بياناته بدل إضافة آخر"); return; }
-    if (asUi.edit) Object.assign(data.adminStaff.find(x => x.id === asUi.edit) || {}, { name, role, civil, phone });
-    else data.adminStaff.push({ id: "as" + Date.now().toString(36), name, role, civil, phone });
-    saveData(); asFormReset(); asRender(); showToast("تم الحفظ");
+    const sig = asUi.pad && asUi.pad.has() ? asUi.pad.data() : asUi.sig || "";
+    if (asUi.edit) Object.assign(data.adminStaff.find(x => x.id === asUi.edit) || {}, { name, role, civil, phone, sig });
+    else data.adminStaff.push({ id: "as" + Date.now().toString(36), name, role, civil, phone, sig });
+    saveData(); try { docSigPreload([sig]); } catch (e) {} asFormReset(); asRender(); showToast("تم الحفظ");
   });
   document.getElementById("asList").addEventListener("click", e => {
     const ed = e.target.closest("[data-as-edit]"); if (ed) { asEdit(ed.dataset.asEdit); return; }
@@ -15545,7 +15577,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-09-01";
+window.APP_BUILD = "2026-12-09-03";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
