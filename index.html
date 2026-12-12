@@ -1474,7 +1474,7 @@
       <label id="asRoleOtherL" style="display:none;">اكتب العمل<input type="text" id="asRoleOther" maxlength="40"></label>
       <label>السجل المدني<input type="text" id="asCivil" inputmode="numeric" maxlength="10"></label>
       <label>رقم الجوال<input type="tel" id="asPhone" maxlength="15" placeholder="05xxxxxxxx"></label>
-      <div id="asSigBox" style="grid-column:1/-1;"><div style="font-weight:700; color:#174a59; font-size:14px; margin-bottom:4px;">✍️ التوقيع المعتمد <small style="font-weight:400; color:#667;">(يُضاف تلقائياً عند طباعة الجداول — وتوقيع المدير يُضاف أيضاً في توقيع المساءلة الذي يسبق إفادة المعلم)</small></div>
+      <div id="asSigBox" style="grid-column:1/-1;"><div style="font-weight:700; color:#174a59; font-size:14px; margin-bottom:4px;">✍️ التوقيع المعتمد <small style="font-weight:400; color:#667;">(يُحفظ مرة واحدة ويُضاف تلقائياً عند الطباعة — وتوقيع المدير يُضاف أيضاً في توقيع المساءلة الذي يسبق إفادة المعلم)</small></div>
         <canvas id="asSigPad" style="width:100%; max-width:420px; height:110px; border:1.5px dashed #8fa3a0; border-radius:10px; background:#fff; touch-action:none; display:block;"></canvas>
         <div class="export-row" style="margin-top:4px;"><button type="button" class="export-btn" id="asSigClear">🧽 مسح التوقيع</button><button type="button" class="export-btn" id="asSigLast" style="display:none;">↩️ استخدام آخر توقيع وصل من المدير</button></div></div>
       <div class="export-row"><button type="button" class="export-btn" id="asSave">➕ إضافة</button><button type="button" class="export-btn" id="asCancel" style="display:none;">إلغاء التعديل</button></div>
@@ -3794,6 +3794,10 @@
     if (!Array.isArray(out.visitPlans)) out.visitPlans = [];
     if (!out.dutyTimes || typeof out.dutyTimes !== "object") out.dutyTimes = {};
     if (!out.dayPeriods || typeof out.dayPeriods !== "object") out.dayPeriods = {};
+    if (!Array.isArray(out.pushTokens)) out.pushTokens = [];
+    if (!out.pushCfg || typeof out.pushCfg !== "object") out.pushCfg = null;
+    if (typeof out.pushVapid !== "string") out.pushVapid = "";
+    if (!out.lastSigs || typeof out.lastSigs !== "object") out.lastSigs = {};
     if (!Array.isArray(out.customMinutes)) out.customMinutes = [];
     if (!Array.isArray(out.officialInq)) out.officialInq = [];
     if (!Array.isArray(out.officialAlerts)) out.officialAlerts = [];
@@ -11843,12 +11847,19 @@ ${contentEl.innerHTML}
     const one = (role, name) => { const g = staffSigOf(role); return "<div>" + role + "<br>" + name + "<br>" + (g ? '<img src="' + g + '" alt="توقيع" style="height:52px; max-width:180px;">' : "التوقيع: ................") + "</div>"; };
     return '<div class="sigs">' + one("وكيل الشؤون التعليمية", "موسى آل ضاحي") + one("مدير المدرسة", "موسى آل عبيد") + "</div>";
   }
+  function staffLastSig(x) {
+    if (!x) return "";
+    const L = (data.lastSigs || {})[x.name]; if (L && L.sig) return L.sig;
+    return x.role === "مدير المدرسة" ? mgrLastLinkSig() : "";
+  }
   function mgrAutoSig() { const m = (data.adminStaff || []).find(x => x.role === "مدير المدرسة"); return (m && m.sig) || ""; }
   function asSigInit(sig) {
     const cv = document.getElementById("asSigPad"); if (!cv) return;
     const fresh = cv.cloneNode(false); cv.replaceWith(fresh); asUi.sig = sig || "";
     asUi.pad = cvPad(fresh, sig || "");
-    const last = mgrLastLinkSig(), lb = document.getElementById("asSigLast"); lb.style.display = last ? "" : "none";
+    const x = (data.adminStaff || []).find(y => y.id === asUi.edit), last = staffLastSig(x), lb = document.getElementById("asSigLast");
+    lb.style.display = last && last !== (x && x.sig) ? "" : "none";
+    if (x) lb.textContent = "↩️ استخدام آخر توقيع وصل من " + x.name;
   }
   function asOpen(editId) { showView("adminStaff"); asFormReset(); asRender(); if (editId) asEdit(editId); }
   function asCount() { const n = (data.adminStaff || []).length, t = n + " موظف"; ["adminStaffCount", "asPill"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; }); }
@@ -11858,7 +11869,7 @@ ${contentEl.innerHTML}
     const list = (data.adminStaff || []).slice().sort((a, b) => { const ia = AS_ROLES.indexOf(a.role), ib = AS_ROLES.indexOf(b.role); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     const miss = '<span style="color:#b42318;">غير مدخل</span>';
     document.getElementById("asList").innerHTML = list.length ? list.map(x => '<div class="as-item"><div class="as-h"><div><b>' + acEsc(x.name) + '</b><div class="as-role">' + acEsc(x.role || "—") + '</div></div><div class="as-acts"><button type="button" data-as-edit="' + x.id + '">✏️ تعديل</button><button type="button" data-as-del="' + x.id + '" style="color:#b42318;">🗑️</button></div></div>' +
-      '<div class="as-meta">السجل المدني: ' + (x.civil ? acEsc(x.civil) : miss) + " — الجوال: " + (x.phone ? acEsc(x.phone) : miss) + "</div></div>").join("") : '<div class="empty-state">لا يوجد موظفون بعد</div>';
+      '<div class="as-meta">السجل المدني: ' + (x.civil ? acEsc(x.civil) : miss) + " — الجوال: " + (x.phone ? acEsc(x.phone) : miss) + " — التوقيع المعتمد: " + (x.sig ? '<span style="color:#146c3a;">✍️ محفوظ</span>' : staffLastSig(x) ? '<span style="color:#9a6a00;">متاح من آخر رابط</span>' : miss) + "</div></div>").join("") : '<div class="empty-state">لا يوجد موظفون بعد</div>';
     asCount();
   }
   function asFormReset() {
@@ -11882,7 +11893,11 @@ ${contentEl.innerHTML}
   document.getElementById("asRole").addEventListener("change", e => document.getElementById("asRoleOtherL").style.display = e.target.value === "أخرى" ? "" : "none");
   document.getElementById("asCancel").addEventListener("click", asFormReset);
   document.getElementById("asSigClear").addEventListener("click", () => { if (asUi.pad) asUi.pad.clear(); asUi.sig = ""; });
-  document.getElementById("asSigLast").addEventListener("click", () => { const l = mgrLastLinkSig(); if (l) asSigInit(l); });
+  // يُحفظ مباشرة في بيانات الموظف، فلا يلزم تكراره إلا لتبديل التوقيع
+  document.getElementById("asSigLast").addEventListener("click", () => {
+    const x = (data.adminStaff || []).find(y => y.id === asUi.edit), l = staffLastSig(x); if (!x || !l) return;
+    x.sig = l; saveData(); try { docSigPreload([l]); } catch (e) {} asSigInit(l); asRender(); showToast("حُفظ التوقيع المعتمد لـ " + x.name);
+  });
   try { docSigPreload([mgrAutoSig()]); } catch (e) {}
   document.getElementById("asSave").addEventListener("click", () => {
     const name = document.getElementById("asName").value.trim(), rs = document.getElementById("asRole").value;
@@ -11931,6 +11946,11 @@ ${contentEl.innerHTML}
           n.acks = n.acks || {};
           snap.forEach(d => { const a = d.data(), t = byHash[a.h], at = toIsoAny(a.at) || "?";
             if (t && !n.acks[t]) n.acks[t] = at;
+            // آخر توقيع وصل من كل عضو في الهيئة الإدارية (لاستخدامه توقيعاً معتمداً)
+            if (t && a.signed && n.mode !== "visit" && typeof a.sig === "string" && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(a.sig) && (data.adminStaff || []).some(x => x.name === t)) {
+              if (!data.lastSigs || typeof data.lastSigs !== "object") data.lastSigs = {};
+              const L = data.lastSigs[t]; if (!L || at >= L.at) data.lastSigs[t] = { sig: a.sig, at };
+            }
             if (apprOwner[id]) { const [ar, P] = apprOwner[id]; if (!ar[P + "At"] || at >= ar[P + "At"]) { ar[P + "Reply"] = a.reply || ""; ar[P + "Signed"] = !!a.signed; ar[P + "Sig"] = typeof a.sig === "string" && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(a.sig) ? a.sig : ""; ar[P + "At"] = at; if (P === "mgr" && ar.ackId) { ar.approved = true; ar.approvedAt = Date.parse(at) || Date.now(); } } return; }
             const r = owner[id];
             if (r && (a.reply != null || a.signed != null) && (!r.replyAt || at >= r.replyAt)) { r.teacherReply = a.reply || ""; r.teacherSigned = !!a.signed; r.teacherSig = typeof a.sig === "string" && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(a.sig) ? a.sig : ""; r.replyAt = at; r.replyFrom = id; if (r.status === "permission" && String(a.reply || "").trim()) r.reason = String(a.reply).trim().slice(0, 300); }
@@ -15472,7 +15492,28 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const RM_KEY = "wakeel_remind_v1", RM_FIRED = "wakeel_remind_fired_v1";
   const RM_DEF = { on: false, pStart: true, pEnd: false, before: 5, lineup: true, lineupBefore: 10, recess: true, endDuty: true, replies: true, custom: true, sound: true, voice: true, voiceURI: "", male: true, wake: false, dutyBefore: 10, recessBefore: null, endBefore: null, pitch: null, rate: 0.9 };
   function rmCfg() { try { return Object.assign({}, RM_DEF, JSON.parse(localStorage.getItem(RM_KEY) || "{}")); } catch (e) { return Object.assign({}, RM_DEF); } }
-  function rmSetCfg(c) { localStorage.setItem(RM_KEY, JSON.stringify(c)); }
+  function rmSetCfg(c) { localStorage.setItem(RM_KEY, JSON.stringify(c)); if (pushOn()) pushSyncCfg(c); }
+  /* ===== الإشعارات من الخادم (Firebase Cloud Messaging): تصل والمنصة مغلقة ===== */
+  const PUSH_KEY = "wakeel_push_token_v1";
+  const pushOn = () => { try { return !!localStorage.getItem(PUSH_KEY); } catch (e) { return false; } };
+  const PUSH_FIELDS = ["on", "pStart", "pEnd", "before", "lineup", "lineupBefore", "recess", "endDuty", "dutyBefore", "recessBefore", "endBefore", "replies", "custom"];
+  function pushSyncCfg(c) { const o = {}; PUSH_FIELDS.forEach(k => o[k] = c[k]); if (JSON.stringify(o) !== JSON.stringify(data.pushCfg)) { data.pushCfg = o; saveData(); } }
+  async function pushEnable() {
+    const vapid = (data.pushVapid || "").trim();
+    if (!vapid) throw new Error("ألصق أولاً «مفتاح Web Push» من إعدادات Firebase");
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) throw new Error("هذا المتصفح لا يدعم الإشعارات");
+    if (!window.firebase || !firebase.apps || !firebase.apps.length) throw new Error("سجّل الدخول للسحابة أولاً");
+    if (Notification.permission !== "granted" && (await Notification.requestPermission()) !== "granted") throw new Error("لم يُسمح بالإشعارات — اسمح بها من إعدادات المتصفح");
+    if (!firebase.messaging) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"; sc.onload = res; sc.onerror = () => rej(new Error("تعذّر تحميل مكتبة الإشعارات")); document.head.appendChild(sc); });
+    const reg = await navigator.serviceWorker.ready;
+    const token = await firebase.messaging().getToken({ vapidKey: vapid, serviceWorkerRegistration: reg });
+    if (!token) throw new Error("تعذّر الحصول على رمز الجهاز");
+    const old = localStorage.getItem(PUSH_KEY), dev = (/android/i.test(navigator.userAgent) ? "أندرويد" : /iphone|ipad/i.test(navigator.userAgent) ? "آيفون" : "كمبيوتر") + " — " + new Date().toLocaleDateString("ar-SA");
+    data.pushTokens = (data.pushTokens || []).filter(x => x && x.t !== token && x.t !== old).concat([{ t: token, dev, at: Date.now() }]).slice(-6);
+    localStorage.setItem(PUSH_KEY, token);
+    const c = rmCfg(); c.on = true; localStorage.setItem(RM_KEY, JSON.stringify(c)); pushSyncCfg(c); saveData();
+  }
+  function pushDisable() { const t = localStorage.getItem(PUSH_KEY); data.pushTokens = (data.pushTokens || []).filter(x => x && x.t !== t); localStorage.removeItem(PUSH_KEY); saveData(); try { firebase.messaging && firebase.messaging().deleteToken().catch(() => {}); } catch (e) {} }
   function rmFired() { try { return JSON.parse(localStorage.getItem(RM_FIRED) || "{}"); } catch (e) { return {}; } }
   function rmMark(k) { const f = rmFired(), lim = Date.now() - 3 * 864e5; Object.keys(f).forEach(x => { if (f[x] < lim) delete f[x]; }); f[k] = Date.now(); localStorage.setItem(RM_FIRED, JSON.stringify(f)); }
   let rmAC = null;
@@ -15511,6 +15552,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (c.sound || (opt && opt.test)) rmBeep();
     if ((c.voice && !(opt && opt.noVoice)) || (opt && opt.test)) setTimeout(() => rmSpeak(title + (body ? "، " + body : "")), c.sound ? 800 : 0);
     if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (pushOn() && !(opt && opt.test)) return; // الإشعار يصل من الخادم
     const o = { body: body || "", icon: "icon-192.png", badge: "icon-192.png", tag: (opt && opt.tag) || ("rm" + Date.now()), lang: "ar", dir: "rtl", silent: false, vibrate: [200, 100, 200] };
     try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) { await reg.showNotification(title, o); return; } } catch (e) {}
     try { new Notification(title, o); } catch (e) {}
@@ -15583,6 +15625,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     rmM.innerHTML = '<div class="wem-box" style="max-width:560px;"><div class="wem-head"><div class="wem-top"><b>⏰ التذكيرات والتنبيهات الصوتية</b><button type="button" class="wem-x" data-rm-close aria-label="إغلاق">✕</button></div><div class="wem-info">تعمل والمنصة مفتوحة أو في الخلفية على هذا الجهاز. الإعدادات خاصة بكل جهاز.</div></div><div class="wem-body">' +
       '<label class="rm-main"><input type="checkbox" data-k="on"' + (c.on ? " checked" : "") + '><span>تشغيل التذكيرات على هذا الجهاز</span></label>' +
       '<div class="rm-perm">' + rmPermTxt() + ("Notification" in window && Notification.permission === "default" ? ' <button type="button" class="export-btn" id="rmPerm">السماح بالإشعارات</button>' : "") + "</div>" +
+      '<div class="rm-sec">🔔 إشعارات تصل والمنصة مغلقة (من الخادم)</div>' +
+      (pushOn() ? '<div class="rm-next" style="background:#e8f6ee; color:#146c3a;">✅ مفعّلة على هذا الجهاز — تصل التذكيرات وردود الروابط حتى لو أُغلقت المنصة.</div><div class="vp-btns"><button type="button" class="export-btn" id="pushTest">📨 إرسال إشعار تجريبي من الخادم</button><button type="button" class="export-btn" id="pushOff">إيقاف على هذا الجهاز</button></div>'
+        : '<label class="rm-num" style="display:block;">مفتاح Web Push (من Firebase ← إعدادات المشروع ← Cloud Messaging)<input type="text" id="pushVapid" dir="ltr" style="width:100%; font-size:12px;" placeholder="BEl..." value="' + acEsc(data.pushVapid || "") + '"></label><button type="button" class="export-btn" id="pushOnBtn">🔔 تفعيل الإشعارات على هذا الجهاز</button>') +
+      '<div id="pushMsg" style="font-size:12px; color:#556; margin-top:4px;">' + ((data.pushTokens || []).length ? "الأجهزة المسجلة: " + data.pushTokens.map(x => acEsc(x.dev || "جهاز")).join("، ") : "") + "</div>" +
       ck("wake", "🔆 إبقاء الشاشة تعمل والمنصة مفتوحة (حتى لا يوقفها الجوال)") + '<div class="rm-next" style="background:#eef6f4; color:#174a59;">في الجوال: التذكير يصل في وقته فقط والمنصة ظاهرة على الشاشة. إن كانت في الخلفية أو الشاشة مقفلة يوقفها الجوال، ويصل التذكير «فائتًا» عند فتحها (خلال 15 دقيقة). على الكمبيوتر يكفي أن تبقى الصفحة مفتوحة.</div>' +
       '<div class="rm-sec">الصوت</div>' + ck("sound", "🔔 نغمة تنبيه") + ck("voice", "🗣️ صوت منطوق بالعربي") +
       '<div class="rm-voice"><label>نوع الصوت<select id="rmMale" class="select-styled"><option value="1"' + (c.male ? " selected" : "") + '>👨 رجل</option><option value="0"' + (!c.male ? " selected" : "") + '>👩 امرأة</option></select></label>' +
@@ -15619,6 +15665,11 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     pr.oninput = pvT; pr.onchange = () => { const c2 = rmCfg(); c2.pitch = Number(pr.value); rmSetCfg(c2); rmSpeak("بعد خمس دقائق تبدأ الحصة الثالثة"); };
     document.getElementById("rmRate").onchange = e => { const c2 = rmCfg(); c2.rate = Number(e.target.value); rmSetCfg(c2); rmSpeak("بعد خمس دقائق تبدأ الحصة الثالثة"); };
     const pb = document.getElementById("rmPerm"); if (pb) pb.onclick = () => Notification.requestPermission().then(rmRender);
+    const pvk = document.getElementById("pushVapid"); if (pvk) pvk.onchange = () => { data.pushVapid = pvk.value.trim(); saveData(); };
+    const pon = document.getElementById("pushOnBtn"); if (pon) pon.onclick = async () => { const m = document.getElementById("pushMsg"); if (pvk) data.pushVapid = pvk.value.trim(); pon.disabled = true; m.textContent = "جارٍ التفعيل…";
+      try { await pushEnable(); showToast("تم تفعيل الإشعارات على هذا الجهاز"); rmRender(); } catch (e) { pon.disabled = false; m.style.color = "#b3261e"; m.textContent = "⚠️ " + ((e && e.message) || e); } };
+    const pof = document.getElementById("pushOff"); if (pof) pof.onclick = () => { pushDisable(); showToast("أُوقفت إشعارات الخادم على هذا الجهاز"); rmRender(); };
+    const pts = document.getElementById("pushTest"); if (pts) pts.onclick = () => { data.pushTest = { id: Date.now().toString(36), at: Date.now() }; saveData(); showToast("سيصل الإشعار التجريبي خلال دقيقة — جرّب إغلاق المنصة الآن"); };
     document.getElementById("rmTest").onclick = () => { rmAudio(); rmNotify("تجربة: بعد 5 دقائق تبدأ الحصة الثالثة", "هكذا سيظهر التذكير ويُسمع", { test: true, tag: "test" }); };
     document.getElementById("rmAdd").onclick = () => {
       const text = document.getElementById("rmText").value.trim(), date = document.getElementById("rmDate").value, time = document.getElementById("rmTime").value;
@@ -15677,7 +15728,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-09-10";
+window.APP_BUILD = "2026-12-12-02";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
