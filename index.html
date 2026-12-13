@@ -324,6 +324,7 @@
   .tile.duty-manage .tile-icon { background: var(--board-6); }
   .tile.coverage .tile-icon { background: var(--board-7); }
   .tile.admin-staff .tile-icon { background: var(--board-3); }
+  .tile.attend .tile-icon { background: var(--board-6); }
   .as-form { display: flex; flex-direction: column; gap: 7px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px; margin-bottom: 12px; }
   .as-form label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 700; color: #174a59; }
   .as-form input, .as-form select { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
@@ -1268,6 +1269,7 @@
       <button data-go="hud"><span class="qi" style="--c:#1F6F8B">🕘</span>محضر حضوري</button>
       <button data-go="erec"><span class="qi" style="--c:#1F6F8B">🗂️</span>السجلات الإلكترونية</button>
       <button data-go="remind"><span class="qi" style="--c:#d97706">⏰</span>التذكيرات والتنبيهات الصوتية</button>
+      <button data-go="attend"><span class="qi" style="--c:#146c3a">🧾</span>تحضير المعلمين</button>
       <button id="pwaInstall" type="button"><span class="qi" style="--c:#174a59">📲</span>تثبيت التطبيق</button>
       <button id="appUpdateBtn" type="button" onclick="window.__forceUpdate && window.__forceUpdate()"><span class="qi" style="--c:#2f8c5a">🔄</span>تحديث التطبيق</button>
       <div class="qnav-ver" id="appVer"></div>
@@ -1340,6 +1342,14 @@
         </div>
         <h2>إدارة المناوبين</h2>
         <div class="count">تعيين المؤهلين للمناوبة</div>
+      </button>
+
+      <button class="tile attend" id="openAttend">
+        <div class="tile-icon">
+          <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12.5l2 2 4-4"/><path d="M8 17h5"/></svg>
+        </div>
+        <h2>تحضير المعلمين</h2>
+        <div class="count" id="attendCount">رابط خاص لكل معلم</div>
       </button>
 
       <button class="tile coverage" id="openCoverage">
@@ -3229,6 +3239,7 @@
   fetch(base + "notices/" + encodeURIComponent(id) + "?key=" + cfg.apiKey).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(doc => {
     const f = doc.fields || {};
     const title = (f.title || {}).stringValue || "إشعار";
+    const attend = !!(f.attend || {}).booleanValue, attSig = attend && !!(f.needSig || {}).booleanValue;
     const body = (f.body || {}).stringValue || "";
     const date = (f.dateText || {}).stringValue || "";
     const hashes = ((f.hashes || {}).mapValue || {}).fields || {};
@@ -3312,11 +3323,11 @@
           '<div class="ack-choice"><button id="ackYes" class="yes"><span class="chk">☐</span> ✅ موافق <small>(موقّع)</small></button>' +
           '<button id="ackNo" class="no"><span class="chk">☐</span> ❌ غير موافق <small>(أرفض التوقيع)</small></button></div>' +
           '<div class="ack-msg" id="ackMsg"></div><button id="ackBtn" hidden></button></div>'
-        : '<div class="ack-form"><label for="ackCivil">' + (mode === "sign" ? ((f.sigOnly || {}).booleanValue ? "أدخل رقم السجل المدني ثم وقّع واضغط «تم العلم والتوقيع»" : "أدخل رقم السجل المدني ثم اختر «تم العلم والتوقيع» أو «تم العلم — بدون توقيع»") : "أدخل رقم السجل المدني لتأكيد اطلاعك على الإشعار") + '</label>' +
+        : '<div class="ack-form"><label for="ackCivil">' + (attend ? "أدخل رقم السجل المدني" + (attSig ? " ثم وقّع" : "") + " واضغط «تسجيل حضوري»" : mode === "sign" ? ((f.sigOnly || {}).booleanValue ? "أدخل رقم السجل المدني ثم وقّع واضغط «تم العلم والتوقيع»" : "أدخل رقم السجل المدني ثم اختر «تم العلم والتوقيع» أو «تم العلم — بدون توقيع»") : "أدخل رقم السجل المدني لتأكيد اطلاعك على الإشعار") + '</label>' +
           '<input id="ackCivil" type="text" inputmode="numeric" maxlength="10" placeholder="رقم السجل المدني" autocomplete="off">' +
           (mode === "sign" && askLabel ? '<label for="ackAsk">' + esc(askLabel) + '</label><textarea id="ackAsk" rows="3" maxlength="300" placeholder="اكتب السبب هنا…"></textarea>' : "") +
-          (mode === "sign" ? '<div class="ack-pad"><div class="ack-pad-h">✍️ التوقيع — وقّع بإصبعك داخل المربع</div><canvas id="ackPad"></canvas><button type="button" id="ackPadClear" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' : "") +
-          '<button id="ackBtn">' + (mode === "sign" ? "✍️ تم العلم والتوقيع" : "✅ أؤكد اطلاعي على الإشعار") + '</button>' +
+          (mode === "sign" && (!attend || attSig) ? '<div class="ack-pad"><div class="ack-pad-h">✍️ التوقيع — وقّع بإصبعك داخل المربع</div><canvas id="ackPad"></canvas><button type="button" id="ackPadClear" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' : "") +
+          '<button id="ackBtn">' + (attend ? "✅ تسجيل حضوري" : mode === "sign" ? "✍️ تم العلم والتوقيع" : "✅ أؤكد اطلاعي على الإشعار") + '</button>' +
           (mode === "sign" ? '<button id="ackBtnNo" class="ack-no-sign"' + ((f.sigOnly || {}).booleanValue ? ' style="display:none"' : "") + '>👁️ تم العلم — بدون توقيع</button>' : "") +
           '<div class="ack-msg" id="ackMsg"></div></div>') +
       '<div class="ack-note">لا يُحفظ رقم السجل المدني في هذه الصفحة، ويُستخدم فقط للتحقق.</div></div>';
@@ -3520,6 +3531,8 @@
           if (!hashes[h]) { msg("رقم السجل المدني غير مسجل لهذا التنبيه — تأكد من الرقم أو راجع إدارة المدرسة"); b1.disabled = b2.disabled = false; return; }
           const sig = signed && pad ? pad.data() : "";
           const res = await postAck(h, Object.assign({ signed: { booleanValue: signed } }, sig ? { sig: { stringValue: sig } } : {}, ask ? { reply: { stringValue: ask } } : {}));
+          if (res.ok && attend) { if (pad) pad.lock(); const tm = new Date().toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" }); msg("شكراً " + (hashes[h].stringValue || "") + " — تم تسجيل حضورك ✓ " + tm, true); setTimeout(() => ackDone("شكراً " + (hashes[h].stringValue || "") + " — تم تسجيل حضورك ✓ الساعة " + tm), 900); return; }
+          if (res.status === 409 && attend) { msg("سبق تسجيل حضورك ✓", true); return; }
           if (res.ok) { if (pad) pad.lock(); if (askEl) askEl.disabled = true; msg("شكراً " + (hashes[h].stringValue || "") + " — تم تسجيل: " + (signed ? "تم العلم والتوقيع ✓" : "تم العلم ولم يوقّع"), signed); setTimeout(() => ackDone("شكراً " + (hashes[h].stringValue || "") + " — " + (signed ? "تم العلم والتوقيع ✓" : "تم العلم")), 900); document.getElementById("ackCivil").disabled = true; return; }
           if (res.status === 409) { msg("سبق تسجيل ردّك على هذا التنبيه", true); return; }
           msg(res.status === 403 ? "تعذر التسجيل (403) — أبلغ إدارة المدرسة" : "تعذر التسجيل (" + res.status + ") — حاول لاحقاً");
@@ -3798,6 +3811,7 @@
     if (!out.pushCfg || typeof out.pushCfg !== "object") out.pushCfg = null;
     if (typeof out.pushVapid !== "string") out.pushVapid = "";
     if (!out.lastSigs || typeof out.lastSigs !== "object") out.lastSigs = {};
+    if (!Array.isArray(out.attendSessions)) out.attendSessions = [];
     if (!Array.isArray(out.customMinutes)) out.customMinutes = [];
     if (!Array.isArray(out.officialInq)) out.officialInq = [];
     if (!Array.isArray(out.officialAlerts)) out.officialAlerts = [];
@@ -11929,14 +11943,14 @@ ${contentEl.innerHTML}
     const ids = new Set();
     const permRecs = (data.workAttendance || []).filter(r => r.status === "permission" && (r.ackId || r.ackIds));
     const permRecs2 = (data.workAttendance || []).filter(r => r.status === "permission" && (r.apprAckId || r.apprAckIds || r.mgrAckId || r.mgrAckIds));
-    [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || []), ...(data.visitPlans || []).flatMap(p => p.links || []), ...(data.customMinutes || []).flatMap(m => m.links || [])].forEach(r => { linkIds(r).forEach(i => ids.add(i)); apprAllIds(r).forEach(i => ids.add(i)); });
+    [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || []), ...(data.visitPlans || []).flatMap(p => p.links || []), ...(data.customMinutes || []).flatMap(m => m.links || []), ...(data.attendSessions || []).flatMap(x => x.links || [])].forEach(r => { linkIds(r).forEach(i => ids.add(i)); apprAllIds(r).forEach(i => ids.add(i)); });
     if (!ids.size) return;
     linkSyncBusy = true;
     let fail = null;
     try {
       const owner = {};
       const apprOwner = {};
-      [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || []), ...(data.visitPlans || []).flatMap(p => p.links || []), ...(data.customMinutes || []).flatMap(m => m.links || [])].forEach(r => { linkIds(r).forEach(i => owner[i] = r); apprIds(r, "dep").forEach(i => apprOwner[i] = [r, "appr"]); apprIds(r, "mgr").forEach(i => apprOwner[i] = [r, "mgr"]); });
+      [...(data.officialInq || []), ...(data.officialAlerts || []), ...permRecs, ...permRecs2, ...(data.taklifs || []), ...(data.hudForms || []), ...(data.classVisits || []), ...(data.visitPlans || []).flatMap(p => p.links || []), ...(data.customMinutes || []).flatMap(m => m.links || []), ...(data.attendSessions || []).flatMap(x => x.links || [])].forEach(r => { linkIds(r).forEach(i => owner[i] = r); apprIds(r, "dep").forEach(i => apprOwner[i] = [r, "appr"]); apprIds(r, "mgr").forEach(i => apprOwner[i] = [r, "mgr"]); });
       for (const id of ids) {
         let n = (data.notices || []).find(x => x.id === id);
         if (!n) continue;
@@ -12775,6 +12789,107 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       saveData(); mnLinksOpen(c);
       go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + greet + "\n\n" + (kind === "t" ? "نأمل الاطلاع على «" + c.title + "» والتوقيع عبر الرابط:" : "نأمل الاطلاع على «" + c.title + "» واعتماده بالتوقيع عبر الرابط:") + "\n" + ackBaseUrl() + "?ack=" + id));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
+  }
+  /* ===== تحضير المعلمين: جلسة (اجتماع…) ورابط خاص لكل معلم لتسجيل حضوره ===== */
+  const atM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "atModal"; m.hidden = true; document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-at-close]")) { m.hidden = true; document.body.classList.remove("wem-on"); } }); return m; })();
+  const atUi = { cur: null, sel: null };
+  const atList = () => (Array.isArray(data.attendSessions) ? data.attendSessions : (data.attendSessions = []));
+  const atLink = (s, who) => (s.links || []).filter(l => l.who === who).slice(-1)[0] || null;
+  const atWhen = d => { const p = wpDateParts(d || todayISODate()); return (p.dayName || "") + " " + p.hijri + " — " + String(d || "").split("-").reverse().join("/") + " م"; };
+  const atTime = iso => { try { const d = new Date(iso); return isNaN(d) ? "" : rmFmt(d.getHours() * 60 + d.getMinutes()); } catch (e) { return ""; } };
+  document.getElementById("openAttend").addEventListener("click", () => atOpen());
+  setTimeout(() => { if (atList().length) atCount(); }, 0);
+  function atCount() { const el = document.getElementById("attendCount"); if (el) el.textContent = atList().length + " جلسة تحضير"; }
+  function atOpen(id) { atUi.cur = id || null; atRender(); atM.hidden = false; document.body.classList.add("wem-on"); }
+  function atRender() {
+    const s = atList().find(x => x.id === atUi.cur);
+    if (s) return atRenderSession(s);
+    const teachers = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
+    if (!atUi.sel) atUi.sel = new Set(teachers);
+    const civ = data.teacherCivil || {};
+    const arc = atList().slice().sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+    atM.innerHTML = '<div class="wem-box" style="max-width:640px;"><div class="wem-head"><div class="wem-top"><b>🧾 تحضير المعلمين</b><button type="button" class="wem-x" data-at-close>✕</button></div></div><div class="wem-body">' +
+      '<div class="rm-sec">➕ جلسة تحضير جديدة</div>' +
+      '<label class="rm-num" style="display:block;">العنوان<input type="text" id="atTitle" maxlength="80" style="width:100%;" value="حضور اجتماع"></label>' +
+      '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:end;"><label class="rm-num">التاريخ<input type="date" id="atDate" value="' + todayISODate() + '"></label><label class="rm-num">الوقت (اختياري)<input type="time" id="atTimeIn"></label>' +
+      '<label style="display:flex; gap:6px; align-items:center; font-weight:700;"><input type="checkbox" id="atSig" checked> طلب التوقيع</label></div>' +
+      '<div id="atWhenTxt" style="font-size:13px; color:#174a59; font-weight:700; margin:4px 0;">' + acEsc(atWhen(todayISODate())) + '</div>' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;"><b>المعلمون (' + atUi.sel.size + ' / ' + teachers.length + ')</b><span><button type="button" class="export-btn" id="atAll">تحديد الكل</button> <button type="button" class="export-btn" id="atNone">إلغاء الكل</button></span></div>' +
+      '<div class="roster-chips" id="atChips" style="max-height:220px; overflow:auto; margin-top:6px;">' + teachers.map(t => '<button type="button" class="chip' + (atUi.sel.has(t) ? " on" : "") + '" data-at-t="' + acEsc(t) + '" style="' + (atUi.sel.has(t) ? "background:#174a59; color:#fff;" : "") + '">' + acEsc(t) + (/^\d{10}$/.test(civ[t] || "") ? "" : " ⚠️") + "</button>").join("") + "</div>" +
+      '<div style="font-size:12px; color:#667; margin-top:4px;">⚠️ = لا يوجد سجل مدني محفوظ للمعلم، فلا يمكن إنشاء رابط له.</div>' +
+      '<div class="vp-btns" style="margin-top:8px;"><button type="button" class="export-btn" id="atCreate" style="background:#174a59; color:#fff;">🔗 إنشاء روابط التحضير</button></div><div id="atMsg" style="font-size:13px; margin-top:4px;"></div>' +
+      '<div class="rm-sec" style="margin-top:14px;">📁 جلسات التحضير السابقة</div>' +
+      (arc.length ? arc.map(x => { const L = x.links || [], n = L.filter(l => l.replyAt).length; return '<button type="button" class="as-item" data-at-open="' + x.id + '" style="display:block; width:100%; text-align:right; cursor:pointer;"><b>' + acEsc(x.title) + '</b><div class="as-meta">' + acEsc(atWhen(x.date)) + (x.time ? " — " + acEsc(rmFmt(rmHM(x.time))) : "") + ' — الحضور: <b style="color:#146c3a;">' + n + "</b> / " + L.length + "</div></button>"; }).join("") : '<div class="empty-state">لا توجد جلسات بعد</div>') +
+      "</div></div>";
+    const dt = document.getElementById("atDate"); dt.onchange = () => { document.getElementById("atWhenTxt").textContent = atWhen(dt.value); };
+    document.getElementById("atAll").onclick = () => { atUi.sel = new Set(teachers); atRender(); };
+    document.getElementById("atNone").onclick = () => { atUi.sel = new Set(); atRender(); };
+    document.getElementById("atChips").onclick = e => { const b = e.target.closest("[data-at-t]"); if (!b) return; const t = b.dataset.atT; atUi.sel.has(t) ? atUi.sel.delete(t) : atUi.sel.add(t); const keep = { title: document.getElementById("atTitle").value, date: dt.value, time: document.getElementById("atTimeIn").value, sig: document.getElementById("atSig").checked }; atRender(); document.getElementById("atTitle").value = keep.title; document.getElementById("atDate").value = keep.date; document.getElementById("atTimeIn").value = keep.time; document.getElementById("atSig").checked = keep.sig; document.getElementById("atWhenTxt").textContent = atWhen(keep.date); };
+    atM.querySelectorAll("[data-at-open]").forEach(b => b.onclick = () => { atUi.cur = b.dataset.atOpen; atRender(); });
+    document.getElementById("atCreate").onclick = atCreate;
+  }
+  async function atCreate() {
+    const msgEl = document.getElementById("atMsg"), title = document.getElementById("atTitle").value.trim(), date = document.getElementById("atDate").value, time = document.getElementById("atTimeIn").value, needSig = document.getElementById("atSig").checked;
+    const err = t => { msgEl.style.color = "#b3261e"; msgEl.textContent = "⚠️ " + t; };
+    if (!title) return err("اكتب عنوان الجلسة");
+    if (!date) return err("اختر التاريخ");
+    if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) return err("إنشاء الروابط يحتاج الاتصال بالسحابة وتسجيل الدخول");
+    const civ = data.teacherCivil || {}, who = [...atUi.sel].filter(t => data.teachers.includes(t));
+    const ok = who.filter(t => /^\d{10}$/.test(civ[t] || "")), skip = who.filter(t => !ok.includes(t));
+    if (!ok.length) return err("لا يوجد معلم محدد له سجل مدني");
+    const btn = document.getElementById("atCreate"); btn.disabled = true; msgEl.style.color = "#174a59"; msgEl.textContent = "جارٍ إنشاء " + ok.length + " رابط…";
+    const sid = "at" + Date.now().toString(36), s = { id: sid, title, date, time, needSig, createdAt: Date.now(), links: [], skipped: skip };
+    try {
+      const whenTxt = atWhen(date) + (time ? " — الساعة " + rmFmt(rmHM(time)) : "");
+      await Promise.all(ok.map(async t => {
+        const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6), hh = await ackHash(civ[t], id);
+        const body = "المكرم المعلم / " + tFull(t) + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nنأمل تسجيل حضورك في: " + title + "\n" + whenTxt;
+        await window.__fbdb.collection("notices").doc(id).set({ title, body, dateText: whenTxt, hashes: { [hh]: t }, createdAt: new Date().toISOString(), mode: "sign", attend: true, needSig, sigOnly: true });
+        if (!Array.isArray(data.notices)) data.notices = [];
+        data.notices.unshift({ id, title, date: todayISODate(), createdAt: Date.now(), recipients: { [t]: hh }, acks: {}, single: true, src: "attend" });
+        s.links.push({ id: "al" + id, kind: "t", who: t, ackId: id, ackIds: [id], createdAt: Date.now(), sentAt: 0 });
+      }));
+      s.links.sort((a, b) => a.who.localeCompare(b.who, "ar"));
+      atList().push(s); saveData(); atCount(); atUi.cur = sid; atUi.sel = null; atRender();
+      showToast("تم إنشاء " + ok.length + " رابط" + (skip.length ? " — تُرك " + skip.length + " بلا سجل مدني" : ""));
+    } catch (e) { console.error(e); btn.disabled = false; err("تعذر إنشاء الروابط — تحقق من الاتصال"); if (s.links.length) { atList().push(s); saveData(); } }
+  }
+  function atWa(s, l) {
+    const phone = (data.teacherPhones || {})[l.who];
+    const url = ackBaseUrl() + "?ack=" + l.ackId;
+    const txt = "السلام عليكم ورحمة الله وبركاته\nالمكرم المعلم / " + tFull(l.who) + "\n\nنأمل تسجيل حضورك في «" + s.title + "» " + atWhen(s.date) + (s.time ? " الساعة " + rmFmt(rmHM(s.time)) : "") + " عبر الرابط الخاص بك:\n" + url;
+    l.sentAt = Date.now(); saveData();
+    openExternalLink(phone ? "https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent(txt) : "https://wa.me/?text=" + encodeURIComponent(txt));
+    if (!phone) showToast("لا يوجد رقم جوال لـ " + l.who + " — اختر المحادثة من واتساب");
+  }
+  function atRenderSession(s) {
+    const L = s.links || [], here = L.filter(l => l.replyAt), sent = L.filter(l => l.sentAt);
+    const sig = l => l.teacherSig ? '<img src="' + l.teacherSig + '" alt="توقيع" style="height:30px; max-width:90px;">' : "";
+    atM.innerHTML = '<div class="wem-box" style="max-width:700px;"><div class="wem-head"><div class="wem-top"><b>🧾 ' + acEsc(s.title) + '</b><button type="button" class="wem-x" data-at-close>✕</button></div>' +
+      '<div style="font-size:13px; color:#556;">' + acEsc(atWhen(s.date)) + (s.time ? " — الساعة " + acEsc(rmFmt(rmHM(s.time))) : "") + '</div></div><div class="wem-body">' +
+      '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"><span class="rm-next" style="background:#e8f6ee; color:#146c3a;">✅ حضر: ' + here.length + '</span><span class="rm-next" style="background:#fff4e0; color:#8a5300;">⏳ لم يسجّل: ' + (L.length - here.length) + '</span><span class="rm-next">📤 أُرسل: ' + sent.length + " / " + L.length + "</span></div>" +
+      '<div class="vp-btns"><button type="button" class="export-btn" id="atNext" style="background:#128c7e; color:#fff;">📤 إرسال للتالي عبر واتساب</button><button type="button" class="export-btn" id="atSync">🔄 تحديث الحضور</button><button type="button" class="export-btn" id="atPrint">🖨️ طباعة كشف الحضور</button><button type="button" class="export-btn" id="atBack">↩️ الجلسات</button></div>' +
+      '<div class="tbl-wrap" style="margin-top:8px;"><table class="ts-table" style="width:100%;"><thead><tr><th>م</th><th>المعلم</th><th>الحضور</th><th>التوقيع</th><th>الرابط</th></tr></thead><tbody>' +
+      L.map((l, i) => '<tr><td>' + (i + 1) + '</td><td style="text-align:right;">' + acEsc(l.who) + '</td><td>' + (l.replyAt ? '<b style="color:#146c3a;">✅ ' + acEsc(atTime(l.replyAt)) + "</b>" : '<span style="color:#8a5300;">⏳</span>') + "</td><td>" + sig(l) + '</td><td style="white-space:nowrap;"><button type="button" class="export-btn" data-at-wa="' + l.ackId + '" title="إرسال عبر واتساب">' + (l.sentAt ? "↻ 📤" : "📤") + '</button> <button type="button" class="export-btn" data-at-copy="' + l.ackId + '" title="نسخ الرابط">📋</button></td></tr>').join("") +
+      "</tbody></table></div>" +
+      (s.skipped && s.skipped.length ? '<div style="font-size:12px; color:#9a2f23; margin-top:6px;">بلا رابط (لا يوجد سجل مدني): ' + s.skipped.map(acEsc).join("، ") + "</div>" : "") +
+      '<div class="vp-btns" style="margin-top:12px;"><button type="button" class="export-btn" id="atDel" style="color:#b42318;">🗑️ حذف الجلسة</button></div></div></div>';
+    document.getElementById("atBack").onclick = () => { atUi.cur = null; atRender(); };
+    document.getElementById("atSync").onclick = () => Promise.resolve(linkSyncAll(false)).then(() => { if (!atM.hidden) atRender(); showToast("تم تحديث الحضور"); });
+    document.getElementById("atPrint").onclick = () => atPrint(s);
+    document.getElementById("atNext").onclick = () => { const l = L.find(x => !x.sentAt && !x.replyAt); if (!l) { showToast("أُرسلت الروابط لجميع المعلمين ✓"); return; } atWa(s, l); atRender(); };
+    atM.querySelectorAll("[data-at-wa]").forEach(b => b.onclick = () => { const l = L.find(x => x.ackId === b.dataset.atWa); if (l) { atWa(s, l); atRender(); } });
+    atM.querySelectorAll("[data-at-copy]").forEach(b => b.onclick = () => { const u = ackBaseUrl() + "?ack=" + b.dataset.atCopy; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); });
+    const del = document.getElementById("atDel"); del.onclick = () => { if (del.dataset.c !== "1") { del.dataset.c = "1"; del.textContent = "⚠️ اضغط مرة أخرى لتأكيد الحذف"; return; } data.attendSessions = atList().filter(x => x.id !== s.id); saveData(); atCount(); atUi.cur = null; atRender(); };
+  }
+  function atPrint(s) {
+    const L = s.links || [];
+    const rows = L.map((l, i) => '<tr><td>' + (i + 1) + '</td><td style="text-align:right; padding-right:8px;">' + wpEsc(tFull(l.who)) + "</td><td>" + (l.replyAt ? wpEsc(atTime(l.replyAt)) : "") + "</td><td style=\"height:34px;\">" + (l.teacherSig ? '<img src="' + l.teacherSig + '" alt="توقيع" style="height:30px; max-width:120px;">' : l.replyAt ? "✓" : "") + "</td></tr>").join("");
+    const inner = '<div style="text-align:center; font-weight:700; margin:-4px 0 8px;">' + wpEsc(atWhen(s.date)) + (s.time ? " — الساعة " + wpEsc(rmFmt(rmHM(s.time))) : "") + " — الحضور: " + L.filter(l => l.replyAt).length + " / " + L.length + "</div>" +
+      '<table style="width:100%; border-collapse:collapse;" border="1" cellpadding="4"><thead><tr><th style="width:6%;">م</th><th>اسم المعلم</th><th style="width:16%;">وقت الحضور</th><th style="width:26%;">التوقيع</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      schedSigsHTML().replace('class="sigs"', 'class="sigs" style="display:flex; justify-content:space-between; padding:16px 30px 0; font-weight:700; text-align:center; line-height:1.9;"');
+    wpOpenDoc(wpShellDoc("كشف " + s.title, wpGenericPage("كشف " + s.title, inner, s.date), { fitOnePage: L.length <= 30 }), "كشف_حضور_" + s.date);
   }
   function mnDocSpec(c) {
     const cols = c.cols.filter(x => x.type), blocks = [];
@@ -14197,6 +14312,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       else if (go === "ack") ackOpenView();
       else if (go === "taklif") tkOpen();
       else if (go === "remind") rmOpen();
+      else if (go === "attend") atOpen();
       else if (go === "hud") hudOpen();
       else if (go === "inq") document.getElementById("openInquiries").click();
       else if (go === "alert") alOpen();
@@ -15728,7 +15844,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-12-02";
+window.APP_BUILD = "2026-12-13-01";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
