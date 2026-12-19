@@ -12435,7 +12435,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     segTitle: { status: "جميع المعلمين", prepNo: "غير المحضّرين أو التحضير الناقص" },
     cols: [C_DAY, C_DATE, C_GREG, C_T, ["الحصص والتحضير", r => trkLessonsText(r) || "—"], ["التحضير", r => trkLab(TRK_PREP, r.prep) || "—", { pc: "prep" }]],
     rows: seg => trkDays().flatMap(d => trkTeachersOf(d).map(t => ({ date: d, day: dayNameFromDate(d), teacher: t, prep: trkStatus(t, d) }))).filter(r => seg === "prepNo" ? r.prep !== "done" : true) };
-  ER_SRC.examWork = { t: "سجل أعمال الاختبارات", from: "تكاليف الاختبارات",
+  ER_SRC.examWork = { t: "سجل أعمال الاختبارات", from: "تكاليف الاختبارات", forms: 1, segs: [["prep", "📝 تكاليف إعداد الأسئلة"], ["comm", "🏫 لجان الاختبارات"], ["proc", "👁️ الملاحظون"], ["works", "👥 لجان أعمال الاختبارات"], ["all", "📚 الكل"]],
     cols: [C_DAY, C_DATE, C_GREG, C_T, ["المواد", r => ((r.exam && r.exam.rows) || []).map(x => x.subject).filter(Boolean).join("، ") || "—"], ["الصفوف", r => [...new Set(((r.exam && r.exam.rows) || []).map(x => x.grade).filter(Boolean))].join("، ") || "—"], ["الفصل / الدور", r => r.exam ? r.exam.term + " / " + exRoundsTxt(r.exam) : "—"], ["توقيع المعلم", r => r.teacherSig ? "✅ وقّع" : linkIds(r).length ? "⏳ أُرسل الرابط" : "لم يُرسل"]],
     rows: () => exList().map(r => Object.assign({ tset: [r.teacher] }, r)) };
   ER_SRC.tdata = { t: "سجل بيانات المعلمين", from: "ملف مرفوع", file: 1, cols: [], rows: () => [] };
@@ -13381,6 +13381,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (S.dutyPages) { erDutyRender(); return; }
     if (S.folders) { erInqRender(); return; }
     if (S.byTeacher) { erTeachRender(); return; }
+    if (S.forms) { erExamFormsRender(); return; }
     const secs = erSections(), multi = secs.length > 1, groups = erByDay(secs);
     const box = document.getElementById("erSrcTable");
     if (!secs.some(x => x.rows.length)) { box.innerHTML = '<div class="empty-state">لا توجد سجلات مطابقة في ' + acEsc(S.from) + "</div>"; return; }
@@ -13695,11 +13696,71 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     saveFile("سجل_المسائلات.xlsx", XLSX.write(wb, { bookType: "xlsx", type: "array" }));
     showToast("✅ تم تصدير Excel — ورقة لكل معلم");
   }
+  /* ===== سجل أعمال الاختبارات: الاستمارات كاملة بتواقيعها، مرتبة حسب التاريخ ===== */
+  function erExamFormRows() {
+    const tf = document.getElementById("erTeacher").value; let f = document.getElementById("erFrom").value, t = document.getElementById("erTo").value; if (f && t && t < f) [f, t] = [t, f];
+    return exList().filter(r => (!tf || r.teacher === tf) && (!f || r.date >= f) && (!t || r.date <= t)).sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.createdAt || 0) - (b.createdAt || 0));
+  }
+  let erExSyncAt = 0;
+  // أقسام السجل: لكل قسم ورقة فاصلة تسبقه
+  const EX_SECS = [
+    { k: "prep", icon: "📝", t: "تكاليف إعداد أسئلة الاختبارات", rows: () => erExamFormRows() },
+    { k: "comm", icon: "🏫", t: "لجان الاختبارات", rows: () => [] },
+    { k: "proc", icon: "👁️", t: "الملاحظون", rows: () => [] },
+    { k: "works", icon: "👥", t: "لجان أعمال الاختبارات", rows: () => [] }
+  ];
+  const exSecsSel = () => EX_SECS.filter(x => erSeg === "all" || !erSeg || x.k === erSeg);
+  function exDividerPage(sec, n) {
+    const yr = (erExamFormRows()[0] && erExamFormRows()[0].exam && erExamFormRows()[0].exam.year) || exHijriYear();
+    return `<section class="page gen">${wpBandHTML()}<div style="min-height:760px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+      <div style="border:3px double #174a59; border-radius:18px; padding:50px 30px; width:84%;">
+        <div style="font-size:58px; line-height:1.2;">${sec.icon}</div>
+        <div style="font-size:16px; color:#555; margin-top:10px;">سجل أعمال الاختبارات</div>
+        <div style="font-size:36px; font-weight:800; color:#174a59; margin:16px 0 12px; line-height:1.5;">${wpEsc(sec.t)}</div>
+        <div style="font-size:17px;">العام الدراسي ${wpEsc(yr)}هـ</div>
+        <div style="font-size:15px; color:#8a5200; font-weight:700; margin-top:14px;">${n ? "عدد الاستمارات: " + n : "لا توجد استمارات في هذا القسم"}</div>
+      </div></div></section>`;
+  }
+  function exFormFrame(host, html) {
+    const fr = document.createElement("iframe"); fr.className = "er-intro-paper"; fr.setAttribute("title", "استمارة"); fr.style.width = "100%"; fr.style.border = "1px solid #d6e2df"; fr.style.borderRadius = "10px"; fr.style.background = "#fff";
+    fr.srcdoc = wpShellDoc(EX_TITLE, html, { autoPrint: false });
+    fr.onload = () => { try { const d = fr.contentDocument; d.querySelectorAll(".bar, .no-print").forEach(x => x.style.display = "none"); d.body.style.minWidth = "800px"; d.body.style.margin = "0";
+      const w = Math.max(800, d.documentElement.scrollWidth), cw = fr.clientWidth || host.clientWidth, z = Math.min(1, (cw - 2) / w); d.body.style.zoom = z.toFixed(3);
+      fr.style.height = Math.ceil(d.documentElement.scrollHeight) + 12 + "px"; } catch (e) {} };
+    host.appendChild(fr);
+  }
+  function erExamFormsRender() {
+    exPreload();
+    const box = document.getElementById("erSrcTable"), secs = exSecsSel(), L = erExamFormRows();
+    const ok = L.filter(r => r.teacherSig).length;
+    let html = (L.length && secs.some(x => x.k === "prep") ? '<div class="sched-hint" style="text-align:right;">استمارات التكليف: <b>' + L.length + "</b> — وقّع المعلم: <b>" + ok + "</b> — بانتظار التوقيع: <b>" + (L.length - ok) + '</b> <button type="button" class="export-btn" id="erExSync" style="width:auto; flex:none; padding:4px 10px; margin-inline-start:6px;">🔄 تحديث التواقيع</button></div>' : "");
+    secs.forEach(sec => {
+      const R = sec.rows();
+      html += '<div style="margin:14px 0 10px; border:3px double #174a59; border-radius:16px; background:linear-gradient(180deg,#f4faf9,#fff); text-align:center; padding:22px 12px;"><div style="font-size:34px;">' + sec.icon + '</div><div style="font-size:12.5px; color:#66736f;">سجل أعمال الاختبارات</div><div style="font-size:21px; font-weight:800; color:#174a59; margin:6px 0;">' + acEsc(sec.t) + '</div><div style="font-size:13px; color:#8a5200; font-weight:700;">' + (R.length ? "عدد الاستمارات: " + R.length : "لا توجد استمارات في هذا القسم بعد") + "</div></div>";
+      html += R.map((r, i) => { const st = r.teacherSig ? '<span class="tk-chip ok">✓ وقّع المعلم</span>' : linkIds(r).length ? '<span class="tk-chip">⏳ أُرسل الرابط — بانتظار التوقيع</span>' : '<span class="tk-chip">📝 لم يُرسل الرابط</span>';
+        return '<div class="er-day" style="margin-bottom:12px;"><div class="er-day-h"><span><b>' + (i + 1) + ")</b> " + acEsc(r.fullName || tFull(r.teacher)) + "</span><span>" + acEsc((r.day ? r.day + " " : "") + (r.hijri || "")) + "</span>" + st + '</div><div class="ex-paper" data-id="' + r.id + '"></div></div>'; }).join("");
+    });
+    box.innerHTML = html;
+    secs.forEach(sec => sec.rows().forEach(r => { const host = box.querySelector('.ex-paper[data-id="' + r.id + '"]'); if (host && sec.k === "prep") exFormFrame(host, exPagesHTML(withFull(r), exSgOf(r))); }));
+    const sb = document.getElementById("erExSync"); if (sb) sb.onclick = () => Promise.resolve(linkSyncAll(false)).then(() => { erExSyncAt = Date.now(); erExamFormsRender(); showToast("تم تحديث التواقيع"); });
+    // تحديث تلقائي لحالة التوقيع عند فتح السجل (مرة كل دقيقة على الأكثر)
+    if (L.some(r => linkIds(r).length && !r.teacherSig) && Date.now() - erExSyncAt > 60000) {
+      erExSyncAt = Date.now();
+      const before = ok;
+      Promise.resolve(linkSyncAll(true)).then(() => { if (document.getElementById("erNewType").value === "src:examWork" && erExamFormRows().filter(r => r.teacherSig).length !== before) erExamFormsRender(); }).catch(() => {});
+    }
+  }
   function erSrcBuild() {
     const k = document.getElementById("erNewType").value.slice(4); if (!ER_SRC[k]) return null;
     if (ER_SRC[k].folders) return erInqBuild("");
     if (ER_SRC[k].dutyPages) return erDutyBuild();
     if (ER_SRC[k].byTeacher) return erTeachBuild();
+    if (ER_SRC[k].forms) {
+      const secs = exSecsSel(), one = secs.length === 1 ? secs[0] : null;
+      const title = ER_SRC[k].t + (one ? " — " + one.t : "");
+      const body = secs.map(sec => { const R = sec.rows(); return exDividerPage(sec, R.length) + (sec.k === "prep" ? R.map(r => exPagesHTML(withFull(r), exSgOf(r))).join("") : ""); }).join("");
+      return { title, pages: erIntroPage(title, (data.erIntro || {})[erIntroKey()] || "") + body, landscape: false, fit: true };
+    }
     const secs = erSections(), { S, f, t, tf } = secs[0], multi = secs.length > 1;
     if (!secs.some(x => x.rows.length)) { showToast("لا توجد سجلات للطباعة"); return null; }
     const title = S.t + (!multi && secs[0].name ? " — " + secs[0].name : "");
