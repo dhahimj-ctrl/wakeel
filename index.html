@@ -830,7 +830,7 @@
   .tk-types { display: flex; gap: 6px; flex-wrap: wrap; } .tk-type { flex: 1; min-width: 140px; border: 1.5px solid #c9dcd8; background: #f7fbfa; color: #174a59; border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; } .tk-type.on { background: #174a59; color: #fff; border-color: #174a59; }
   .ex-box { border: 1.5px dashed #9cc7bf; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #f8fcfb; }
   .ex-row { display: grid; grid-template-columns: 26px 1fr 1fr 34px; gap: 6px; align-items: center; margin-bottom: 6px; } .ex-row .ex-n { width: 24px; height: 24px; border-radius: 50%; background: #174a59; color: #fff; display: grid; place-items: center; font-size: 12px; } .ex-row button { border: 1px solid var(--line); background: #fff; border-radius: 8px; height: 34px; cursor: pointer; color: #b42318; }
-  .ex-row .select-styled { padding: 8px 6px 8px 22px; font-size: 13px; min-width: 0; } .ex-row .ex-rnd { grid-column: 2 / 4; } .ex-row { padding-bottom: 6px; border-bottom: 1px dashed #d4e6e2; }
+  .ex-row .select-styled { padding: 8px 6px 8px 22px; font-size: 13px; min-width: 0; } .ex-row .ex-rnd { grid-column: 2 / 4; display: flex; gap: 5px; flex-wrap: wrap; } .ex-rnd label { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #c9dcd8; border-radius: 20px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; color: #174a59; background: #fff; cursor: pointer; } .ex-rnd label.on { background: #174a59; color: #fff; border-color: #174a59; } .ex-rnd input { margin: 0; accent-color: #1a8a86; } .ex-row { padding-bottom: 6px; border-bottom: 1px dashed #d4e6e2; }
   .ex-head { display: grid; grid-template-columns: 26px 1fr 1fr 34px; gap: 6px; font-size: 12.5px; font-weight: 700; color: #174a59; margin-bottom: 4px; }
   .tk-badge { display: inline-block; font-size: 11px; font-weight: 700; background: #fff4e5; color: #8a5200; border: 1px solid #f1c98b; border-radius: 20px; padding: 1px 8px; margin-inline-start: 6px; vertical-align: middle; }
   .hud-st { font-size: 11.5px; font-weight: 700; color: #1f4f7a; align-self: center; }
@@ -2762,10 +2762,10 @@
         <div class="sched-grid">
           <div class="field"><label for="exTerm">الفصل الدراسي</label><select id="exTerm" class="select-styled"><option>الأول</option><option>الثاني</option><option>الثالث</option></select></div>
           <div class="field"><label for="exYear">العام الدراسي</label><select id="exYear" class="select-styled"></select></div>
-          <div class="field"><label for="exRound">الدور (يُطبّق على جميع المواد)</label><select id="exRound" class="select-styled"><option>الأساسي</option><option>الدور الثاني</option><option>بديل الأساسي</option></select></div>
+          <div class="field"><label for="exRound">الدور الافتراضي لجميع المواد</label><select id="exRound" class="select-styled"><option>الأساسي</option><option>الدور الثاني</option><option>بديل الأساسي</option></select></div>
         </div>
         <div style="font-weight:700; color:#174a59; margin:10px 0 6px;">المواد والصفوف المكلّف بها</div>
-        <div class="sched-hint" style="text-align:right; margin:0 0 6px;">لكل مادة صف مستقل، واختر دورها من القائمة أسفلها. المطلوب في القرار: أسئلة الاختبار مع نموذج الإجابة وجدول المواصفات لجميع النماذج.</div><div class="ex-head"><span>م</span><span>المادة</span><span>الصف</span><span></span></div>
+        <div class="sched-hint" style="text-align:right; margin:0 0 6px;">لكل مادة صف مستقل، وحدّد تحتها دورًا أو أكثر (الأساسي، الدور الثاني، بديل الأساسي). المطلوب في القرار: أسئلة الاختبار مع نموذج الإجابة وجدول المواصفات لجميع النماذج.</div><div class="ex-head"><span>م</span><span>المادة</span><span>الصف</span><span></span></div>
         <div id="exRows"></div>
         
         <button type="button" class="export-btn" id="exAddRow" style="width:auto; flex:none; padding:6px 12px;">➕ إضافة مادة</button>
@@ -13990,15 +13990,16 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const exOpts = (list, v, ph) => '<option value="">' + ph + "</option>" + [...new Set(list.concat(v && !list.includes(v) ? [v] : []))].map(x => '<option value="' + acEsc(x) + '"' + (x === v ? " selected" : "") + ">" + acEsc(x) + "</option>").join("");
   function exRowsRender(rows) {
     const box = document.getElementById("exRows"), subs = EX_SUBJECTS.concat(exExtraSubj), grades = [...new Set(EX_GRADES.concat(data.classes || []))];
-    box.innerHTML = rows.map((x, i) => '<div class="ex-row"><span class="ex-n">' + (i + 1) + '</span><select class="select-styled ex-subj">' + exOpts(subs, x.subject || "", "اختر المادة") + '<option value="__other">أخرى…</option></select><select class="select-styled ex-grade">' + exOpts(grades, x.grade || "", "اختر الصف") + '</select><button type="button" data-exdel="' + i + '" title="حذف">✕</button><span></span><select class="select-styled ex-rnd">' + EX_ROUNDS.map(o => '<option value="' + o + '"' + (o === (x.round || exCurRound()) ? " selected" : "") + ">الدور: " + o + "</option>").join("") + "</select></div>").join("");
+    box.innerHTML = rows.map((x, i) => '<div class="ex-row"><span class="ex-n">' + (i + 1) + '</span><select class="select-styled ex-subj">' + exOpts(subs, x.subject || "", "اختر المادة") + '<option value="__other">أخرى…</option></select><select class="select-styled ex-grade">' + exOpts(grades, x.grade || "", "اختر الصف") + '</select><button type="button" data-exdel="' + i + '" title="حذف">✕</button><span></span><div class="ex-rnd">' + (() => { const sel = exSplit(x.round || exCurRound()); return EX_ROUNDS.map(o => '<label' + (sel.includes(o) ? ' class="on"' : "") + '><input type="checkbox" value="' + o + '"' + (sel.includes(o) ? " checked" : "") + ">" + o + "</label>").join(""); })() + "</div></div>").join("");
   }
-  function exReadRows() { return [...document.querySelectorAll("#exRows .ex-row")].map(r => ({ subject: r.querySelector(".ex-subj").value.replace("__other", ""), grade: r.querySelector(".ex-grade").value, round: r.querySelector(".ex-rnd").value })); }
-  const EX_ROUNDS = ["الأساسي", "الدور الثاني", "بديل الأساسي"];
+  function exReadRows() { return [...document.querySelectorAll("#exRows .ex-row")].map(r => ({ subject: r.querySelector(".ex-subj").value.replace("__other", ""), grade: r.querySelector(".ex-grade").value, round: [...r.querySelectorAll(".ex-rnd input:checked")].map(c => c.value).join("، ") })); }
+  const exSplit = v => String(v || "").split(/\s*،\s*/).filter(Boolean);
+  const EX_ROUNDS = ["الأساسي", "بديل الأساسي", "الدور الثاني"];
   const exCurRound = () => (document.getElementById("exRound") || {}).value || "الأساسي";
   const exRnd = (E, x) => x.round || E.round || "الأساسي";
   // نص «المطلوب» لكل مادة
-  const exReq = (E, x) => { const r = exRnd(E, x); return "أسئلة اختبار الفصل الدراسي " + E.term + " — " + (r === "الأساسي" ? "الدور الأساسي" : r) + "، مع نموذج الإجابة وجدول المواصفات لجميع النماذج"; };
-  const exRoundsTxt = E => { const L = [...new Set((E.rows || []).filter(x => x.subject || x.grade).map(x => exRnd(E, x)))]; return L.length ? L.join("، ") : E.round; };
+  const exReq = (E, x) => { const L = exSplit(exRnd(E, x)).map(r => r === "الأساسي" ? "الدور الأساسي" : r); return "أسئلة اختبار الفصل الدراسي " + E.term + " — " + (L.length > 1 ? L.slice(0, -1).join("، ") + " و" + L[L.length - 1] : L[0] || "الدور الأساسي") + "، مع نموذج الإجابة وجدول المواصفات لجميع النماذج"; };
+  const exRoundsTxt = E => { const L = [...new Set((E.rows || []).filter(x => x.subject || x.grade).flatMap(x => exSplit(exRnd(E, x))))]; L.sort((a, b) => EX_ROUNDS.indexOf(a) - EX_ROUNDS.indexOf(b)); return L.length ? L.join("، ") : E.round; };
   function exFill(E) {
     E = Object.assign(exDefault(), E || {});
     const ys = document.getElementById("exYear"), cy = +exHijriYear() || 1448, yl = [cy - 1, cy, cy + 1].map(String); if (E.year && !yl.includes(String(E.year))) yl.unshift(String(E.year));
@@ -14064,8 +14065,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       </div>`;
     return inner;
   }
-  document.getElementById("tkTypes").addEventListener("click", e => { const b = e.target.closest("[data-tktype]"); if (!b || b.dataset.tktype === tkType) return; if (tkCur()) { tkCurId = ""; tkRender(); } tkSetType(b.dataset.tktype); });
-  document.getElementById("exRound").addEventListener("change", () => document.querySelectorAll("#exRows .ex-rnd").forEach(s => s.value = exCurRound()));
+  document.getElementById("tkTypes").addEventListener("click", e => { const b = e.target.closest("[data-tktype]"); if (!b || b.dataset.tktype === tkType) return; if (tkCur()) { tkCurId = ""; tkRender(); } tkSetType(b.dataset.tktype); tkRender(); });
+  document.getElementById("exRound").addEventListener("change", () => document.querySelectorAll("#exRows .ex-rnd input").forEach(c => { c.checked = c.value === exCurRound(); c.parentNode.classList.toggle("on", c.checked); }));
+  document.getElementById("exRows").addEventListener("change", e => { const c = e.target.closest(".ex-rnd input"); if (!c) return; const box = c.closest(".ex-rnd"); if (!box.querySelector("input:checked")) { c.checked = true; showToast("اختر دورًا واحدًا على الأقل"); } c.parentNode.classList.toggle("on", c.checked); });
   document.getElementById("exAddRow").addEventListener("click", () => { const rows = exReadRows(); if (rows.length >= 12) { showToast("الحد الأعلى 12 مادة"); return; } rows.push({ subject: "", grade: "" }); exRowsRender(rows); const l = document.querySelectorAll("#exRows .ex-subj"); l[l.length - 1].focus(); });
   document.getElementById("exRows").addEventListener("change", e => {
     const sel = e.target.closest(".ex-subj"); if (!sel || sel.value !== "__other") return;
@@ -14397,7 +14399,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function tkRender() {
     const box = document.getElementById("tkFlow"), r = tkCur();
     document.getElementById("tkNew").style.display = r ? "" : "none";
-    if (!r) { box.innerHTML = '<div class="sched-hint" style="text-align:right;">احفظ التكليف أولاً، ثم يُرسل رابطه للوكيل، وبعد توقيعه للمدير، وبعد توقيع المدير للمعلم.</div>'; tkSavedRender(); return; }
+    if (!r) { box.innerHTML = '<div class="sched-hint" style="text-align:right;">' + (tkType === "exam" ? "احفظ القرار أولاً، ثم أرسل الرابط للمعلم ليوقّع." : "احفظ التكليف أولاً، ثم يُرسل رابطه للوكيل، وبعد توقيعه للمدير، وبعد توقيع المدير للمعلم.") + '</div>'; tkSavedRender(); return; }
     if (r.type === "exam") {
       const dep = exAutoSig("وكيل الشؤون التعليمية"), mgr = exAutoSig("مدير المدرسة"), ok = !!r.teacherSig;
       box.innerHTML = '<div class="tk-flow"><div class="tk-title">🔗 توقيع قرار التكليف: <b>' + acEsc(tFull(r.teacher)) + "</b></div>" +
