@@ -5295,7 +5295,7 @@
     data.notices.unshift({ id, title, date: iso, createdAt: Date.now(), recipients: { [teacher]: h }, acks: {}, single: true });
     saveData();
     try { ackRenderList(); } catch (e) {}
-    return location.origin + location.pathname + "?ack=" + id;
+    return location.origin + location.pathname + "?ack=" + id + "&v=" + (window.APP_BUILD || "");
   }
   function ackSuffixFor(link) { return link ? "\n\n🔗 للاطلاع وتأكيد الاستلام برقم السجل المدني:\n" + link : ""; }
   // يرسل واتساب، ويُرفق رابط التأكيد إن أمكن (تُفتح النافذة فوراً ثم يُحمَّل الرابط حتى لا يمنعها المتصفح)
@@ -10236,7 +10236,7 @@ ${contentEl.innerHTML}
     let w = null; try { w = window.open("", "_blank"); } catch (e) {}
     const go = url => { if (w && !w.closed) w.location.href = url; else openExternalLink(url); };
     const finish = id => {
-      const link = ackBaseUrl() + "?ack=" + id;
+      const link = ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "");
       const text = "السلام عليكم ورحمة الله وبركاته\nالمكرم الأستاذ / " + sub + " وفقه الله\n\nتم تكليفكم بحصة انتظار:\n" + details +
         "\n\nنأمل الاطلاع وتسجيل موافقتكم (موقّع) أو عدمها عبر الرابط التالي برقم السجل المدني:\n" + link + "\n\nإدارة مدرسة عطاء بن أبي رباح المتوسطة";
       go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent(text));
@@ -10739,7 +10739,7 @@ ${contentEl.innerHTML}
       if (!Array.isArray(data.notices)) data.notices = [];
       data.notices.unshift({ id, title, date: iso, createdAt: Date.now(), recipients, acks: {} });
       saveData();
-      Object.assign(nfAck, { key: ackKeyNow(), id, link: ackBaseUrl() + "?ack=" + id });
+      Object.assign(nfAck, { key: ackKeyNow(), id, link: ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "") });
       showToast("تم تجهيز رابط التأكيد ✓");
       ackRenderList();
       return nfAck.link;
@@ -10829,7 +10829,7 @@ ${contentEl.innerHTML}
     if (!okN || okN < names.length) pill.classList.add(okN ? "part" : "none");
     it.querySelector(".hd").addEventListener("click", () => { if (ackOpen.has(n.id)) ackOpen.delete(n.id); else ackOpen.add(n.id); ackRenderView(); });
     const rows = it.querySelector(".ack-rows");
-    const link = ackBaseUrl() + "?ack=" + n.id;
+    const link = ackBaseUrl() + "?ack=" + n.id + "&v=" + (window.APP_BUILD || "");
     const tools = document.createElement("div"); tools.className = "export-row"; tools.style.margin = "6px 0";
     const mk = (label, fn, cls) => { const b = document.createElement("button"); b.className = "export-btn" + (cls ? " " + cls : ""); b.style.padding = "5px 10px"; b.style.fontSize = "12px"; b.textContent = label; b.addEventListener("click", e => { e.stopPropagation(); fn(b); }); tools.appendChild(b); return b; };
     mk("🔄 تحديث", async b => { b.disabled = true; try { await ackFetch(n); saveData(); } catch (e) { showToast("تعذر التحديث"); } ackRenderView(); });
@@ -11802,7 +11802,7 @@ ${contentEl.innerHTML}
       go(wa(link));
     };
     const n = r.ackId && (data.notices || []).find(x => x.id === r.ackId);
-    if (n && !(files && files.length)) { done(n.id, ackBaseUrl() + "?ack=" + n.id); return; }
+    if (n && !(files && files.length)) { done(n.id, ackBaseUrl() + "?ack=" + n.id + "&v=" + (window.APP_BUILD || "")); return; }
     (async () => {
       const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6);
       const h = await ackHash(data.teacherCivil[r.teacher], id);
@@ -11818,7 +11818,7 @@ ${contentEl.innerHTML}
       if (!Array.isArray(data.notices)) data.notices = [];
       data.notices.unshift({ id, title, date: todayISODate(), createdAt: Date.now(), recipients: { [r.teacher]: h }, acks: {}, single: true, src: kind, srcId: r.id });
       try { ackRenderList(); } catch (e) {}
-      done(id, ackBaseUrl() + "?ack=" + id);
+      done(id, ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || ""));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast(/permission/i.test((e && (e.code || e.message)) || "") ? "رفضت السحابة إنشاء الرابط — تحقق من قواعد Firebase" : "تعذر إنشاء الرابط — تحقق من الاتصال"); });
   }
   function linkIds(r) { return [...new Set([...(r.ackIds || []), r.ackId].filter(Boolean))]; }
@@ -11892,7 +11892,7 @@ ${contentEl.innerHTML}
       data.notices.unshift({ id, title, date: todayISODate(), createdAt: Date.now(), recipients: { [a.name]: h }, acks: {}, single: true, src: kind + "-" + P, srcId: r.id });
       r[P + "AckId"] = id; r[P + "AckIds"] = [...new Set([...(r[P + "AckIds"] || []), id])]; r[P + "SentAt"] = Date.now();
       saveData(); apprRefresh(); try { if (document.getElementById("inqAckView") && document.getElementById("inqAckView").classList.contains("active")) laRender(); } catch (e) {}
-      const link = ackBaseUrl() + "?ack=" + id;
+      const link = ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "");
       const msg = "السلام عليكم ورحمة الله وبركاته\nالمكرم " + a.role + " / " + a.name + "\n\nنأمل الاطلاع على (" + (kind === "perm" ? "استمارة استئذان" : kind === "hud" ? "محضر عدم تسجيل حضور «حضوري»" : kind === "taklif" ? "تكليف: " + r.subject : (r.title || ioTitleOf(r))) + ") للمعلم " + r.teacher + (kind === "taklif" || kind === "hud" ? " والتوقيع عليه عبر الرابط:\n" : " واعتمادها والتوقيع عبر الرابط:\n") + link;
       go("https://wa.me/" + nfWaPhone(a.phone) + "?text=" + encodeURIComponent(msg));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء رابط الاعتماد — تحقق من الاتصال"); });
@@ -12860,7 +12860,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       c.links.push({ id: "ml" + Date.now().toString(36), kind, who, ackId: id, ackIds: [id], sentAt: Date.now() });
       if (mnCur && mnCur.id === c.id) mnCur.links = c.links;
       saveData(); mnLinksOpen(c);
-      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + greet + "\n\n" + (kind === "t" ? "نأمل الاطلاع على «" + c.title + "» والتوقيع عبر الرابط:" : "نأمل الاطلاع على «" + c.title + "» واعتماده بالتوقيع عبر الرابط:") + "\n" + ackBaseUrl() + "?ack=" + id));
+      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + greet + "\n\n" + (kind === "t" ? "نأمل الاطلاع على «" + c.title + "» والتوقيع عبر الرابط:" : "نأمل الاطلاع على «" + c.title + "» واعتماده بالتوقيع عبر الرابط:") + "\n" + ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "")));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
   }
   /* ===== تحضير المعلمين: جلسة (اجتماع…) ورابط خاص لكل معلم لتسجيل حضوره ===== */
@@ -12930,7 +12930,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
   function atWa(s, l) {
     const phone = (data.teacherPhones || {})[l.who];
-    const url = ackBaseUrl() + "?ack=" + l.ackId;
+    const url = ackBaseUrl() + "?ack=" + l.ackId + "&v=" + (window.APP_BUILD || "");
     const txt = "السلام عليكم ورحمة الله وبركاته\nالمكرم المعلم / " + tFull(l.who) + "\n\nنأمل تسجيل حضورك في «" + s.title + "» " + atWhen(s.date) + (s.time ? " الساعة " + rmFmt(rmHM(s.time)) : "") + " عبر الرابط الخاص بك:\n" + url;
     l.sentAt = Date.now(); saveData();
     openExternalLink(phone ? "https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent(txt) : "https://wa.me/?text=" + encodeURIComponent(txt));
@@ -12953,7 +12953,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("atPrint").onclick = () => atPrint(s);
     document.getElementById("atNext").onclick = () => { const l = L.find(x => !x.sentAt && !x.replyAt); if (!l) { showToast("أُرسلت الروابط لجميع المعلمين ✓"); return; } atWa(s, l); atRender(); };
     atM.querySelectorAll("[data-at-wa]").forEach(b => b.onclick = () => { const l = L.find(x => x.ackId === b.dataset.atWa); if (l) { atWa(s, l); atRender(); } });
-    atM.querySelectorAll("[data-at-copy]").forEach(b => b.onclick = () => { const u = ackBaseUrl() + "?ack=" + b.dataset.atCopy; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); });
+    atM.querySelectorAll("[data-at-copy]").forEach(b => b.onclick = () => { const u = ackBaseUrl() + "?ack=" + b.dataset.atCopy + "&v=" + (window.APP_BUILD || ""); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); });
     const del = document.getElementById("atDel"); del.onclick = () => { if (del.dataset.c !== "1") { del.dataset.c = "1"; del.textContent = "⚠️ اضغط مرة أخرى لتأكيد الحذف"; return; } data.attendSessions = atList().filter(x => x.id !== s.id); saveData(); atCount(); atUi.cur = null; atRender(); };
   }
   function atPrint(s) {
@@ -13058,7 +13058,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       data.notices.unshift({ id, title: doc.title, date: todayISODate(), createdAt: Date.now(), recipients: { [V.name]: hh }, acks: {}, single: true, src: "visit" });
       cvList().push({ id: "cv" + Date.now().toString(36), form: CV_ACTIVE === 2 ? 2 : undefined, teacher, date, className: cls, subject: subj, no, visitor: V.name, visitorId: V.id || "", visitorCivil: V.id ? "" : V.civil, visitorPhone: V.id ? "" : V.phone, principal: (((data.adminStaff || []).find(x => x.role === "مدير المدرسة") || {}).name) || "", scores: {}, pending: true, ackId: id, ackIds: [id], createdAt: Date.now() });
       saveData(); cvLM.hidden = true; document.body.classList.remove("wem-on"); try { erSrcRender(); } catch (e) {}
-      const link = ackBaseUrl() + "?ack=" + id;
+      const link = ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "");
       go("https://wa.me/" + nfWaPhone(V.phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\nالمكرم / " + V.name + "\n\nنأمل تعبئة استمارة الزيارة الصفية للمعلم " + teacher + " ليوم " + (p.dayName || "") + " " + p.hijri + " عبر الرابط:\n" + link));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
   });
@@ -13082,7 +13082,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       data.notices.unshift({ id, title: doc.title, date: todayISODate(), createdAt: Date.now(), recipients: { [V.name]: hh }, acks: {}, single: true, src: "visit" });
       v.ackId = id; v.ackIds = (v.ackIds || []).concat(id); v.editPending = true; v.linkSentAt = Date.now();
       saveData(); try { erSrcRender(); } catch (e) {}
-      go("https://wa.me/" + nfWaPhone(V.phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\nالمكرم / " + V.name + "\n\n✏️ للتعديل: نأمل مراجعة استمارة الزيارة الصفية للمعلم " + v.teacher + " ليوم " + (p.dayName || "") + " " + p.hijri + " وتعديلها عبر الرابط:\n" + ackBaseUrl() + "?ack=" + id));
+      go("https://wa.me/" + nfWaPhone(V.phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\nالمكرم / " + V.name + "\n\n✏️ للتعديل: نأمل مراجعة استمارة الزيارة الصفية للمعلم " + v.teacher + " ليوم " + (p.dayName || "") + " " + p.hijri + " وتعديلها عبر الرابط:\n" + ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "")));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
   }
   // توقيع الزائر والمعلم يصلان في صورة واحدة (الزائر يمينها=أولها، المعلم بعدها) فتُقسم هنا
@@ -13111,7 +13111,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       data.notices.unshift({ id, title: doc.title, date: todayISODate(), createdAt: Date.now(), recipients: { [name]: hh }, acks: {}, single: true, src: "visit" });
       v.ackIds = (v.ackIds || []).concat(id); if (role === "t") v.tLinkId = id; else v.vLinkId = id;
       saveData(); try { erSrcRender(); } catch (e) {}
-      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + greet + "\n\n" + (role === "t" ? "نأمل الاطلاع على بطاقة الملاحظة الصفية لزيارتكم يوم " : "وقّع المعلم على بطاقة الملاحظة الصفية لزيارة يوم ") + (p.dayName || "") + " " + p.hijri + (role === "t" ? " والتوقيع بالعلم" : "، نأمل التوقيع لاعتمادها") + " عبر الرابط:\n" + ackBaseUrl() + "?ack=" + id));
+      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + greet + "\n\n" + (role === "t" ? "نأمل الاطلاع على بطاقة الملاحظة الصفية لزيارتكم يوم " : "وقّع المعلم على بطاقة الملاحظة الصفية لزيارة يوم ") + (p.dayName || "") + " " + p.hijri + (role === "t" ? " والتوقيع بالعلم" : "، نأمل التوقيع لاعتمادها") + " عبر الرابط:\n" + ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "")));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
   }
   // تحويل ردود الزائرين إلى زيارات مكتملة
@@ -13292,7 +13292,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       if (!Array.isArray(p.links)) p.links = [];
       p.links.push({ id: "vl" + Date.now().toString(36), kind, who, ackId: id, ackIds: [id], rowIds: rows.map(r => r.id), sentAt: Date.now() });
       saveData(); vpLinksOpen(p);
-      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + (isT ? "المكرم المعلم / " + name : "المكرم / " + name) + "\n\n" + (isT ? "نفيدكم بمواعيد الزيارات الصفية المجدولة لكم (" + rows.length + ")، للاطلاع والتوقيع عبر الرابط:" : "جدول الزيارات الصفية للاطلاع والتوقيع عبر الرابط:") + "\n" + ackBaseUrl() + "?ack=" + id));
+      go("https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n" + (isT ? "المكرم المعلم / " + name : "المكرم / " + name) + "\n\n" + (isT ? "نفيدكم بمواعيد الزيارات الصفية المجدولة لكم (" + rows.length + ")، للاطلاع والتوقيع عبر الرابط:" : "جدول الزيارات الصفية للاطلاع والتوقيع عبر الرابط:") + "\n" + ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "")));
     })().catch(e => { console.error(e); try { if (w && !w.closed) w.close(); } catch (x) {} showToast("تعذر إنشاء الرابط — تحقق من الاتصال"); });
   }
 
@@ -14407,7 +14407,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("tkDate").value = schoolDayISO(); tkDateHint();
     if (tkType === "exam") { exFill(); document.getElementById("tkSubject").value = EX_TITLE; }
   });  /* ===== مسار اعتماد التكليف: الوكيل ← المدير ← المعلم (توقيع داخل مربع) ===== */
-  let tkCurId = "";
+  let tkCurId = "", tkEditMode = false; // التعديل على تكليف محفوظ لا يكون إلا بعد «📂 فتح»
   const tkCur = () => tkCurId && (data.taklifs || []).find(x => x.id === tkCurId);
   function tkCollect() {
     const v = { subject: document.getElementById("tkSubject").value.trim(), teacher: document.getElementById("tkTeacher").value, fullName: document.getElementById("tkTeacher").value ? document.getElementById("tkFull").value.trim() : "", body: document.getElementById("tkBody").value.trim(), date: document.getElementById("tkDate").value || todayISODate(), type: tkType };
@@ -14433,7 +14433,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       Object.assign(r, v, { title: v.subject, hijri: p.hijri, day: p.dayName || "", updatedAt: Date.now() }); if (v.type !== "exam") delete r.exam;
     } else {
       r = Object.assign({ id: "tk" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: Date.now() }, v, { title: v.subject, hijri: p.hijri, day: p.dayName || "" });
-      data.taklifs.push(r); tkCurId = r.id;
+      data.taklifs.push(r); tkCurId = r.id; tkEditMode = false;
     }
     saveData(); tkRender(); return r;
   }
@@ -14513,6 +14513,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function tkRender() {
     const box = document.getElementById("tkFlow"), r = tkCur();
     document.getElementById("tkNew").style.display = r ? "" : "none";
+    document.getElementById("tkSave").textContent = r && tkEditMode ? "💾 حفظ التعديلات على المحفوظ" : r ? "✅ تم الحفظ — غيّر البيانات لإنشاء تكليف جديد" : "💾 حفظ التكليف وإنشاء روابط التوقيع";
     if (!r) { box.innerHTML = '<div class="sched-hint" style="text-align:right;">' + (tkType === "exam" ? "احفظ القرار أولاً، ثم أرسل الرابط للمعلم ليوقّع." : "احفظ التكليف أولاً، ثم يُرسل رابطه للوكيل، وبعد توقيعه للمدير، وبعد توقيع المدير للمعلم.") + '</div>'; tkSavedRender(); return; }
     if (r.type === "exam") {
       exPreload();
@@ -14554,13 +14555,20 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function tkLoad(id) {
     const r = (data.taklifs || []).find(x => x.id === id); if (!r) return;
     tkSetType(r.type === "exam" ? "exam" : "general"); if (r.type === "exam") exFill(r.exam);
-    tkCurId = r.id;
+    tkCurId = r.id; tkEditMode = true;
     const sel = document.getElementById("tkTeacher"); if (r.teacher && ![...sel.options].some(o => o.value === r.teacher)) sel.insertAdjacentHTML("beforeend", '<option value="' + acEsc(r.teacher) + '">' + acEsc(r.teacher) + "</option>");
     document.getElementById("tkSubject").value = r.subject; sel.value = r.teacher; document.getElementById("tkFull").value = r.fullName || (tFull(r.teacher) !== r.teacher ? tFull(r.teacher) : ""); document.getElementById("tkBody").value = r.body; document.getElementById("tkDate").value = r.date; tkDateHint();
     tkRender(); window.scrollTo(0, 0);
   }
   document.getElementById("tkSave").addEventListener("click", () => { const isNew = !tkCur(); if (tkSave()) showToast(isNew ? (tkType === "exam" ? "حُفظ القرار في سجل أعمال الاختبارات — أرسل الرابط الآن للمعلم" : "حُفظ التكليف — أرسله الآن لوكيل الشؤون التعليمية") : "حُفظ التكليف"); });
   const tkFullFill = fullBind("tk");
+  // بعد حفظ تكليف جديد: أي تغيير في النموذج يبدأ تكليفًا جديدًا ولا يُكتب فوق المحفوظ
+  const tkDetach = e => {
+    if (!tkCurId || tkEditMode || !e.target.closest("input, select, textarea")) return;
+    tkCurId = ""; tkRender(); showToast("تكليف جديد — المحفوظ سابقًا باقٍ كما هو في القائمة");
+  };
+  document.querySelector("#taklifView .sched-form").addEventListener("input", tkDetach);
+  document.querySelector("#taklifView .sched-form").addEventListener("change", tkDetach);
   document.getElementById("tkNew").addEventListener("click", () => { tkCurId = ""; document.getElementById("tkClear").click(); tkRender(); });
   document.getElementById("tkSaved").addEventListener("click", e => {
     const b = e.target.closest("[data-tk]"); if (!b) return;
@@ -16213,10 +16221,11 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-13-01";
+window.APP_BUILD = "2026-12-19-02";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
+  if (/[?&]ack=/.test(location.search)) return; // صفحة توقيع المعلم: لا إعادة تحميل تلقائية (كانت تمنع فتح الرابط من أول ضغطة)
   window.addEventListener("load", function () {
     setTimeout(function () {
       fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
