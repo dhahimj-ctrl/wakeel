@@ -11627,6 +11627,14 @@ ${contentEl.innerHTML}
           y += 24;
         } else if (b.t === "sig") {
           if (b.sigImg) y += 62; rowText(b.items, y + 34, "500 28px " + F); docSigDraw(b.sigImg, y + 34); y += 60;
+        } else if (b.t === "sigs2") {
+          const n = b.items.length, cw = IW / n;
+          b.items.forEach((it, i) => { const cx = W - M - cw * i - cw / 2; if (!draw) return;
+            ctx.textAlign = "center"; ctx.fillStyle = "#174a59"; ctx.font = "800 28px " + F; ctx.fillText(it.role, cx, y + 34);
+            ctx.fillStyle = "#111"; ctx.font = "500 27px " + F; ctx.fillText(it.name || "", cx, y + 76);
+            const im = it.img; if (im && im.complete && im.naturalWidth) { const h = 76, w = Math.min(cw - 40, im.naturalWidth * h / im.naturalHeight); ctx.drawImage(im, cx - w / 2, y + 92, w, h); } else ctx.fillText("التوقيع: ....................", cx, y + 140);
+          });
+          y += 190;
         } else if (b.t === "box") {
           const top = y; y += 16;
           if (draw) { ctx.fillStyle = "#174a59"; ctx.textAlign = "right"; ctx.font = "800 28px " + F; ctx.fillText(b.title, W - M - 20, y + 30); }
@@ -13957,7 +13965,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   /* ===== إنشاء تكليف ===== */
   const TK_DEFAULT_BODY = "بناءً على الصلاحيات الممنوحة لمدير المدرسة، وعلمنا بأنكم على قدر المسئولية، لذا تم تكليفكم ";
   /* ===== تكاليف الاختبارات: قرار تكليف معلم بإعداد أسئلة اختبار مادة ونماذج الإجابة وتصويرها وتغليفها ===== */
-  const EX_TITLE = "قرار تكليف معلم بإعداد أسئلة اختبار مادة ونماذج الإجابة وتصويرها وتغليفها";
+  const EX_TITLE = "تكليف معلم بإعداد أسئلة اختبار";
   const EX_NOTES = [
     "العمل وفق ما ورد في الفصل (الثاني، والثالث، ...) من أنظمة وإجراءات الاختبارات.",
     "يُراعى عند إعداد أسئلة الاختبار ونماذج الإجابة الالتزام بتوزيع الدرجات الوارد في دليل توزيع درجات المواد الدراسية وفق لائحة تقويم الطالب.",
@@ -14035,35 +14043,46 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const exSgOf = r => ({ tch: r.teacherSig, date: r.teacherSig && r.replyAt ? wpDateParts(new Date(r.replyAt).toISOString().slice(0, 10)).hijri : "" });
   function exPrintDoc(r, sg) {
     const teacher = r.teacher || "";
-    wpOpenDoc(wpShellDoc(EX_TITLE, wpGenericPage("", exInner(r, sg), r.date), { fitOnePage: true }), "تكليف_اختبار" + (teacher ? "_" + teacher : ""));
+    wpOpenDoc(wpShellDoc(EX_TITLE, exPagesHTML(r, sg), { fitOnePage: true }), "تكليف_اختبار" + (teacher ? "_" + teacher : ""));
   }
-  function exInner(r, sg) {
+  // صفحتا القرار: التعليمات كاملة، والتواقيع (المعلم + الوكيل + المدير) في أسفل كل صفحة
+  const EX_P1 = 6; // عدد بنود الضوابط في الصفحة الأولى، والباقي في الثانية
+  function exPagesHTML(r, sg) {
     sg = Object.assign({}, sg || {}); if (!sg.dep) sg.dep = exAutoSig("وكيل الشؤون التعليمية"); if (!sg.mgr) sg.mgr = exAutoSig("مدير المدرسة");
     const E = Object.assign(exDefault(), r.exam || {}), teacher = r.teacher || "";
     const ap = (data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية"), mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
-    const sig = s => s ? '<img src="' + s + '" alt="توقيع" style="height:40px; vertical-align:middle;">' : "....................";
+    const sig = s => s ? '<img src="' + s + '" alt="توقيع" style="height:42px; max-width:170px; vertical-align:middle;">' : "....................";
     const cells = (E.rows || []).filter(x => x.subject || x.grade).slice();
     while (cells.length < 3) cells.push({ subject: "", grade: "", blank: true });
-    const td = "border:1px solid #174a59; padding:5px 6px; text-align:center; font-size:13.5px; height:26px;", th = td + "background:#174a59 !important; color:#fff !important; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
-    const trs = cells.map((x, k) => "<tr>" + '<td style="' + td + '">' + (k + 1) + '</td><td style="' + td + 'font-weight:700;">' + wpEsc(x.subject) + '</td><td style="' + td + '">' + wpEsc(x.grade) + '</td><td style="' + td + 'text-align:right; font-size:13px;">' + (x.blank ? "" : wpEsc(exReq(E, x))) + "</td></tr>").join("");
+    const td = "border:1px solid #174a59; padding:5px 6px; text-align:center; font-size:14px; height:28px;", th = td + "background:#174a59 !important; color:#fff !important; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
+    const trs = cells.map((x, k) => "<tr>" + '<td style="' + td + '">' + (k + 1) + '</td><td style="' + td + 'font-weight:700;">' + wpEsc(x.subject) + '</td><td style="' + td + '">' + wpEsc(x.grade) + '</td><td style="' + td + 'text-align:right; font-size:13.5px;">' + (x.blank ? "" : wpEsc(exReq(E, x))) + "</td></tr>").join("");
     const name = teacher ? "<b>" + wpEsc(teacher) + "</b>" : '<span style="display:inline-block;min-width:45%;border-bottom:1.5px dotted #174a59;">&nbsp;</span>';
-    const inner = `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; border:1.5px solid #174a59; border-radius:10px; padding:5px 12px; margin:8px 2px; font-size:14px;"><span><b style="color:#174a59;">العام الدراسي:</b> ${wpEsc(E.year)}هـ</span><span><b style="color:#174a59;">الفصل الدراسي:</b> ${wpEsc(E.term)}</span><span><b style="color:#174a59;">الدور:</b> ${wpEsc(exRoundsTxt(E))}</span></div>
-      <div style="background:#1a8a86 !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; text-align:center; font-weight:800; font-size:16.5px; padding:8px 10px; border:1.5px solid #174a59; border-radius:4px; margin:10px 2px;">${EX_TITLE}</div>
-      <div style="font-size:14.5px; line-height:1.95; text-align:justify; margin:0 4px;">
+    const bar = t => `<div style="background:#1a8a86 !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; text-align:center; font-weight:800; font-size:17px; padding:8px 10px; border:1.5px solid #174a59; border-radius:4px; margin:10px 2px;">${t}</div>`;
+    const olS = "margin:0 20px 0 0; padding:0 26px 0 0; font-size:15.5px; line-height:2.15; text-align:justify;";
+    const sigBlock = `<div style="break-inside:avoid; page-break-inside:avoid; margin-top:14px;">
+      <table style="width:calc(100% - 4px); margin:0 2px; border-collapse:collapse;"><thead><tr><th style="${th}">اسم المعلم</th><th style="${th}width:30%;">التوقيع</th><th style="${th}width:26%;">التاريخ</th></tr></thead>
+        <tbody><tr><td style="${td}height:50px; font-weight:700;">${wpEsc(teacher)}</td><td style="${td}height:50px;">${sg.tch ? sig(sg.tch) : ""}</td><td style="${td}height:50px;">${wpEsc(sg.date || "")}</td></tr></tbody></table>
+      <div class="sigs" style="margin-top:14px;">
+        <div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">الاسم: ${wpEsc(ap ? ap.name : "موسى آل ضاحي")}</div><div class="n" style="margin-top:6px;">التوقيع: ${sig(sg.dep)}</div></div>
+        <div class="sig"><div class="t">مدير المدرسة</div><div class="n">الاسم: ${wpEsc(mp ? mp.name : "موسى آل عبيد")}</div><div class="n" style="margin-top:6px;">التوقيع: ${sig(sg.mgr)}</div></div>
+      </div></div>`;
+    const p1 = `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; border:1.5px solid #174a59; border-radius:10px; padding:5px 12px; margin:8px 2px; font-size:14.5px;"><span><b style="color:#174a59;">العام الدراسي:</b> ${wpEsc(E.year)}هـ</span><span><b style="color:#174a59;">الفصل الدراسي:</b> ${wpEsc(E.term)}</span><span><b style="color:#174a59;">الدور:</b> ${wpEsc(exRoundsTxt(E))}</span></div>
+      ${bar(EX_TITLE)}
+      <div style="font-size:16px; line-height:2.1; text-align:justify; margin:0 4px;">
         <div style="display:flex; justify-content:space-between;"><span>المكرم الأستاذ / ${name}</span><b>وفقه الله</b></div>
         <div>السلام عليكم ورحمة الله وبركاته، وبعد:</div>
         <div>نظرًا لقرب اختبارات الفصل الدراسي ( <b>${wpEsc(E.term)}</b> ) لعام ( <b>${wpEsc(E.year)}هـ</b> ) فقد تقرر تكليفكم بوضع الأسئلة (الأساسية والبديلة) ونماذج الإجابة وفق الآتي:</div>
       </div>
       <table style="width:calc(100% - 4px); margin:6px 2px 8px; border-collapse:collapse;"><thead><tr><th style="${th}width:6%;">م</th><th style="${th}width:20%;">المادة</th><th style="${th}width:17%;">الصف</th><th style="${th}">المطلوب</th></tr></thead><tbody>${trs}</tbody></table>
-      <ul style="margin:4px 20px 2px 0; padding:0 14px 0 0; font-size:13.5px; line-height:1.85; text-align:justify;">${EX_NOTES.map(x => "<li>" + wpEsc(x) + "</li>").join("")}</ul>
-      <ol style="margin:0 20px 0 0; padding:0 26px 0 0; font-size:13.3px; line-height:1.8; text-align:justify;">${EX_ITEMS.map(x => "<li>" + wpEsc(x) + "</li>").join("")}</ol>
-      <table style="width:calc(100% - 4px); margin:14px 2px 0; border-collapse:collapse; break-inside:avoid;"><thead><tr><th style="${th}">اسم المعلم</th><th style="${th}width:30%;">التوقيع</th><th style="${th}width:26%;">التاريخ</th></tr></thead>
-        <tbody><tr><td style="${td}height:48px; font-weight:700;">${wpEsc(teacher)}</td><td style="${td}height:48px;">${sg.tch ? sig(sg.tch) : ""}</td><td style="${td}height:48px;">${wpEsc(sg.date || "")}</td></tr></tbody></table>
-      <div class="sigs" style="margin-top:18px;">
-        <div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">الاسم: ${wpEsc(ap ? ap.name : "موسى آل ضاحي")}</div><div class="n" style="margin-top:8px;">التوقيع: ${sig(sg.dep)}</div></div>
-        <div class="sig"><div class="t">مدير المدرسة</div><div class="n">الاسم: ${wpEsc(mp ? mp.name : "موسى آل عبيد")}</div><div class="n" style="margin-top:8px;">التوقيع: ${sig(sg.mgr)}</div></div>
-      </div>`;
-    return inner;
+      <ul style="margin:4px 20px 2px 0; padding:0 14px 0 0; font-size:15.5px; line-height:2.1; text-align:justify;">${EX_NOTES.map(x => "<li>" + wpEsc(x) + "</li>").join("")}</ul>
+      <ol style="${olS}">${EX_ITEMS.slice(0, EX_P1).map(x => "<li>" + wpEsc(x) + "</li>").join("")}</ol>
+      <div style="text-align:center; font-size:13px; color:#555; margin:6px 6px 0;">— يتبع في الصفحة التالية —</div>
+      ${sigBlock}`;
+    const p2 = `${bar("تابع: " + EX_TITLE + " — " + wpEsc(teacher || ""))}
+      <div style="font-size:15px; font-weight:700; color:#174a59; margin:4px 6px;">تابع: ما يُراعى عند بناء وإعداد الأسئلة ونماذج الإجابة وتصويرها وتغليفها:</div>
+      <ol start="${EX_P1 + 1}" style="${olS}">${EX_ITEMS.slice(EX_P1).map(x => "<li>" + wpEsc(x) + "</li>").join("")}</ol>
+      ${sigBlock}`;
+    return wpGenericPage("", p1, r.date) + wpGenericPage("", p2, r.date);
   }
   document.getElementById("tkTypes").addEventListener("click", e => { const b = e.target.closest("[data-tktype]"); if (!b || b.dataset.tktype === tkType) return; if (tkCur()) { tkCurId = ""; tkRender(); } tkSetType(b.dataset.tktype); tkRender(); });
   document.getElementById("exRound").addEventListener("change", () => document.querySelectorAll("#exRows .ex-rnd input").forEach(c => { c.checked = c.value === exCurRound(); c.parentNode.classList.toggle("on", c.checked); }));
@@ -14088,6 +14107,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       .sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.createdAt - a.createdAt);
   }
   function exRegRender() {
+    exPreload();
     const L = exRegRows(), dep = exAutoSig("وكيل الشؤون التعليمية"), mgr = exAutoSig("مدير المدرسة");
     document.getElementById("exRegN").textContent = exList().length;
     document.getElementById("exRegSigHint").innerHTML = "✍️ توقيع الوكيل: " + (dep ? "<b style='color:#146c3a'>يُدرج تلقائيًا</b>" : "<b style='color:#b42318'>غير محفوظ</b>") + " — توقيع المدير: " + (mgr ? "<b style='color:#146c3a'>يُدرج تلقائيًا</b>" : "<b style='color:#b42318'>غير محفوظ</b>") + (dep && mgr ? "" : " (أضف «التوقيع المعتمد» من بيانات الهيئة الإدارية)");
@@ -14106,7 +14126,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("exRegSync").addEventListener("click", () => Promise.resolve(linkSyncAll(false)).then(() => { exRegRender(); showToast("تم تحديث التواقيع"); }));
   document.getElementById("exRegPrintAll").addEventListener("click", () => {
     const L = exRegRows(); if (!L.length) { showToast("لا توجد قرارات للطباعة"); return; }
-    wpOpenDoc(wpShellDoc("سجل أعمال الاختبارات", L.map(r => { r = withFull(r); return wpGenericPage("", exInner(r, exSgOf(r)), r.date); }).join(""), { fitOnePage: true }), "سجل_أعمال_الاختبارات");
+    wpOpenDoc(wpShellDoc("سجل أعمال الاختبارات", L.map(r => { r = withFull(r); return exPagesHTML(r, exSgOf(r)); }).join(""), { fitOnePage: true }), "سجل_أعمال_الاختبارات");
   });
   document.getElementById("exRegList").addEventListener("click", e => {
     const b = e.target.closest("[data-ex]"); if (!b) return;
@@ -14346,19 +14366,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function tkDocSpec(r) {
     r = withFull(r);
     const ap = (data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية"), mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
-    if (r.type === "exam" && r.exam) {
-      const E = r.exam;
-      return { title: EX_TITLE, dateIso: r.date, blocks: [
-        { t: "text", text: "العام الدراسي: " + E.year + "هـ   —   الفصل الدراسي: " + E.term + "   —   الدور: " + exRoundsTxt(E), align: "center", font: "700 27px " },
-        { t: "text", text: "المكرم الأستاذ / " + r.teacher + "   وفقه الله", font: "700 31px " },
-        { t: "text", text: "السلام عليكم ورحمة الله وبركاته، وبعد:" },
-        { t: "text", text: "نظرًا لقرب اختبارات الفصل الدراسي (" + E.term + ") لعام (" + E.year + "هـ) فقد تقرر تكليفكم بوضع الأسئلة (الأساسية والبديلة) ونماذج الإجابة وتصويرها وتغليفها وفق الآتي:" },
-        { t: "grid", widths: [1, 4, 3.4, 3.4], headers: ["م", "المادة", "الصف", "الدور"], rows: (E.rows || []).map((x, i) => [String(i + 1), x.subject || "", x.grade || "", exRnd(E, x)]) },
-        { t: "text", text: "المطلوب لكل مادة: أسئلة اختبار الفصل الدراسي " + E.term + " مع نموذج الإجابة وجدول المواصفات لجميع النماذج." },
-        { t: "text", text: "مع الالتزام بأنظمة وإجراءات الاختبارات ولائحة تقويم الطالب، وضوابط إعداد الأسئلة (16 بندًا) الواردة في القرار، والمحافظة على سرية الأسئلة." },
-        { t: "sig", items: ["وكيل الشؤون التعليمية: " + (ap ? ap.name : "موسى آل ضاحي"), "مدير المدرسة: " + (mp ? mp.name : "موسى آل عبيد")] }
-      ] };
-    }
+    if (r.type === "exam" && r.exam) return exDocSpecs(r)[0];
     return { title: r.subject, dateIso: r.date, blocks: [
       { t: "text", text: "المكرم المعلم / " + r.teacher + "   وفقه الله", font: "700 31px " },
       { t: "text", text: "السلام عليكم ورحمة الله وبركاته" },
@@ -14367,7 +14375,41 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       { t: "sig", items: ["وكيل الشؤون التعليمية: " + (ap ? ap.name : "موسى آل ضاحي"), "مدير المدرسة: " + (mp ? mp.name : "موسى آل عبيد")] }
     ] };
   }
-  function tkFiles(r) { try { const cv = docCanvas(tkDocSpec(r)); return [{ name: "تكليف.jpg", type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.8).split(",")[1] }]; } catch (e) { console.error(e); return []; } }
+  // صور القرار المرفقة برابط المعلم: صفحتان كاملتان بتوقيعي الوكيل والمدير
+  const exImgCache = {};
+  function exImg(src) { if (!src) return null; if (!exImgCache[src]) { const im = new Image(); im.src = src; exImgCache[src] = im; } return exImgCache[src]; }
+  function exPreload() { exImg(exAutoSig("وكيل الشؤون التعليمية")); exImg(exAutoSig("مدير المدرسة")); }
+  function exDocSpecs(r) {
+    r = withFull(r);
+    const E = Object.assign(exDefault(), r.exam || {}), rows = (E.rows || []).filter(x => x.subject || x.grade);
+    const ap = (data.adminStaff || []).find(x => x.role === "وكيل الشؤون التعليمية"), mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
+    const sigs = { t: "sigs2", items: [{ role: "وكيل الشؤون التعليمية", name: ap ? ap.name : "موسى آل ضاحي", img: exImg(exAutoSig("وكيل الشؤون التعليمية")) }, { role: "مدير المدرسة", name: mp ? mp.name : "موسى آل عبيد", img: exImg(exAutoSig("مدير المدرسة")) }] };
+    const tch = { t: "grid", widths: [5, 3, 3], headers: ["اسم المعلم", "التوقيع", "التاريخ"], rows: [[r.teacher || "", "", ""]] };
+    const items = (from, to) => EX_ITEMS.slice(from, to).map((x, i) => ({ t: "text", text: (from + i + 1) + ") " + x, gap: 6, font: "500 27px " }));
+    return [
+      { title: EX_TITLE, dateIso: r.date, blocks: [
+        { t: "text", text: "العام الدراسي: " + E.year + "هـ   —   الفصل الدراسي: " + E.term + "   —   الدور: " + exRoundsTxt(E), align: "center", font: "700 27px " },
+        { t: "text", text: "المكرم الأستاذ / " + r.teacher + "   وفقه الله", font: "700 31px " },
+        { t: "text", text: "السلام عليكم ورحمة الله وبركاته، وبعد:" },
+        { t: "text", text: "نظرًا لقرب اختبارات الفصل الدراسي (" + E.term + ") لعام (" + E.year + "هـ) فقد تقرر تكليفكم بوضع الأسئلة (الأساسية والبديلة) ونماذج الإجابة وفق الآتي:" },
+        { t: "grid", widths: [1, 4, 4], headers: ["م", "المادة", "الصف"], rows: rows.map((x, i) => [String(i + 1), x.subject || "", x.grade || ""]) },
+        ...rows.map((x, i) => ({ t: "text", text: "المطلوب (" + (i + 1) + "): " + exReq(E, x) + ".", font: "600 27px ", gap: 6 })),
+        { t: "text", text: "", gap: 4 },
+        ...EX_NOTES.map(x => ({ t: "text", text: "• " + x, gap: 6, font: "500 27px " })),
+        ...items(0, EX_P1),
+        { t: "text", text: "— يتبع في الصفحة التالية —", align: "center", font: "500 24px ", color: "#555" },
+        tch, sigs ] },
+      { title: "تابع: " + EX_TITLE, dateIso: r.date, blocks: [
+        { t: "text", text: "المعلم: " + r.teacher, font: "700 29px " },
+        { t: "text", text: "تابع: ما يُراعى عند بناء وإعداد الأسئلة ونماذج الإجابة وتصويرها وتغليفها:", font: "700 28px ", color: "#174a59" },
+        ...items(EX_P1),
+        { t: "text", text: "", gap: 10 },
+        tch, sigs ] }
+    ];
+  }
+  function tkFiles(r) {
+    if (r.type === "exam") { try { return exDocSpecs(r).map((sp, i) => ({ name: "تكليف إعداد أسئلة الاختبار - صفحة " + (i + 1) + ".jpg", type: "image/jpeg", data: docCanvas(sp).toDataURL("image/jpeg", 0.72).split(",")[1] })); } catch (e) { console.error(e); return []; } }
+    try { const cv = docCanvas(tkDocSpec(r)); return [{ name: "تكليف.jpg", type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.8).split(",")[1] }]; } catch (e) { console.error(e); return []; } }
   const tkSigImg = s => s ? '<img src="' + s + '" alt="توقيع" style="height:46px; vertical-align:middle;">' : "....................";
   function tkPrintRec(r) {
     r = withFull(r);
@@ -14401,6 +14443,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("tkNew").style.display = r ? "" : "none";
     if (!r) { box.innerHTML = '<div class="sched-hint" style="text-align:right;">' + (tkType === "exam" ? "احفظ القرار أولاً، ثم أرسل الرابط للمعلم ليوقّع." : "احفظ التكليف أولاً، ثم يُرسل رابطه للوكيل، وبعد توقيعه للمدير، وبعد توقيع المدير للمعلم.") + '</div>'; tkSavedRender(); return; }
     if (r.type === "exam") {
+      exPreload();
       const dep = exAutoSig("وكيل الشؤون التعليمية"), mgr = exAutoSig("مدير المدرسة"), ok = !!r.teacherSig;
       box.innerHTML = '<div class="tk-flow"><div class="tk-title">🔗 توقيع قرار التكليف: <b>' + acEsc(tFull(r.teacher)) + "</b></div>" +
         tkStep(1, "المعلم المكلف (يوقّع في المربع عبر الرابط)", linkIds(r).length, r.replyAt, ok, r.teacherSig, true, "tkSendTch", "إرسال الرابط للمعلم") +
