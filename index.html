@@ -3293,7 +3293,7 @@
     const hashes = ((f.hashes || {}).mapValue || {}).fields || {};
     const mode = (f.mode || {}).stringValue || "";
     const ropts = (((f.options || {}).arrayValue || {}).values || []).map(v => v.stringValue || "").filter(Boolean);
-    const askLabel = (f.askLabel || {}).stringValue || "", askTime = (f.askTime || {}).stringValue || "", needSig = (f.needSig || {}).booleanValue === true;
+    const askLabel = (f.askLabel || {}).stringValue || "", askOpt = (f.askOptional || {}).booleanValue === true, askPh = (f.askPh || {}).stringValue || "اكتب السبب هنا…", askTime = (f.askTime || {}).stringValue || "", needSig = (f.needSig || {}).booleanValue === true;
     const optLabel = (f.optLabel || {}).stringValue || "", replyLabel = (f.replyLabel || {}).stringValue || "", sendLabel = (f.sendLabel || {}).stringValue || "";
     const locked = (f.locked || {}).booleanValue === true, lockedSt = (f.lockedStatus || {}).stringValue || "";
     const atts = (((f.attachments || {}).arrayValue || {}).values || []).map(v => { const m = (v.mapValue || {}).fields || {}; return { name: (m.name || {}).stringValue || "مرفق", type: (m.type || {}).stringValue || "", data: (m.data || {}).stringValue || "" }; }).filter(a => a.data);
@@ -3373,7 +3373,7 @@
           '<div class="ack-msg" id="ackMsg"></div><button id="ackBtn" hidden></button></div>'
         : '<div class="ack-form"><label for="ackCivil">' + (attend ? "أدخل رقم السجل المدني" + (attSig ? " ثم وقّع" : "") + " واضغط «تسجيل حضوري»" : mode === "sign" ? ((f.sigOnly || {}).booleanValue ? "أدخل رقم السجل المدني ثم وقّع واضغط «تم العلم والتوقيع»" : "أدخل رقم السجل المدني ثم اختر «تم العلم والتوقيع» أو «تم العلم — بدون توقيع»") : "أدخل رقم السجل المدني لتأكيد اطلاعك على الإشعار") + '</label>' +
           '<input id="ackCivil" type="text" inputmode="numeric" maxlength="10" placeholder="رقم السجل المدني" autocomplete="off">' +
-          (mode === "sign" && askLabel ? '<label for="ackAsk">' + esc(askLabel) + '</label><textarea id="ackAsk" rows="3" maxlength="300" placeholder="اكتب السبب هنا…"></textarea>' : "") +
+          (mode === "sign" && askLabel ? '<label for="ackAsk">' + esc(askLabel) + '</label><textarea id="ackAsk" rows="4" maxlength="600" placeholder="' + esc(askPh) + '"></textarea>' : "") +
           (mode === "sign" && (!attend || attSig) ? '<div class="ack-pad"><div class="ack-pad-h">✍️ التوقيع — وقّع بإصبعك داخل المربع</div><canvas id="ackPad"></canvas><button type="button" id="ackPadClear" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' : "") +
           '<button id="ackBtn">' + (attend ? "✅ تسجيل حضوري" : mode === "sign" ? "✍️ تم العلم والتوقيع" : "✅ أؤكد اطلاعي على الإشعار") + '</button>' +
           (mode === "sign" ? '<button id="ackBtnNo" class="ack-no-sign"' + ((f.sigOnly || {}).booleanValue ? ' style="display:none"' : "") + '>👁️ تم العلم — بدون توقيع</button>' : "") +
@@ -3571,7 +3571,7 @@
         if (!/^\d{10}$/.test(civil)) { msg("أدخل رقم السجل المدني كاملاً (10 أرقام)"); return; }
         if (signed && pad && !pad.has()) { msg("وقّع بإصبعك داخل مربع التوقيع أولاً"); return; }
         const askEl = document.getElementById("ackAsk"), ask = askEl ? askEl.value.trim() : "";
-        if (askEl && !ask) { msg("اكتب سبب الاستئذان أولاً"); askEl.focus(); return; }
+        if (askEl && !ask && !askOpt) { msg("اكتب سبب الاستئذان أولاً"); askEl.focus(); return; }
         const b1 = document.getElementById("ackBtn"), b2 = document.getElementById("ackBtnNo");
         b1.disabled = b2.disabled = true; msg("جاري التسجيل…", true);
         try {
@@ -11627,6 +11627,18 @@ ${contentEl.innerHTML}
           y += 24;
         } else if (b.t === "sig") {
           if (b.sigImg) y += 62; rowText(b.items, y + 34, "500 28px " + F); docSigDraw(b.sigImg, y + 34); y += 60;
+        } else if (b.t === "gridw") {
+          const tw = b.widths.reduce((n, w) => n + w, 0), ws = b.widths.map(w => IW * w / tw), LH = 36;
+          const drawRow = (cells, head) => {
+            ctx.font = (head ? "700 " : "500 ") + "25px " + F;
+            const lines = cells.map((c, i) => nfWrap(ctx, String(c || " "), ws[i] - 22));
+            const h = Math.max(52, Math.max(...lines.map(l => l.length)) * LH + 20);
+            if (draw) { let x = W - M; cells.forEach((c, i) => { x -= ws[i]; ctx.strokeStyle = "#174a59"; ctx.lineWidth = 2; if (head) { ctx.fillStyle = "#174a59"; ctx.fillRect(x, y, ws[i], h); } ctx.strokeRect(x, y, ws[i], h);
+              ctx.fillStyle = head ? "#fff" : "#111"; ctx.font = (head || b.bold === i ? "700 " : "500 ") + "25px " + F; const al = !head && b.align && b.align[i] || "center"; ctx.textAlign = al;
+              const ls = lines[i], top = y + (h - ls.length * LH) / 2 + 26; ls.forEach((ln, k) => ctx.fillText(ln, al === "right" ? x + ws[i] - 12 : x + ws[i] / 2, top + k * LH)); }); }
+            y += h;
+          };
+          drawRow(b.headers, true); b.rows.forEach(r => drawRow(r, false)); y += 24;
         } else if (b.t === "sigs2") {
           const n = b.items.length, cw = IW / n;
           b.items.forEach((it, i) => { const cx = W - M - cw * i - cw / 2; if (!draw) return;
@@ -11799,6 +11811,7 @@ ${contentEl.innerHTML}
       if (files && files.length) doc.attachments = files.map(a => ({ name: a.name, type: a.type, data: a.data }));
       if ((kind === "alert" && isLH(r.type)) || kind === "perm" || kind === "taklif") doc.mode = "sign";
       if (kind === "perm") doc.askLabel = "سبب الاستئذان — اكتبه بنفسك ليظهر في الاستمارة";
+      if (kind === "taklif" && r.type === "exam") Object.assign(doc, { askLabel: "📝 ملاحظات المعلم (اختياري) — تظهر في القرار المطبوع", askOptional: true, askPh: "اكتب ملاحظاتك هنا إن وجدت…" });
       if (kind === "hud") Object.assign(doc, { mode: "reply", options: HUD_REASONS.slice(), optLabel: "ثانياً: سبب عدم التسجيل في «حضوري»", replyLabel: "تفاصيل إضافية أو السبب الآخر (اختياري)", sendLabel: "📤 إرسال المحضر والتوقيع", askTime: "وقت الحضور الفعلي للمدرسة", needSig: true });
       if (linkIsReply(kind, r)) { doc.mode = "reply"; if (r.type === "absence") doc.options = IO_ABSENCE_OPTIONS.slice(); }
       await window.__fbdb.collection("notices").doc(id).set(doc);
@@ -14040,7 +14053,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   // التوقيع المعتمد للوكيل/المدير: من بيانات الهيئة الإدارية، وإلا آخر توقيع وصل منه
   function exAutoSig(role) { const x = (data.adminStaff || []).find(y => y.role === role); return staffSigOf(role) || staffLastSig(x) || ""; }
   const exList = () => (data.taklifs || []).filter(r => r.type === "exam");
-  const exSgOf = r => ({ tch: r.teacherSig, date: r.teacherSig && r.replyAt ? wpDateParts(new Date(r.replyAt).toISOString().slice(0, 10)).hijri : "" });
+  const exSgOf = r => ({ tch: r.teacherSig, notes: r.teacherReply || "", date: r.teacherSig && r.replyAt ? wpDateParts(new Date(r.replyAt).toISOString().slice(0, 10)).hijri : "" });
   function exPrintDoc(r, sg) {
     const teacher = r.teacher || "";
     wpOpenDoc(wpShellDoc(EX_TITLE, exPagesHTML(r, sg), { fitOnePage: true }), "تكليف_اختبار" + (teacher ? "_" + teacher : ""));
@@ -14061,7 +14074,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const olS = "margin:0 20px 0 0; padding:0 26px 0 0; font-size:15.5px; line-height:2.15; text-align:justify;";
     const sigBlock = `<div style="break-inside:avoid; page-break-inside:avoid; margin-top:14px;">
       <table style="width:calc(100% - 4px); margin:0 2px; border-collapse:collapse;"><thead><tr><th style="${th}">اسم المعلم</th><th style="${th}width:30%;">التوقيع</th><th style="${th}width:26%;">التاريخ</th></tr></thead>
-        <tbody><tr><td style="${td}height:50px; font-weight:700;">${wpEsc(teacher)}</td><td style="${td}height:50px;">${sg.tch ? sig(sg.tch) : ""}</td><td style="${td}height:50px;">${wpEsc(sg.date || "")}</td></tr></tbody></table>
+        <tbody><tr><td style="${td}height:50px; font-weight:700;">${wpEsc(teacher)}</td><td style="${td}height:50px;">${sg.tch ? sig(sg.tch) : ""}</td><td style="${td}height:50px;">${wpEsc(sg.date || "")}</td></tr><tr><td colspan="3" style="${td}height:40px; text-align:right;"><b style="color:#174a59;">ملاحظات المعلم:</b> ${wpEsc(sg.notes || "")}</td></tr></tbody></table>
       <div class="sigs" style="margin-top:14px;">
         <div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">الاسم: ${wpEsc(ap ? ap.name : "موسى آل ضاحي")}</div><div class="n" style="margin-top:6px;">التوقيع: ${sig(sg.dep)}</div></div>
         <div class="sig"><div class="t">مدير المدرسة</div><div class="n">الاسم: ${wpEsc(mp ? mp.name : "موسى آل عبيد")}</div><div class="n" style="margin-top:6px;">التوقيع: ${sig(sg.mgr)}</div></div>
@@ -14115,7 +14128,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("exRegList").innerHTML = (n ? '<div class="sched-hint" style="text-align:right;">المعروض: <b>' + n + "</b> — وقّع منهم: <b>" + ok + "</b> — المتبقي: <b>" + (n - ok) + "</b></div>" : "") + (n ? L.map(r => {
       const E = r.exam || {}, st = r.teacherSig ? '<span class="tk-chip ok">✓ وقّع المعلم</span>' : linkIds(r).length ? '<span class="tk-chip">⏳ أُرسل الرابط — بانتظار التوقيع</span>' : '<span class="tk-chip">📝 لم يُرسل الرابط</span>';
       return '<div class="tk-item" data-id="' + r.id + '"><div class="tk-ih"><b>' + acEsc(r.fullName || tFull(r.teacher)) + "</b><small>" + acEsc((E.rows || []).map(x => x.subject + (x.grade ? " (" + x.grade + ")" : "")).join("، ")) + " — الفصل " + acEsc(E.term || "") + " — " + acEsc(exRoundsTxt(E)) + " — " + acEsc((r.day ? r.day + " " : "") + (r.hijri || "")) + "</small></div>" +
-        '<div class="tk-chips">' + st + (r.teacherSig ? '<img src="' + r.teacherSig + '" alt="توقيع" style="height:30px; border:1px solid #d6e2df; border-radius:6px; background:#fff;">' : "") + "</div>" +
+        '<div class="tk-chips">' + st + (r.teacherSig ? '<img src="' + r.teacherSig + '" alt="توقيع" style="height:30px; border:1px solid #d6e2df; border-radius:6px; background:#fff;">' : "") + "</div>" + (r.teacherReply ? '<div class="hud-ans">📝 ملاحظات المعلم: ' + acEsc(r.teacherReply) + "</div>" : "") +
         '<div class="tk-acts"><button type="button" data-ex="send">📤 ' + (linkIds(r).length ? "إعادة إرسال الرابط" : "إرسال الرابط للمعلم") + '</button><button type="button" data-ex="print">🖨️ طباعة</button><button type="button" data-ex="open">📂 فتح</button><button type="button" data-ex="del" style="color:#b42318;">🗑️ حذف</button></div></div>';
     }).join("") : '<div class="empty-state">لا توجد قرارات تكليف مطابقة — أنشئها من «تكاليف الاختبارات»</div>');
   }
@@ -14392,9 +14405,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         { t: "text", text: "المكرم الأستاذ / " + r.teacher + "   وفقه الله", font: "700 31px " },
         { t: "text", text: "السلام عليكم ورحمة الله وبركاته، وبعد:" },
         { t: "text", text: "نظرًا لقرب اختبارات الفصل الدراسي (" + E.term + ") لعام (" + E.year + "هـ) فقد تقرر تكليفكم بوضع الأسئلة (الأساسية والبديلة) ونماذج الإجابة وفق الآتي:" },
-        { t: "grid", widths: [1, 4, 4], headers: ["م", "المادة", "الصف"], rows: rows.map((x, i) => [String(i + 1), x.subject || "", x.grade || ""]) },
-        ...rows.map((x, i) => ({ t: "text", text: "المطلوب (" + (i + 1) + "): " + exReq(E, x) + ".", font: "600 27px ", gap: 6 })),
-        { t: "text", text: "", gap: 4 },
+        { t: "gridw", widths: [0.7, 2.5, 2.4, 6.2], headers: ["م", "المادة", "الصف", "المطلوب"], bold: 1, align: [0, 0, 0, "right"], rows: rows.map((x, i) => [String(i + 1), x.subject || "", x.grade || "", exReq(E, x)]) },
         ...EX_NOTES.map(x => ({ t: "text", text: "• " + x, gap: 6, font: "500 27px " })),
         ...items(0, EX_P1),
         { t: "text", text: "— يتبع في الصفحة التالية —", align: "center", font: "500 24px ", color: "#555" },
@@ -14447,6 +14458,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       const dep = exAutoSig("وكيل الشؤون التعليمية"), mgr = exAutoSig("مدير المدرسة"), ok = !!r.teacherSig;
       box.innerHTML = '<div class="tk-flow"><div class="tk-title">🔗 توقيع قرار التكليف: <b>' + acEsc(tFull(r.teacher)) + "</b></div>" +
         tkStep(1, "المعلم المكلف (يوقّع في المربع عبر الرابط)", linkIds(r).length, r.replyAt, ok, r.teacherSig, true, "tkSendTch", "إرسال الرابط للمعلم") +
+        (r.teacherReply ? '<div class="hud-ans">📝 ملاحظات المعلم: ' + acEsc(r.teacherReply) + "</div>" : "") +
         '<div class="sched-hint" style="text-align:right;">✍️ توقيع الوكيل: ' + (dep ? "✅ يُدرج تلقائيًا" : "⚠️ غير محفوظ") + " — توقيع المدير: " + (mgr ? "✅ يُدرج تلقائيًا" : "⚠️ غير محفوظ") + (dep && mgr ? "" : " — أضف «التوقيع المعتمد» من بيانات الهيئة الإدارية") + "</div>" +
         '<div class="export-row" style="margin-top:8px;"><button type="button" class="export-btn" id="tkSync">🔄 تحديث حالة التوقيع</button><button type="button" class="export-btn" id="tkPrintRec">🖨️ طباعة القرار بالتواقيع</button><button type="button" class="export-btn" id="tkGoReg">📄 سجل أعمال الاختبارات</button></div>' +
         (ok ? '<div class="apw-done"><div>✅ <b>وقّع المعلم</b> — حُفظ القرار في «سجل أعمال الاختبارات»</div></div>' : "") + "</div>";
