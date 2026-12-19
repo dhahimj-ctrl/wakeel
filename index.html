@@ -2494,6 +2494,10 @@
     <div class="export-row" id="shActions" style="margin-top:10px; display:none;">
       <button class="export-btn" id="shPreview" style="flex-basis:100%; background:#e3f1f4; color:#174a59; border-color:#9cc3cc;">👁️ معاينة الجداول</button>
       <button class="export-btn" id="shApply">✅ اعتماد ونقل لجدول الانتظار</button>
+      <div id="shRedoRow" style="display:flex; gap:6px; flex-basis:100%; flex-wrap:wrap;">
+        <button type="button" class="export-btn" id="shRedo2" style="background:#fff6e5; color:#8a5200; border-color:#f1c98b;">🔄 إعادة الترحيل</button>
+        <button type="button" class="export-btn" id="shDel2" style="background:#fdecea; color:#b42318; border-color:#f3b8b3;">🗑️ حذف الترحيل</button>
+      </div>
       <button class="export-btn" id="shPrint">🖨️ طباعة الترحيل</button>
       <button class="export-btn" id="shPrintDay">🗓️ طباعة جدول اليوم للمعلمين بعد الترحيل</button>
       <button class="export-btn" id="shPrintDayAll">🗓️ طباعة جدول اليوم لجميع المعلمين بعد الترحيل</button>
@@ -15169,14 +15173,28 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (document.getElementById("shEditWrap").style.display !== "none") { shEditing = false; shEditRender(); }
     shTSelFill();
     const ap = (data.shiftPlans || {})[date];
-    if (ap) { const n = document.getElementById("shApplied"); n.style.display = ""; n.innerHTML = "✅ سبق اعتماد ترحيل هذا اليوم في " + acEsc(ioStamp(ap.at)) + '<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="export-btn" id="shRedo" style="background:#fdecea; color:#b42318; border-color:#f3b8b3;">🔄 حذف وإعادة الترحيل</button><button type="button" class="export-btn" id="shDel" style="background:#fdecea; color:#b42318; border-color:#f3b8b3;">🗑️ حذف</button><button type="button" class="export-btn" id="shSave">💾 حفظ</button></div>' + ((data.shiftArchive || {})[date] ? '<div style="margin-top:6px; color:#174a59;">📁 محفوظ في «الترحيلات المحفوظة» (' + acEsc(ioStamp(data.shiftArchive[date].at)) + ")</div>" : ""); }
+    document.getElementById("shRedoRow").style.display = ap ? "none" : "flex";
+    if (ap) { const n = document.getElementById("shApplied"); n.style.display = ""; n.innerHTML = "✅ سبق اعتماد ترحيل هذا اليوم في " + acEsc(ioStamp(ap.at)) + '<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="export-btn" id="shRedo" style="background:#fff6e5; color:#8a5200; border-color:#f1c98b;">🔄 إعادة الترحيل</button><button type="button" class="export-btn" id="shDel" style="background:#fdecea; color:#b42318; border-color:#f3b8b3;">🗑️ حذف الترحيل</button><button type="button" class="export-btn" id="shSave">💾 حفظ</button></div>' + ((data.shiftArchive || {})[date] ? '<div style="margin-top:6px; color:#174a59;">📁 محفوظ في «الترحيلات المحفوظة» (' + acEsc(ioStamp(data.shiftArchive[date].at)) + ")</div>" : ""); }
   }
-  // حذف الترحيل المعتمد لهذا اليوم وإعادة حسابه من جديد
+  // إعادة الترحيل: يُحسب من جديد حسب آخر بيانات الغياب والاستئذان؛ وإن كان معتمدًا يُعاد اعتماده تلقائيًا
   function shRedo(btn) {
     if (!shPlan) return;
     if (!shConfirm(btn)) return;
-    shUnapply(shPlan.date, true);
-    showToast("حُذف الترحيل المعتمد لهذا اليوم وأُعيد حسابه — راجعه ثم اضغط «اعتماد ونقل لجدول الانتظار» من جديد");
+    const date = shPlan.date, wasApplied = !!(data.shiftPlans || {})[date], hadArch = !!(data.shiftArchive || {})[date];
+    shUnapply(date, true);
+    if (!shPlan || !shPlan.items.length) { if (hadArch) { delete data.shiftArchive[date]; saveData(); shArchCount(); } showToast("أُعيد الحساب — لا يوجد غائبون أو مستأذنون في هذا اليوم الآن"); return; }
+    if (wasApplied) { shApply(); if (hadArch) shSave(); showToast("🔄 أُعيد الترحيل واعتماده حسب آخر بيانات الغياب والاستئذان" + (shPlan.items.some(x => x.type === "wait") ? " — توجد حصص تحتاج منتظرًا" : "")); }
+    else showToast("🔄 أُعيد حساب الترحيل حسب آخر بيانات الغياب والاستئذان — راجعه ثم اعتمده");
+  }
+  // حذف الترحيل: يُلغى الاعتماد ويُحذف ما نُقل لجدول الانتظار والتعديلات اليدوية والترحيل المحفوظ لهذا اليوم
+  function shDelAll(btn) {
+    if (!shPlan) return;
+    if (!shConfirm(btn)) return;
+    const date = shPlan.date;
+    if (data.shiftArchive && data.shiftArchive[date]) delete data.shiftArchive[date];
+    shUnapply(date, true); shArchCount();
+    document.getElementById("shDate").value = ""; shRender();
+    showToast("🗑️ حُذف ترحيل يوم " + date + " بالكامل — يمكنك ترحيله من جديد باختيار التاريخ");
   }
   function shConfirm(btn) {
     if (btn.dataset.confirm === "1") return true;
@@ -15202,7 +15220,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("shApplied").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.id === "shRedo") shRedo(b);
-    else if (b.id === "shDel") { if (!shConfirm(b)) return; shUnapply(shPlan.date, false); showToast("حُذف الترحيل المعتمد لهذا اليوم من جدول الانتظار"); }
+    else if (b.id === "shDel") shDelAll(b);
     else if (b.id === "shSave") shSave();
   });
   // ===== الترحيلات المحفوظة =====
@@ -15526,6 +15544,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     else showToast(sel.value ? "عُيّن الأستاذ " + sel.value + (rk ? " (" + rk.label + ")" : "") + " منتظرًا" : "أُلغي التعديل اليدوي");
   });
   document.getElementById("shApply").addEventListener("click", shApply);
+  document.getElementById("shRedo2").addEventListener("click", e => shRedo(e.currentTarget));
+  document.getElementById("shDel2").addEventListener("click", e => shDelAll(e.currentTarget));
   document.getElementById("shPrint").addEventListener("click", shPrint);
   document.getElementById("shPrintDay").addEventListener("click", () => shPrintDay(false));
   document.getElementById("shPrintDayAll").addEventListener("click", () => shPrintDay(true));
@@ -16252,7 +16272,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-19-05";
+window.APP_BUILD = "2026-12-19-06";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
