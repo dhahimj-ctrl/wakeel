@@ -2769,6 +2769,7 @@
         <div id="exRows"></div>
         
         <button type="button" class="export-btn" id="exAddRow" style="width:auto; flex:none; padding:6px 12px;">➕ إضافة مادة</button>
+        <div class="field" style="margin-top:10px; border:2px solid #f1b5ad; background:#fff6f4; border-radius:10px; padding:8px;"><label for="exDue" style="color:#b42318; font-weight:800;">⏰ آخر موعد لتسليم الأسئلة — اختر التاريخ الميلادي (إلزامي)</label><input type="date" id="exDue" class="date-input"><div class="wc-hijri" id="exDueH" style="color:#b42318; font-weight:700; font-size:13.5px;"></div></div>
         <div class="sched-hint" style="text-align:right; margin-top:8px;">بعد الحفظ أرسل الرابط للمعلم ليوقّع في المربع، فيظهر توقيعه في القرار. توقيعا الوكيل والمدير يُدرجان تلقائيًا من «التوقيع المعتمد»، ويُحفظ القرار في «سجل أعمال الاختبارات» بالسجلات الإلكترونية.</div>
       </div>
       <div class="field" id="tkBodyField" style="margin-bottom:10px;">
@@ -2805,6 +2806,7 @@
       <div class="export-row" style="margin-top:8px;">
         <button type="button" class="export-btn" id="exRegSync">🔄 تحديث التواقيع</button>
         <button type="button" class="export-btn" id="exRegPrintAll">🖨️ طباعة القرارات المعروضة</button>
+        <button type="button" class="export-btn" id="exRegSum">📋 طباعة جدول المتابعة</button>
         <button type="button" class="export-btn" id="exRegNew" style="background:#174a59; color:#fff; border-color:#174a59;">➕ تكليف جديد</button>
       </div>
       <div class="sched-hint" id="exRegSigHint" style="text-align:right; margin-top:6px;"></div>
@@ -13702,6 +13704,20 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     return exList().filter(r => (!tf || r.teacher === tf) && (!f || r.date >= f) && (!t || r.date <= t)).sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.createdAt || 0) - (b.createdAt || 0));
   }
   let erExSyncAt = 0;
+  // جدول ملخص التكليفات: م، اسم المعلم، المواد، التوقيع، الملاحظات
+  function exSummaryTable(L, screen) {
+    const td = "border:1px solid #174a59; padding:6px; text-align:center; font-size:" + (screen ? "12.5px" : "13.5px") + "; vertical-align:middle;", th = td + "background:#174a59 !important; color:#fff !important; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
+    const E = r => r.exam || {};
+    return `<table style="width:100%; border-collapse:collapse; background:#fff;"><thead><tr><th style="${th}width:5%;">م</th><th style="${th}width:22%;">اسم المعلم</th><th style="${th}">المواد المكلف بإعداد اختبارها</th><th style="${th}width:17%;">التوقيع</th><th style="${th}width:22%;">الملاحظات</th></tr></thead><tbody>` +
+      L.map((r, i) => { const e = E(r), st = r.teacherSig ? '<div style="color:#146c3a; font-weight:700;">✓ تم التوقيع</div><img src="' + r.teacherSig + '" alt="توقيع" style="height:30px; max-width:110px;">' + (r.replyAt ? '<div style="font-size:11px; color:#555;">' + wpEsc(wpDateParts(new Date(r.replyAt).toISOString().slice(0, 10)).hijri) + "</div>" : "") : linkIds(r).length ? '<span style="color:#9a5b00; font-weight:700;">⏳ لم يوقّع بعد</span>' : '<span style="color:#b42318; font-weight:700;">لم يُرسل الرابط</span>';
+        return `<tr><td style="${td}">${i + 1}</td><td style="${td}font-weight:700;">${wpEsc(r.fullName || tFull(r.teacher))}</td><td style="${td}text-align:right;">${(e.rows || []).filter(x => x.subject).map(x => "• " + wpEsc(x.subject) + (x.grade ? " — " + wpEsc(x.grade) : "") + ' <span style="color:#555;">(' + wpEsc(exRnd(e, x)) + ")</span>").join("<br>")}${e.deadline ? '<div style="color:#b42318; font-weight:700; margin-top:4px;">⏰ التسليم: ' + wpEsc(exDueText(e)) + "</div>" : ""}</td><td style="${td}">${st}</td><td style="${td}text-align:right;">${wpEsc(r.teacherReply || "")}</td></tr>`; }).join("") +
+      "</tbody></table>";
+  }
+  function exSummaryPage(L, title) {
+    const ok = L.filter(r => r.teacherSig).length;
+    return wpGenericPage(title || "جدول متابعة تكاليف إعداد أسئلة الاختبارات", `<div style="text-align:center; font-size:14px; margin:-2px 0 8px;">عدد المكلفين: <b>${L.length}</b> — تم التوقيع: <b>${ok}</b> — لم يوقّع: <b>${L.length - ok}</b></div>` + exSummaryTable(L, false) +
+      `<div class="sigs" style="margin-top:22px;"><div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">التوقيع: ${(s => s ? '<img src="' + s + '" style="height:40px; vertical-align:middle;">' : "....................")(exAutoSig("وكيل الشؤون التعليمية"))}</div></div><div class="sig"><div class="t">مدير المدرسة</div><div class="n">التوقيع: ${(s => s ? '<img src="' + s + '" style="height:40px; vertical-align:middle;">' : "....................")(exAutoSig("مدير المدرسة"))}</div></div></div>`, todayISODate());
+  }
   // أقسام السجل: لكل قسم ورقة فاصلة تسبقه
   const EX_SECS = [
     { k: "prep", icon: "📝", t: "تكاليف إعداد أسئلة الاختبارات", rows: () => erExamFormRows() },
@@ -13737,6 +13753,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     secs.forEach(sec => {
       const R = sec.rows();
       html += '<div style="margin:14px 0 10px; border:3px double #174a59; border-radius:16px; background:linear-gradient(180deg,#f4faf9,#fff); text-align:center; padding:22px 12px;"><div style="font-size:34px;">' + sec.icon + '</div><div style="font-size:12.5px; color:#66736f;">سجل أعمال الاختبارات</div><div style="font-size:21px; font-weight:800; color:#174a59; margin:6px 0;">' + acEsc(sec.t) + '</div><div style="font-size:13px; color:#8a5200; font-weight:700;">' + (R.length ? "عدد الاستمارات: " + R.length : "لا توجد استمارات في هذا القسم بعد") + "</div></div>";
+      if (sec.k === "prep" && R.length) html += '<div style="margin:0 0 14px;"><div style="font-weight:800; color:#174a59; margin:0 0 6px;">📋 جدول متابعة التكليفات</div><div style="overflow-x:auto;">' + exSummaryTable(R, true) + "</div></div>";
       html += R.map((r, i) => { const st = r.teacherSig ? '<span class="tk-chip ok">✓ وقّع المعلم</span>' : linkIds(r).length ? '<span class="tk-chip">⏳ أُرسل الرابط — بانتظار التوقيع</span>' : '<span class="tk-chip">📝 لم يُرسل الرابط</span>';
         return '<div class="er-day" style="margin-bottom:12px;"><div class="er-day-h"><span><b>' + (i + 1) + ")</b> " + acEsc(r.fullName || tFull(r.teacher)) + "</span><span>" + acEsc((r.day ? r.day + " " : "") + (r.hijri || "")) + "</span>" + st + '</div><div class="ex-paper" data-id="' + r.id + '"></div></div>'; }).join("");
     });
@@ -13758,7 +13775,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (ER_SRC[k].forms) {
       const secs = exSecsSel(), one = secs.length === 1 ? secs[0] : null;
       const title = ER_SRC[k].t + (one ? " — " + one.t : "");
-      const body = secs.map(sec => { const R = sec.rows(); return exDividerPage(sec, R.length) + (sec.k === "prep" ? R.map(r => exPagesHTML(withFull(r), exSgOf(r))).join("") : ""); }).join("");
+      const body = secs.map(sec => { const R = sec.rows(); return exDividerPage(sec, R.length) + (sec.k === "prep" && R.length ? exSummaryPage(R) + R.map(r => exPagesHTML(withFull(r), exSgOf(r))).join("") : ""); }).join("");
       return { title, pages: erIntroPage(title, (data.erIntro || {})[erIntroKey()] || "") + body, landscape: false, fit: true };
     }
     const secs = erSections(), { S, f, t, tf } = secs[0], multi = secs.length > 1;
@@ -14066,7 +14083,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const EX_GRADES = ["الأول المتوسط", "الثاني المتوسط", "الثالث المتوسط"];
   let tkType = "general";
   function exHijriYear() { try { return String(gregorianDateToHijri(todayISODate()).year); } catch (e) { return "1447"; } }
-  function exDefault() { return { term: "الأول", year: exHijriYear(), round: "الأساسي", rows: [{ subject: "", grade: "" }, { subject: "", grade: "" }] }; }
+  function exDefault() { return { term: "الأول", year: exHijriYear(), round: "الأساسي", deadline: "", rows: [{ subject: "", grade: "" }, { subject: "", grade: "" }] }; }
   const EX_SUBJECTS = ["القرآن الكريم", "الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "الدراسات الاجتماعية", "المهارات الرقمية", "التربية الفنية", "التربية البدنية والدفاع عن النفس", "التفكير الناقد", "المهارات الحياتية والأسرية"];
   let exExtraSubj = [];
   const exOpts = (list, v, ph) => '<option value="">' + ph + "</option>" + [...new Set(list.concat(v && !list.includes(v) ? [v] : []))].map(x => '<option value="' + acEsc(x) + '"' + (x === v ? " selected" : "") + ">" + acEsc(x) + "</option>").join("");
@@ -14088,16 +14105,22 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     ys.innerHTML = yl.map(y => '<option value="' + y + '">' + y + "هـ</option>").join("");
     const rd = document.getElementById("exRound"); if (![...rd.options].some(o => o.value === E.round)) rd.insertAdjacentHTML("beforeend", "<option>" + acEsc(E.round) + "</option>");
     document.getElementById("exTerm").value = E.term; ys.value = String(E.year); rd.value = E.round;
+    document.getElementById("exDue").value = E.deadline || ""; exDueHint();
     exRowsRender(E.rows && E.rows.length ? E.rows.map(x => Object.assign({ round: E.round }, x)) : exDefault().rows);
   }
   function exLists() {
     const subs = new Set(); (data.taklifs || []).forEach(t => ((t.exam && t.exam.rows) || []).forEach(x => x.subject && !EX_SUBJECTS.includes(x.subject) && subs.add(x.subject)));
     exExtraSubj = [...subs];
   }
-  function exCollect() { return { term: document.getElementById("exTerm").value, year: document.getElementById("exYear").value || exHijriYear(), round: document.getElementById("exRound").value, rows: exReadRows().filter(x => x.subject || x.grade) }; }
+  // آخر موعد لتسليم الأسئلة: اليوم + التاريخ الهجري + الميلادي
+  function exDueText(E) { if (!E || !E.deadline) return ""; const p = wpDateParts(E.deadline); return (p.dayName ? p.dayName + " " : "") + p.greg + " — الموافق " + p.hijri; }
+  function exDueHint() { const v = document.getElementById("exDue").value; document.getElementById("exDueH").textContent = v ? exDueText({ deadline: v }) : ""; }
+  ["change", "input"].forEach(ev => document.getElementById("exDue").addEventListener(ev, exDueHint));
+  function exCollect() { return { deadline: document.getElementById("exDue").value, term: document.getElementById("exTerm").value, year: document.getElementById("exYear").value || exHijriYear(), round: document.getElementById("exRound").value, rows: exReadRows().filter(x => x.subject || x.grade) }; }
   function exBody(E) {
     return "نظرًا لقرب اختبارات الفصل الدراسي (" + E.term + ") لعام (" + E.year + "هـ) - الدور: " + exRoundsTxt(E) + "، فقد تقرر تكليفكم بوضع الأسئلة (الأساسية والبديلة) ونماذج الإجابة وتصويرها وتغليفها للمواد الآتية:\n" +
       (E.rows || []).map((x, i) => (i + 1) + ") " + (x.subject || "—") + " — " + (x.grade || "—") + " — المطلوب: " + exReq(E, x)).join("\n") +
+      (E.deadline ? "\n\n⏰ آخر موعد لتسليم الأسئلة: " + exDueText(E) : "") +
       "\n\nمع الالتزام بضوابط إعداد الأسئلة الواردة في القرار المرفق، وأنظمة وإجراءات الاختبارات، ولائحة تقويم الطالب.";
   }
   function tkSetType(t) {
@@ -14148,6 +14171,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         <div>نظرًا لقرب اختبارات الفصل الدراسي ( <b>${wpEsc(E.term)}</b> ) لعام ( <b>${wpEsc(E.year)}هـ</b> ) فقد تقرر تكليفكم بوضع الأسئلة (الأساسية والبديلة) ونماذج الإجابة وفق الآتي:</div>
       </div>
       <table style="width:calc(100% - 4px); margin:6px 2px 8px; border-collapse:collapse;"><thead><tr><th style="${th}width:6%;">م</th><th style="${th}width:20%;">المادة</th><th style="${th}width:17%;">الصف</th><th style="${th}">المطلوب</th></tr></thead><tbody>${trs}</tbody></table>
+      <div style="border:2.5px solid #b42318; background:#fff4f2 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; color:#b42318; font-weight:800; font-size:17.5px; text-align:center; padding:8px 10px; margin:2px 2px 10px; border-radius:8px;">⏰ آخر موعد لتسليم الأسئلة ونماذج الإجابة: ${E.deadline ? wpEsc(exDueText(E)) : '<span style="display:inline-block; min-width:40%; border-bottom:2px dotted #b42318;">&nbsp;</span>'}</div>
       <ul style="margin:4px 20px 2px 0; padding:0 14px 0 0; font-size:15.5px; line-height:2.1; text-align:justify;">${EX_NOTES.map(x => "<li>" + wpEsc(x) + "</li>").join("")}</ul>
       <ol style="${olS}">${EX_ITEMS.slice(0, EX_P1).map(x => "<li>" + wpEsc(x) + "</li>").join("")}</ol>
       <div style="text-align:center; font-size:13px; color:#555; margin:6px 6px 0;">— يتبع في الصفحة التالية —</div>
@@ -14186,7 +14210,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("exRegN").textContent = exList().length;
     document.getElementById("exRegSigHint").innerHTML = "✍️ توقيع الوكيل: " + (dep ? "<b style='color:#146c3a'>يُدرج تلقائيًا</b>" : "<b style='color:#b42318'>غير محفوظ</b>") + " — توقيع المدير: " + (mgr ? "<b style='color:#146c3a'>يُدرج تلقائيًا</b>" : "<b style='color:#b42318'>غير محفوظ</b>") + (dep && mgr ? "" : " (أضف «التوقيع المعتمد» من بيانات الهيئة الإدارية)");
     const n = L.length, ok = L.filter(r => r.teacherSig).length;
-    document.getElementById("exRegList").innerHTML = (n ? '<div class="sched-hint" style="text-align:right;">المعروض: <b>' + n + "</b> — وقّع منهم: <b>" + ok + "</b> — المتبقي: <b>" + (n - ok) + "</b></div>" : "") + (n ? L.map(r => {
+    document.getElementById("exRegList").innerHTML = (n ? '<div class="sched-hint" style="text-align:right;">المعروض: <b>' + n + "</b> — وقّع منهم: <b>" + ok + "</b> — المتبقي: <b>" + (n - ok) + "</b></div>" : "") +
+      (n ? '<details style="margin:6px 0 10px;" open><summary style="font-weight:800; color:#174a59; cursor:pointer;">📋 جدول متابعة التكليفات</summary><div style="overflow-x:auto; margin-top:6px;">' + exSummaryTable(L.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.createdAt || 0) - (b.createdAt || 0)), true) + "</div></details>" : "") + (n ? L.map(r => {
       const E = r.exam || {}, st = r.teacherSig ? '<span class="tk-chip ok">✓ وقّع المعلم</span>' : linkIds(r).length ? '<span class="tk-chip">⏳ أُرسل الرابط — بانتظار التوقيع</span>' : '<span class="tk-chip">📝 لم يُرسل الرابط</span>';
       return '<div class="tk-item" data-id="' + r.id + '"><div class="tk-ih"><b>' + acEsc(r.fullName || tFull(r.teacher)) + "</b><small>" + acEsc((E.rows || []).map(x => x.subject + (x.grade ? " (" + x.grade + ")" : "")).join("، ")) + " — الفصل " + acEsc(E.term || "") + " — " + acEsc(exRoundsTxt(E)) + " — " + acEsc((r.day ? r.day + " " : "") + (r.hijri || "")) + "</small></div>" +
         '<div class="tk-chips">' + st + (r.teacherSig ? '<img src="' + r.teacherSig + '" alt="توقيع" style="height:30px; border:1px solid #d6e2df; border-radius:6px; background:#fff;">' : "") + "</div>" + (r.teacherReply ? '<div class="hud-ans">📝 ملاحظات المعلم: ' + acEsc(r.teacherReply) + "</div>" : "") +
@@ -14198,6 +14223,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("exSrcOpen").addEventListener("click", exRegOpen);
   document.getElementById("exRegNew").addEventListener("click", () => { tkCurId = ""; tkOpen("exam"); document.getElementById("tkClear").click(); tkRender(); window.scrollTo(0, 0); });
   document.getElementById("exRegSync").addEventListener("click", () => Promise.resolve(linkSyncAll(false)).then(() => { exRegRender(); showToast("تم تحديث التواقيع"); }));
+  document.getElementById("exRegSum").addEventListener("click", () => {
+    const L = exRegRows().slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.createdAt || 0) - (b.createdAt || 0)); if (!L.length) { showToast("لا توجد تكليفات"); return; }
+    wpOpenDoc(wpShellDoc("جدول متابعة تكاليف إعداد أسئلة الاختبارات", exSummaryPage(L), {}), "جدول_متابعة_تكاليف_الاختبارات");
+  });
   document.getElementById("exRegPrintAll").addEventListener("click", () => {
     const L = exRegRows(); if (!L.length) { showToast("لا توجد قرارات للطباعة"); return; }
     wpOpenDoc(wpShellDoc("سجل أعمال الاختبارات", L.map(r => { r = withFull(r); return exPagesHTML(r, exSgOf(r)); }).join(""), { fitOnePage: true }), "سجل_أعمال_الاختبارات");
@@ -14420,6 +14449,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (!v.subject) { showToast("اكتب الموضوع أولاً"); document.getElementById("tkSubject").focus(); return null; }
     if (!v.teacher) { showToast("اختر المعلم المكلف أولاً"); document.getElementById("tkTeacher").focus(); return null; }
     if (v.type === "exam" && !v.exam.rows.some(x => x.subject)) { showToast("أضف مادة واحدة على الأقل"); const f = document.querySelector("#exRows .ex-subj"); if (f) f.focus(); return null; }
+    if (v.type === "exam" && !v.exam.deadline) { showToast("حدّد آخر موعد لتسليم الأسئلة"); document.getElementById("exDue").focus(); return null; }
     if (!Array.isArray(data.taklifs)) data.taklifs = [];
     let r = tkCur();
     const p = wpDateParts(v.date);
@@ -14467,6 +14497,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         { t: "text", text: "السلام عليكم ورحمة الله وبركاته، وبعد:" },
         { t: "text", text: "نظرًا لقرب اختبارات الفصل الدراسي (" + E.term + ") لعام (" + E.year + "هـ) فقد تقرر تكليفكم بوضع الأسئلة (الأساسية والبديلة) ونماذج الإجابة وفق الآتي:" },
         { t: "gridw", widths: [0.7, 2.5, 2.4, 6.2], headers: ["م", "المادة", "الصف", "المطلوب"], bold: 1, align: [0, 0, 0, "right"], rows: rows.map((x, i) => [String(i + 1), x.subject || "", x.grade || "", exReq(E, x)]) },
+        { t: "text", text: "⏰ آخر موعد لتسليم الأسئلة ونماذج الإجابة: " + (E.deadline ? exDueText(E) : "...................."), align: "center", font: "800 33px ", color: "#b42318", gap: 14 },
         ...EX_NOTES.map(x => ({ t: "text", text: "• " + x, gap: 6, font: "500 27px " })),
         ...items(0, EX_P1),
         { t: "text", text: "— يتبع في الصفحة التالية —", align: "center", font: "500 24px ", color: "#555" },
@@ -16221,7 +16252,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-19-02";
+window.APP_BUILD = "2026-12-19-05";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
