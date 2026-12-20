@@ -2487,7 +2487,12 @@
         <input type="date" id="shDate" class="date-input">
         <div class="wc-hijri" id="shDateH"></div>
       </div>
-      <div class="sched-hint" style="text-align:right;">لكل حصة لمعلم غائب أو مستأذن: يُبحث عن معلم لديه حصة أخيرة مع نفس الفصل وهو غير مشغول وقت الحصة الفارغة، فتُنقل حصته إليها وتُحذف الحصة الأخيرة للفصل. إن كان مشغولًا تُحرَّك الحصص المتتالية حتى يصل الفراغ لآخر اليوم، وإن تعذّر ذلك يوضع منتظر.</div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="shMode">الحصص الأخيرة المستخدمة في الترحيل</label>
+        <select id="shMode" class="select-styled"><option value="1">استبدال بالحصة الأخيرة فقط</option><option value="2">استبدال بالحصتين الأخيرتين</option></select>
+        <div class="wc-hijri" id="shModeH" style="text-align:right;"></div>
+      </div>
+      <div class="sched-hint" style="text-align:right;">لكل حصة لمعلم غائب أو مستأذن: يُبحث عن معلم لديه حصة أخيرة مع نفس الفصل وهو غير مشغول وقت الحصة الفارغة، فتُنقل حصته إليها وتُحذف الحصة الأخيرة للفصل (أو الحصتان الأخيرتان حسب الخيار أعلاه). إن كان مشغولًا تُحرَّك الحصص المتتالية حتى يصل الفراغ لآخر اليوم، وإن تعذّر ذلك يوضع منتظر.</div>
     </div>
     <div id="shSum" class="la-sum" style="margin-top:10px;"></div>
     <div id="shList"></div>
@@ -15013,6 +15018,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("openPermHub").addEventListener("click", phOpen);
   /* ===== ترحيل الحصص: سدّ حصص الغائب بنقل الحصص الأخيرة وحذف آخر حصة للفصل ===== */
   let shPlan = null;
+  // خيار الترحيل لكل يوم: 1 = الحصة الأخيرة فقط، 2 = الحصتان الأخيرتان (الافتراضي آخر خيار مُستخدم)
+  function shModeOf(date) { const m = (data.shiftDrop || {})[date] || data.shiftDropDefault; return Number(m) === 2 ? 2 : 1; }
   function shCompute(date) {
     const day = dayNameFromDate(date);
     if (!day) return { day: null, items: [] };
@@ -15026,6 +15033,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       else { state[e.className][e.period] = e.teacher; (occ[e.teacher] = occ[e.teacher] || new Set()).add(e.period); }
     });
     const dayMax = Math.max(0, ...entries.map(e => e.period)); // آخر حصة في اليوم الدراسي
+    const mode = shModeOf(date), minDrop = dayMax - (mode === 2 ? 1 : 0); // الحصص القابلة للحذف: الأخيرة فقط، أو الأخيرتان
     const items = [], locked = new Set();
     // التعديل اليدوي: معلم يُختار مكان حصة الغائب (منتظر)
     const man = ((data.shiftManual || {})[date]) || {};
@@ -15042,7 +15050,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       let guard = 0;
       while (pending().length && guard++ < 20) {
         const L = last(st);
-        if (st[L] === null && L !== dayMax) { // فراغ في آخر حصص الفصل لكنها ليست آخر حصة في اليوم ← لا تُحذف، يوضع منتظر
+        if (st[L] === null && L < minDrop) { // فراغ في آخر حصص الفصل لكنها ليست آخر حصة في اليوم ← لا تُحذف، يوضع منتظر
           st[L] = "WAIT"; items.push({ cls, period: L, absent: absentOf[cls + "|" + L], type: "wait", moves: [] }); continue;
         }
         if (st[L] === null) { // الفراغ هو آخر حصة في اليوم ← تُحذف
@@ -15090,7 +15098,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
           }
           return null;
         };
-        const chain = L === dayMax ? dfs(g, 1) : null; // لا يُحذف إلا آخر حصة في اليوم الدراسي
+        const chain = L >= minDrop ? dfs(g, 1) : null; // لا يُحذف إلا آخر حصة (أو آخر حصتين) في اليوم الدراسي
         if (chain) { chain.forEach(m => { delete m.undo; if (m.type === "swap") { locked.add(m.cls + "|" + m.p); locked.add(m.cls + "|" + m.q); } else locked.add(cls + "|" + m.to); }); delete st[L]; items.push({ cls, period: g, absent: absentOf[cls + "|" + g], type: "shift", moves: chain, deleted: L }); }
         else { st[g] = "WAIT"; items.push({ cls, period: g, absent: absentOf[cls + "|" + g], type: "wait", moves: [] }); }
       }
@@ -15099,7 +15107,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     // المعلمون المتاحون في كل حصة بعد الخطة (للتعديل اليدوي)
     const freeAt = p => data.teachers.filter(t => !unavail(t, p) && !(occ[t] && occ[t].has(p))).sort((a, b) => a.localeCompare(b, "ar"));
     const finalState = {}; Object.keys(state).forEach(c => { finalState[c] = Object.assign({}, state[c]); });
-    return { day, items, freeAt, finalState, dayMax, unavail };
+    return { day, items, freeAt, finalState, dayMax, unavail, mode, minDrop };
   }
   const shPer = p => PERIODS[p - 1] || p;
   // تسلسل النقلات بالفصول والحصص والمعلمين
@@ -15151,6 +15159,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function shRender() {
     const date = document.getElementById("shDate").value, p = date ? wpDateParts(date) : null;
     document.getElementById("shDateH").textContent = p ? (p.dayName || "") + " — " + p.hijri : "";
+    { const m = date ? shModeOf(date) : shModeOf(""), ms = document.getElementById("shMode"); ms.value = String(m);
+      document.getElementById("shModeH").textContent = m === 2 ? "تُستخدم الحصتان الأخيرتان في اليوم لسدّ حصص الغائب، وقد تُحذف للفصل حصتان" : "تُستخدم الحصة الأخيرة في اليوم فقط لسدّ حصص الغائب، وما زاد يوضع له منتظر"; }
     const list = document.getElementById("shList"), sum = document.getElementById("shSum"), act = document.getElementById("shActions");
     document.getElementById("shApplied").style.display = "none";
     shPlan = date ? Object.assign({ date }, shCompute(date)) : null;
@@ -15180,6 +15190,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function shRedo(btn) {
     if (!shPlan) return;
     if (!shConfirm(btn)) return;
+    shRedoNow();
+  }
+  function shRedoNow() {
+    if (!shPlan) return;
     const date = shPlan.date, wasApplied = !!(data.shiftPlans || {})[date], hadArch = !!(data.shiftArchive || {})[date];
     shUnapply(date, true);
     if (!shPlan || !shPlan.items.length) { if (hadArch) { delete data.shiftArchive[date]; saveData(); shArchCount(); } showToast("أُعيد الحساب — لا يوجد غائبون أو مستأذنون في هذا اليوم الآن"); return; }
@@ -15505,7 +15519,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         else if (x.type === "manual") rs.push({ per: x.period, cls: x.cls, t: x.teacher, note: "منتظر" });
         else if (x.type === "wait") { const c = (data.coverageRecords || []).find(r => r.date === date && r.period === x.period && r.className === x.cls); rs.push({ per: x.period, cls: x.cls, t: c && c.subTeacher ? c.subTeacher : "", note: "منتظر" }); }
       });
-      for (let i = rs.length - 1; i >= 0; i--) if (shPlan.dayMax && rs[i].per >= shPlan.dayMax) rs.splice(i, 1); // آخر حصة في اليوم محذوفة
+      const delSet = new Set(shPlan.items.filter(z => z.deleted).map(z => z.cls + "|" + z.deleted));
+      for (let i = rs.length - 1; i >= 0; i--) if ((shPlan.dayMax && rs[i].per >= shPlan.dayMax) || delSet.has(rs[i].cls + "|" + rs[i].per)) rs.splice(i, 1); // الحصص المحذوفة في آخر اليوم
       rs.sort((u, v) => u.per - v.per || String(u.cls).localeCompare(String(v.cls), "ar"));
       const kind = permSet.has(a) ? "permission" : "absence";
       return `<section class="page">
@@ -15545,6 +15560,15 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   });
   document.getElementById("shApply").addEventListener("click", shApply);
   document.getElementById("shRedo2").addEventListener("click", e => shRedo(e.currentTarget));
+  document.getElementById("shMode").addEventListener("change", e => {
+    const v = Number(e.target.value) === 2 ? 2 : 1, date = document.getElementById("shDate").value;
+    const applied = date && (data.shiftPlans || {})[date];
+    if (applied && !confirm("ترحيل هذا اليوم معتمد. تغيير الخيار سيعيد الترحيل واعتماده حسب الخيار الجديد — متابعة؟")) { e.target.value = String(shModeOf(date)); return; }
+    data.shiftDropDefault = v; if (date) (data.shiftDrop = data.shiftDrop || {})[date] = v;
+    saveData();
+    if (applied) { shRender(); shRedoNow(); } else shRender();
+    showToast(v === 2 ? "الترحيل باستبدال الحصتين الأخيرتين" : "الترحيل باستبدال الحصة الأخيرة فقط");
+  });
   document.getElementById("shDel2").addEventListener("click", e => shDelAll(e.currentTarget));
   document.getElementById("shPrint").addEventListener("click", shPrint);
   document.getElementById("shPrintDay").addEventListener("click", () => shPrintDay(false));
@@ -16272,7 +16296,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-19-06";
+window.APP_BUILD = "2026-12-20-03";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
