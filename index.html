@@ -1516,7 +1516,7 @@
     <input type="file" id="importTeachersFile" accept=".csv,.xlsx,.xls" style="display:none">
     <details id="tsUseBox" style="margin-bottom:10px; border:1.5px solid #c9dcd8; border-radius:12px; background:#f8fcfb; padding:8px 10px;">
       <summary style="font-weight:800; color:#174a59; cursor:pointer;">✍️ إدراج التوقيع المعتمد للمعلمين في المطبوعات (اختياري) <span id="tsUseN" style="font-weight:400; font-size:12px; color:#667;"></span></summary>
-      <div class="sched-hint" style="text-align:right; margin:6px 0;">عند التفعيل يُطبع التوقيع المحفوظ في بيانات المعلم مكان توقيعه إن لم يوقّع عبر الرابط، ويُكتب تحته «توقيع معتمد». وإن وقّع عبر الرابط يُطبع توقيعه نفسه. وتوقيعا الوكيل والمدير يُؤخذان من «التوقيع المعتمد» في بيانات الهيئة الإدارية.</div>
+      <div class="sched-hint" style="text-align:right; margin:6px 0;">عند التفعيل يُطبع التوقيع المحفوظ في بيانات المعلم مكان توقيعه إن لم يوقّع عبر الرابط. وإن وقّع عبر الرابط يُطبع توقيعه نفسه. وتوقيعا الوكيل والمدير يُؤخذان من «التوقيع المعتمد» في بيانات الهيئة الإدارية.</div>
       <div id="tsUseList" style="display:grid; gap:6px;"></div>
     </details>
     <div class="sched-hint" style="margin-bottom:10px;">استورد ملف Excel أو CSV بأربعة أعمدة: <b>الاسم</b>، ثم <b>رقم الجوال</b>، ثم <b>رقم السجل المدني</b>، ثم <b>الاسم الرباعي</b> (الجوال والسجل والاسم الرباعي اختيارية). إن كان في الملف صف عناوين (الاسم / الجوال / السجل المدني / الاسم الرباعي) تُعرف الأعمدة تلقائيًا بأي ترتيب. المعلم الموجود تُحدَّث بياناته فقط. ولإضافة الاسم الرباعي يدويًا اضغط ✏️ بجانب المعلم.</div>
@@ -4093,7 +4093,7 @@
   function tsSaved(name) { const S = data.teacherSigs || {}; if (!name) return ""; if (S[name]) return S[name]; const k = Object.keys(S).find(k => tFull(k) === name); return k ? S[k] : ""; }
   // توقيع الرابط أولًا، وإلا التوقيع المعتمد إن كان الإدراج مفعّلًا لهذا النوع
   const tsFor = (area, name, linkSig) => linkSig || (tsOn(area) ? tsSaved(name) : "");
-  const tsMark = '<div style="font-size:9.5px; color:#667; line-height:1.2;">توقيع معتمد</div>';
+  const tsMark = ""; // أُلغيت عبارة «توقيع معتمد» تحت التواقيع المُدرجة
   function tsUseRender() {
     const box = document.getElementById("tsUseList"); if (!box) return;
     const U = data.tsigUse || {}, n = Object.keys(data.teacherSigs || {}).filter(t => data.teachers.includes(t)).length;
@@ -12478,7 +12478,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         return out;
       } },
     perm: { t: "سجل الاستئذان", from: "متابعة الدوام", byTeacher: 1,
-      cols: [C_DAY, C_DATE, C_GREG, C_T, ["وقت الاستئذان", r => (r.record && permRangeTxt(r.record)) || String(r.detail || "").replace(/^الساعة\s*/, "") || "—"], ["سبب الاستئذان", r => (r.record && r.record.reason) || "—"], ["الاعتماد", r => { const x = (r.record && (r.record.savedSnap || r.record)) || {}, a = []; if (x.apprAt) a.push("الوكيل: " + String(x.apprReply || "").split("\n")[0]); if (x.mgrAt) a.push("المدير: " + String(x.mgrReply || "").split("\n")[0]); return a.join(" / ") || "—"; }], ["ملاحظات", r => (r.record && r.record.note) || "", { edit: "note" }]],
+      cols: [C_DAY, C_DATE, C_GREG, C_T, ["وقت الاستئذان", r => (r.record && permRangeTxt(r.record)) || String(r.detail || "").replace(/^الساعة\s*/, "") || "—"], ["سبب الاستئذان", r => (r.record && r.record.reason) || "—"], ["الاعتماد", r => { const x = (r.record && (r.record.savedSnap || r.record)) || {}, a = []; if (x.apprAt) a.push("الوكيل: " + String(x.apprReply || "").split("\n")[0]); if (x.mgrAt) a.push("المدير: " + String(x.mgrReply || "").split("\n")[0]); return a.join(" / ") || "—"; }], ["التوقيع", r => "", { img: r => erPermSig(r) }], ["ملاحظات", r => (r.record && r.record.note) || "", { edit: "note" }]],
       rows: () => erWork(["permission"], { permission: "الاستئذان" }) },
     duty: { t: "سجل المناوبة والإشراف", from: "المناوبة والطابور", dutyPages: 1, cols: [], rows: () => [] },
     lessons: { t: "سجل متابعة الحصص", from: "سجل متابعة الحصص", segs: [["absent", "الغياب عن الحصة"], ["late", "التأخر عن الحصة"], ["early_exit", "الخروج المبكر"], ["permission", "مستأذن"], ["all", "الكل"]],
@@ -13480,7 +13480,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   // خانات قابلة للتعديل: العذر والملاحظات تُحفظ في سجل الدوام نفسه
   // خلية عمود: صورة توقيع إن وُجدت (عمود فيه img)، وإلا النص
   function erColHTML(c, r, esc) {
-    if (c[2] && c[2].img) { const g = c[2].img(r); if (g) return '<img src="' + g + '" alt="توقيع" style="height:26px; max-width:120px; vertical-align:middle;">' + tsMark; }
+    if (c[2] && c[2].img) { const g = c[2].img(r), src = g && typeof g === "object" ? g.s : g; if (src) return '<img src="' + src + '" alt="توقيع" style="height:26px; max-width:120px; vertical-align:middle;">' + (g && typeof g === "object" && g.link ? "" : tsMark); }
     return esc(c[1](r));
   }
   function erCell(c, r) {
@@ -13707,13 +13707,20 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const cols = S.cols.filter(c => !(c[2] && (c[2].tch || c[2].sec)));
     return { S, R, cols, list: Object.keys(by).sort((a, b) => a.localeCompare(b, "ar")).map(t => ({ t, rows: by[t].sort((a, b) => a.date.localeCompare(b.date)) })) };
   }
+  // توقيع المعلم في سجل الاستئذان: توقيعه عبر رابط الاستمارة، وإلا توقيعه المعتمد إن ضُغط «إدراج التوقيع» لجدوله
+  function erPermSig(r) {
+    const rec = r && r.record; if (!rec) return "";
+    const link = (rec.savedSnap && rec.savedSnap.teacherSig) || rec.teacherSig; if (link) return { s: link, link: true };
+    return (data.permSigIns || {})[r.teacher] ? tsSaved(r.teacher) : "";
+  }
   function erTeachRender() {
     const { S, cols, list } = erTeachGroups(), box = document.getElementById("erSrcTable");
     if (!list.length) { box.innerHTML = '<div class="empty-state">لا توجد سجلات مطابقة في ' + acEsc(S.from) + "</div>"; return; }
     box.innerHTML = '<div class="sched-hint" style="text-align:right;">المصدر: ' + acEsc(S.from) + " — عدد المعلمين: <b>" + list.length + "</b> — في الطباعة كل معلم في ورقة مستقلة.</div>" + list.map(g =>
       '<div class="er-day"><div class="er-day-h"><span><b>المعلم:</b> ' + acEsc(g.t) + "</span><span>العدد: " + g.rows.length + "</span></div>" +
       '<table class="er-src"><thead><tr><th>م</th>' + cols.map(c => "<th>" + acEsc(c[0]) + "</th>").join("") + "</tr></thead><tbody>" +
-      g.rows.map((r, i) => "<tr><td>" + (i + 1) + "</td>" + cols.map(c => "<td" + (c[2] && c[2].st ? ' class="st-' + acEsc(r.status) + '"' : "") + ">" + erCell(c, r) + "</td>").join("") + "</tr>").join("") + "</tbody></table>" + erPermForms(S, g) + "</div>").join("");
+      g.rows.map((r, i) => "<tr><td>" + (i + 1) + "</td>" + cols.map(c => "<td" + (c[2] && c[2].st ? ' class="st-' + acEsc(r.status) + '"' : "") + ">" + erCell(c, r) + "</td>").join("") + "</tr>").join("") + "</tbody></table>" + (S === ER_SRC.perm ? (() => { const on = !!(data.permSigIns || {})[g.t], has = !!tsSaved(g.t);
+        return '<div style="margin:6px 0 2px;"><button type="button" class="export-btn" data-psig="' + acEsc(g.t) + '" style="' + (on ? "background:#fdecea; color:#b42318; border-color:#f3b8b3;" : "background:#174a59; color:#fff; border-color:#174a59;") + '">✍️ ' + (on ? "إلغاء إدراج التوقيع" : "إدراج التوقيع") + "</button>" + (has ? "" : ' <small style="color:#9a5b00;">لا يوجد توقيع محفوظ لهذا المعلم</small>') + "</div>"; })() : "") + erPermForms(S, g) + "</div>").join("");
   }
   const erSavedForms = (S, g) => S === ER_SRC.perm ? g.rows.filter(r => r.record && r.record.savedAt).sort((a, b) => a.date.localeCompare(b.date)) : [];
   const erPermSnap = r => r.record.savedSnap || r.record;
@@ -13722,6 +13729,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     return '<div class="er-pf"><b style="color:#174a59; font-size:13px;">📁 الاستمارات المعتمدة المحفوظة (' + L.length + ")</b>" + L.map(r => { const p = wpDateParts(r.date);
       return '<div class="er-pf-i"><span>📄 استمارة استئذان — ' + acEsc((p.dayName || dayNameFromDate(r.date)) + " " + p.hijri) + '</span><button type="button" class="export-btn" data-pf-d="' + acEsc(r.date) + '" data-pf-t="' + acEsc(r.teacher) + '">🖨️ طباعة</button></div>' + (r.record.editAt ? '<div style="font-size:11.5px; color:#1f4f7a;">✏️ قيد التعديل — تظهر النسخة المحفوظة حتى تُعتمد المعدلة وتُحفظ</div>' : ""); }).join("") + "</div>";
   }
+  document.getElementById("erSrcTable").addEventListener("click", e => { const b = e.target.closest("[data-psig]"); if (!b) return; const t = b.dataset.psig;
+    if (!(data.permSigIns || {})[t] && !tsSaved(t)) { showToast("لا يوجد توقيع محفوظ للمعلم " + t + " — احفظه من جلسة التحضير أو من بيانات المعلم"); return; }
+    data.permSigIns = data.permSigIns || {}; if (data.permSigIns[t]) delete data.permSigIns[t]; else data.permSigIns[t] = true; saveData(); erSrcRender();
+    showToast(data.permSigIns[t] ? "✍️ أُدرج توقيع " + t + " في كل استئذاناته التي لم يوقّعها عبر الرابط" : "أُلغي إدراج التوقيع المعتمد لـ " + t); });
   document.getElementById("erSrcTable").addEventListener("click", e => { const b = e.target.closest("[data-pf-d]"); if (!b) return; const rec = (data.workAttendance || []).find(x => x.date === b.dataset.pfD && x.teacher === b.dataset.pfT && x.status === "permission"); phPrintForm(b.dataset.pfD, b.dataset.pfT, false, rec && rec.savedSnap); });
   function erTeachBuild() {
     const { S, R, cols, list } = erTeachGroups();
@@ -16374,7 +16385,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-20-07";
+window.APP_BUILD = "2026-12-20-09";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
