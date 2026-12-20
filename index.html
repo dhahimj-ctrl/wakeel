@@ -1514,6 +1514,11 @@
       </div>
     </div>
     <input type="file" id="importTeachersFile" accept=".csv,.xlsx,.xls" style="display:none">
+    <details id="tsUseBox" style="margin-bottom:10px; border:1.5px solid #c9dcd8; border-radius:12px; background:#f8fcfb; padding:8px 10px;">
+      <summary style="font-weight:800; color:#174a59; cursor:pointer;">✍️ إدراج التوقيع المعتمد للمعلمين في المطبوعات (اختياري) <span id="tsUseN" style="font-weight:400; font-size:12px; color:#667;"></span></summary>
+      <div class="sched-hint" style="text-align:right; margin:6px 0;">عند التفعيل يُطبع التوقيع المحفوظ في بيانات المعلم مكان توقيعه إن لم يوقّع عبر الرابط، ويُكتب تحته «توقيع معتمد». وإن وقّع عبر الرابط يُطبع توقيعه نفسه. وتوقيعا الوكيل والمدير يُؤخذان من «التوقيع المعتمد» في بيانات الهيئة الإدارية.</div>
+      <div id="tsUseList" style="display:grid; gap:6px;"></div>
+    </details>
     <div class="sched-hint" style="margin-bottom:10px;">استورد ملف Excel أو CSV بأربعة أعمدة: <b>الاسم</b>، ثم <b>رقم الجوال</b>، ثم <b>رقم السجل المدني</b>، ثم <b>الاسم الرباعي</b> (الجوال والسجل والاسم الرباعي اختيارية). إن كان في الملف صف عناوين (الاسم / الجوال / السجل المدني / الاسم الرباعي) تُعرف الأعمدة تلقائيًا بأي ترتيب. المعلم الموجود تُحدَّث بياناته فقط. ولإضافة الاسم الرباعي يدويًا اضغط ✏️ بجانب المعلم.</div>
     <div class="field" style="margin-bottom:8px;">
       <input type="text" id="teacherInput" class="date-input" placeholder="الاسم المختصر للمعلم الجديد" maxlength="60">
@@ -1914,6 +1919,7 @@
     <div class="detail-header"><h2 id="erRegTitle">سجل</h2></div>
     <div class="er-acts" id="erMActs" style="margin-bottom:8px;"><button type="button" class="export-btn" data-act="print">🖨️ طباعة</button><button type="button" class="export-btn" data-act="pdf">📄 PDF</button><button type="button" class="export-btn" data-act="word">📝 Word</button></div>
     <input type="text" id="erRegName" class="date-input" style="width:100%; margin-bottom:8px; font-weight:700;" placeholder="عنوان السجل">
+    <label id="erSigUseRow" style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:13.5px; font-weight:700; color:#174a59; background:#f8fcfb; border:1.5px solid #c9dcd8; border-radius:10px; padding:7px 10px; cursor:pointer;"><input type="checkbox" id="erSigUse" style="accent-color:#1a8a86; width:18px; height:18px;">✍️ إدراج تواقيع المعلمين المعتمدة في عمود التوقيع (لكل الأسطر حتى السابقة)</label>
     <div class="er-intro" id="erMIntro">
         <div class="er-intro-h"><b>📝 تعريف بالسجل</b><button type="button" class="export-btn" id="erMIntroEdit" style="padding:5px 10px;">➕ كتابة / لصق</button></div>
         <div class="er-intro-view" id="erMIntroView"></div>
@@ -3248,6 +3254,14 @@
       <label for="editTeacherCivilInput">رقم السجل المدني (لتأكيد الاطلاع على الإشعارات)</label>
       <input type="text" inputmode="numeric" id="editTeacherCivilInput" class="date-input" maxlength="10" placeholder="10 أرقام">
     </div>
+    <div class="field" style="margin-bottom:16px;">
+      <label>✍️ توقيع المعلم المعتمد</label>
+      <div id="editTeacherSigBox" style="border:1.5px dashed #9cc7bf; border-radius:10px; background:#fff; min-height:70px; display:grid; place-items:center; padding:6px;"></div>
+      <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+        <button type="button" class="export-btn" id="editTeacherSigPull" style="flex:1;">📥 جلب من جلسات التحضير</button>
+        <button type="button" class="export-btn" id="editTeacherSigDel" style="flex:none; color:#b42318;">🗑️ إزالة</button>
+      </div>
+    </div>
     <div class="modal-actions">
       <button class="modal-cancel-btn" id="editTeacherCancelBtn">إلغاء</button>
       <button class="modal-save-btn" id="editTeacherSaveBtn">حفظ</button>
@@ -4073,12 +4087,48 @@
 
   let editTeacherOriginalName = null;
 
+  /* ===== إدراج التوقيع المعتمد للمعلم في المطبوعات (اختياري لكل نوع) ===== */
+  const TS_AREAS = [["waitAdmin", "🖋️ توقيعا الوكيل والمدير أسفل كل جدول انتظار"], ["wait", "⏳ جداول الانتظار (توقيع المعلم المنتظر)"], ["taklif", "📝 التكليفات العامة"], ["exam", "📄 تكاليف الاختبارات"], ["erec", "🗂️ السجلات الإلكترونية: سجل حصص الانتظار والسجلات اليدوية (حتى السابقة)"]];
+  const tsOn = area => !!((data.tsigUse || {})[area]);
+  function tsSaved(name) { const S = data.teacherSigs || {}; if (!name) return ""; if (S[name]) return S[name]; const k = Object.keys(S).find(k => tFull(k) === name); return k ? S[k] : ""; }
+  // توقيع الرابط أولًا، وإلا التوقيع المعتمد إن كان الإدراج مفعّلًا لهذا النوع
+  const tsFor = (area, name, linkSig) => linkSig || (tsOn(area) ? tsSaved(name) : "");
+  const tsMark = '<div style="font-size:9.5px; color:#667; line-height:1.2;">توقيع معتمد</div>';
+  function tsUseRender() {
+    const box = document.getElementById("tsUseList"); if (!box) return;
+    const U = data.tsigUse || {}, n = Object.keys(data.teacherSigs || {}).filter(t => data.teachers.includes(t)).length;
+    box.innerHTML = TS_AREAS.map(([k, l]) => '<label style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:#174a59; background:#fff; border:1px solid #d6e2df; border-radius:8px; padding:6px 8px; cursor:pointer;"><input type="checkbox" data-ts="' + k + '"' + (U[k] ? " checked" : "") + ' style="accent-color:#1a8a86; width:18px; height:18px;">' + l + "</label>").join("") +
+      '<div style="font-size:12px; color:#667;">المعلمون الذين لهم توقيع محفوظ: <b>' + n + " / " + data.teachers.length + "</b></div>";
+    document.getElementById("tsUseN").textContent = "— مفعّل في " + TS_AREAS.filter(([k]) => U[k]).length + " من " + TS_AREAS.length;
+  }
+  document.addEventListener("change", e => { const c = e.target.closest && e.target.closest("[data-ts]"); if (!c) return; (data.tsigUse = data.tsigUse || {})[c.dataset.ts] = c.checked; saveData(); tsUseRender(); showToast(c.checked ? "سيُدرج التوقيع المعتمد في هذا النوع" : "أُلغي إدراج التوقيع المعتمد في هذا النوع"); });
+  /* ===== توقيع المعلم المعتمد: يُحفظ في بيانات المعلم، ويُجلب من توقيعه في جلسات تحضير المعلمين ===== */
+  let tsigDraft = "";
+  // آخر توقيع للمعلم في جلسات التحضير (الأحدث أولًا)
+  function tsigFromSessions(t) {
+    const S = (Array.isArray(data.attendSessions) ? data.attendSessions : []).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.createdAt || 0) - (a.createdAt || 0));
+    for (const s of S) { const l = (s.links || []).filter(x => x.who === t && x.teacherSig).slice(-1)[0]; if (l) return { sig: l.teacherSig, title: s.title || "", date: s.date || "" }; }
+    return null;
+  }
+  function tsigBoxRender() {
+    const box = document.getElementById("editTeacherSigBox");
+    box.innerHTML = tsigDraft ? '<img src="' + tsigDraft + '" alt="توقيع المعلم" style="max-height:80px; max-width:100%;">' : '<span style="color:#8a94a0; font-size:13px;">لا يوجد توقيع محفوظ — اضغط «جلب من جلسات التحضير»</span>';
+    document.getElementById("editTeacherSigDel").style.display = tsigDraft ? "" : "none";
+  }
+  // اعتماد تواقيع جلسة تحضير في بيانات المعلمين (يُستبدل القديم بالأحدث)
+  function tsigImportSession(s) {
+    if (!data.teacherSigs) data.teacherSigs = {};
+    let n = 0; (s.links || []).forEach(l => { if (l.teacherSig && data.teachers.includes(l.who) && data.teacherSigs[l.who] !== l.teacherSig) { data.teacherSigs[l.who] = l.teacherSig; n++; } });
+    if (n) saveData();
+    return n;
+  }
   function openEditTeacherModal(name) {
     editTeacherOriginalName = name;
     document.getElementById("editTeacherNameInput").value = name;
     document.getElementById("editTeacherPhoneInput").value = data.teacherPhones[name] || "";
     document.getElementById("editTeacherCivilInput").value = (data.teacherCivil || {})[name] || "";
     document.getElementById("editTeacherFullInput").value = (data.teacherFull || {})[name] || "";
+    tsigDraft = (data.teacherSigs || {})[name] || ""; tsigBoxRender();
     document.getElementById("editTeacherOverlay").hidden = false;
     document.getElementById("editTeacherNameInput").focus();
   }
@@ -4096,6 +4146,7 @@
       delete data.teacherPhones[oldName];
     }
     if (data.teacherFull && data.teacherFull[oldName] !== undefined) { data.teacherFull[newName] = data.teacherFull[oldName]; delete data.teacherFull[oldName]; }
+    if (data.teacherSigs && data.teacherSigs[oldName] !== undefined) { data.teacherSigs[newName] = data.teacherSigs[oldName]; delete data.teacherSigs[oldName]; }
     if (data.teacherCivil && data.teacherCivil[oldName] !== undefined) {
       data.teacherCivil[newName] = data.teacherCivil[oldName];
       delete data.teacherCivil[oldName];
@@ -4148,6 +4199,8 @@
     if (!data.teacherFull) data.teacherFull = {};
     const newFull = document.getElementById("editTeacherFullInput").value.trim().replace(/\s+/g, " ");
     if (newFull && newFull !== newName) data.teacherFull[newName] = newFull; else delete data.teacherFull[newName];
+    if (!data.teacherSigs) data.teacherSigs = {};
+    if (tsigDraft) data.teacherSigs[newName] = tsigDraft; else delete data.teacherSigs[newName];
 
     saveData();
     closeEditTeacherModal();
@@ -7912,7 +7965,7 @@ ${auto ? '<script>window.addEventListener("load", function () { var go = functio
         <td class="c-p">${wpEsc(PERIODS[r.period - 1] || r.period)}</td>
         <td class="c-cls">${wpEsc(r.className)}</td>
         <td class="c-name">${g.blank ? "" : wpEsc(r.subTeacher || "-")}</td>
-        <td class="c-sign">${g.blank ? "" : wpEsc(wsLabel(date, r))}</td>
+        <td class="c-sign">${g.blank ? "" : wsSignCell(date, r)}</td>
         <td class="c-done"></td>
         <td class="c-note"></td>
       </tr>`).join("");
@@ -7928,10 +7981,7 @@ ${auto ? '<script>window.addEventListener("load", function () { var go = functio
           <thead><tr><th class="c-p">الحصة</th><th class="c-cls">الفصل</th><th class="c-name">المنتظر</th><th class="c-sign">التوقيع</th><th class="c-done">ما تم تنفيذه في الحصة</th><th class="c-note">ملحوظات</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
-        <div class="sigs">
-          <div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">موسى آل ضاحي</div></div>
-          <div class="sig"><div class="t">مدير المدرسة</div><div class="n">موسى آل عبيد</div></div>
-        </div>
+        ${wpWaitSigs()}
       </section>`;
     }).join("");
     return wpShellDoc(title + " - " + date, pages);
@@ -7941,7 +7991,7 @@ ${auto ? '<script>window.addEventListener("load", function () { var go = functio
     const p = wpDateParts(date), pages = [];
     for (let i = 0; i < groups.length; i += 2) pages.push(groups.slice(i, i + 2));
     const one = g => {
-      const rows = g.records.map(r => `<tr><td class="c-p">${wpEsc(PERIODS[r.period - 1] || r.period)}</td><td class="c-cls">${wpEsc(r.className)}</td><td class="c-name">${wpEsc(r.subTeacher || "-")}</td><td class="c-sign">${wpEsc(wsLabel(date, r))}</td><td class="c-done"></td><td class="c-note"></td></tr>`).join("");
+      const rows = g.records.map(r => `<tr><td class="c-p">${wpEsc(PERIODS[r.period - 1] || r.period)}</td><td class="c-cls">${wpEsc(r.className)}</td><td class="c-name">${wpEsc(r.subTeacher || "-")}</td><td class="c-sign">${wsSignCell(date, r)}</td><td class="c-done"></td><td class="c-note"></td></tr>`).join("");
       return `<div class="duo-blk"><div class="letter"><p class="salam">السلام عليكم ورحمة الله وبركاته</p><p class="to">إخواني المعلمين</p>
         <p class="body">نظرًا ${kindVerb(g.kind || kindOf(g.records && g.records[0]))} الزميل المعلم ( <b>${wpEsc(g.absentTeacher)}</b> ) فقد تم تكليفكم بسد الحصص حسب الجدول التالي:</p></div>
         <table class="grid"><thead><tr><th class="c-p">الحصة</th><th class="c-cls">الفصل</th><th class="c-name">المنتظر</th><th class="c-sign">التوقيع</th><th class="c-done">ما تم تنفيذه في الحصة</th><th class="c-note">ملاحظات</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -7949,7 +7999,7 @@ ${auto ? '<script>window.addEventListener("load", function () { var go = functio
     const css = `<style>.duo .letter{margin:4px 0 4px !important}.duo .letter p{margin:2px 0 !important;line-height:1.7 !important;font-size:14px !important}.duo .grid th,.duo .grid td{padding:4px 4px !important;font-size:12.5px !important}.duo-blk{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}.duo-blk + .duo-blk{border-top:1.5px dashed #9bb;padding-top:8px}.duo .sigs{margin-top:14px !important}</style>`;
     const html = pages.map(pg => `<section class="page duo">${wpBandHTML()}<div class="when"><div><b>اليوم:</b> ${wpEsc(p.dayName)}</div><div><b>التاريخ:</b> ${wpEsc(p.hijri)}</div></div>
       ${pg.map(one).join("")}
-      <div class="sigs"><div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">موسى آل ضاحي</div></div><div class="sig"><div class="t">مدير المدرسة</div><div class="n">موسى آل عبيد</div></div></div></section>`).join("");
+      ${wpWaitSigs()}</section>`).join("");
     return wpShellDoc(title + " - " + date, css + html, { fitOnePage: true });
   }
   // صفحة عامة بالترويسة لأي محتوى (تقارير، جداول...)
@@ -8119,6 +8169,13 @@ ${auto ? '<script>window.addEventListener("load", function () { var go = functio
 ${bodyHTML}
 <script>window.addEventListener("load",function(){var go=function(){setTimeout(function(){try{window.print();}catch(e){}},300);};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go();});<\/script>
 </body></html>`;
+  }
+  // تذييل جداول الانتظار: اسما الوكيل والمدير، مع توقيعهما المعتمد إن فُعّل الخيار
+  function wpWaitSigs() {
+    const on = tsOn("waitAdmin");
+    const one = (role, def) => { const x = (data.adminStaff || []).find(y => y.role === role), g = on ? (staffSigOf(role) || staffLastSig(x)) : "";
+      return '<div class="sig"><div class="t">' + role + '</div><div class="n">' + wpEsc(x && x.name ? x.name : def) + "</div>" + (on ? '<div class="n" style="margin-top:4px;">' + (g ? '<img src="' + g + '" alt="توقيع" style="height:44px; max-width:170px; vertical-align:middle;">' : "التوقيع: ....................") + "</div>" : "") + "</div>"; };
+    return '<div class="sigs">' + one("وكيل الشؤون التعليمية", "موسى آل ضاحي") + one("مدير المدرسة", "موسى آل عبيد") + "</div>";
   }
   function wpSigsHTML() {
     return `<div class="sigs"><div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">موسى آل ضاحي</div></div><div class="sig"><div class="t">مدير المدرسة</div><div class="n">موسى آل عبيد</div></div></div>`;
@@ -10227,6 +10284,12 @@ ${contentEl.innerHTML}
   const WS_MANUAL = { notSeen: "لم يطّلع المعلم على الرابط", refusedSign: "رفض المعلم التوقيع" };
   const wsKey = (date, period, cls, sub) => date + "|" + period + "|" + cls + "|" + sub;
   function wsGet(date, period, cls, sub) { return (data.waitSigns || {})[wsKey(date, period, cls, sub)] || null; }
+  // خانة توقيع المنتظر في المطبوع: نص الحالة، مع التوقيع المعتمد إن كان مفعّلًا
+  function wsSignCell(date, r) {
+    const w = r && r.subTeacher && wsGet(date, r.period, r.className, r.subTeacher), lab = wsLabel(date, r);
+    const sg = r && r.subTeacher && !(w && w.status === "refused") ? tsFor("wait", r.subTeacher, "") : "";
+    return sg ? '<img src="' + sg + '" alt="توقيع" style="height:26px; max-width:100%; vertical-align:middle;">' + (w && w.status === "signed" ? "" : tsMark) : wpEsc(lab);
+  }
   function wsLabel(date, r) {
     const w = r && r.subTeacher && wsGet(date, r.period, r.className, r.subTeacher);
     return !w ? "" : w.status === "signed" ? "موقّع ✓" : w.status === "refused" ? "أرفض التوقيع" : (WS_MANUAL[w.manual] || "");
@@ -12425,7 +12488,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       cols: [C_DAY, C_DATE, C_GREG, ["المعلم", r => r.teacher, { tch: 1 }], ["المادة", r => r.subject || "—"], ["الفصل", r => r.className || "—"], ["عنوان الدرس", r => r.lesson || "—"], ["الزيارة رقم", r => String(r.no || "—")], ["النتيجة", r => cvTotal(r) + " / " + CV_MAX + " (" + cvPct(r) + "%)"], ["الزائر", r => r.visitor || "—"]],
       rows: () => (data.classVisits || []).filter(v => !v.pending).map(v => Object.assign({ tset: [v.teacher] }, v)) },
     wait: { t: "سجل حصص الانتظار", from: "سجل الانتظار", byAbsent: 1,
-      cols: [C_DAY, C_DATE, C_GREG, ["الحصة", r => shPer(Number(r.period)) || r.period], ["الفصل", r => r.className || "—"], ["المعلم الغائب", r => r.absentTeacher || "—", { abs: 1 }], ["المنتظر", r => r.subTeacher || "—"], ["التوقيع", r => wsLabel(r.date, r) || ""], ["ملاحظة", r => r.note || r.rank || "—"]],
+      cols: [C_DAY, C_DATE, C_GREG, ["الحصة", r => shPer(Number(r.period)) || r.period], ["الفصل", r => r.className || "—"], ["المعلم الغائب", r => r.absentTeacher || "—", { abs: 1 }], ["المنتظر", r => r.subTeacher || "—"], ["التوقيع", r => wsLabel(r.date, r) || "", { img: r => { if (!tsOn("erec") || !r.subTeacher) return ""; const w = wsGet(r.date, r.period, r.className, r.subTeacher); return w && w.status === "refused" ? "" : tsSaved(r.subTeacher); } }], ["ملاحظة", r => r.note || r.rank || "—"]],
       rows: () => (data.coverageRecords || []).filter(r => r.subTeacher && covLive(r)).map(r => Object.assign({ tset: [r.subTeacher, r.absentTeacher] }, r)) },
     waitCount: { t: "حصر حصص الانتظار", from: "سجل الانتظار", noDate: 1,
       cols: [["المعلم", r => r.teacher], ["عدد حصص الانتظار", r => String(r.n)]],
@@ -12953,7 +13016,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     atM.innerHTML = '<div class="wem-box" style="max-width:700px;"><div class="wem-head"><div class="wem-top"><b>🧾 ' + acEsc(s.title) + '</b><button type="button" class="wem-x" data-at-close>✕</button></div>' +
       '<div style="font-size:13px; color:#556;">' + acEsc(atWhen(s.date)) + (s.time ? " — الساعة " + acEsc(rmFmt(rmHM(s.time))) : "") + '</div></div><div class="wem-body">' +
       '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"><span class="rm-next" style="background:#e8f6ee; color:#146c3a;">✅ حضر: ' + here.length + '</span><span class="rm-next" style="background:#fff4e0; color:#8a5300;">⏳ لم يسجّل: ' + (L.length - here.length) + '</span><span class="rm-next">📤 أُرسل: ' + sent.length + " / " + L.length + "</span></div>" +
-      '<div class="vp-btns"><button type="button" class="export-btn" id="atNext" style="background:#128c7e; color:#fff;">📤 إرسال للتالي عبر واتساب</button><button type="button" class="export-btn" id="atSync">🔄 تحديث الحضور</button><button type="button" class="export-btn" id="atPrint">🖨️ طباعة كشف الحضور</button><button type="button" class="export-btn" id="atBack">↩️ الجلسات</button></div>' +
+      '<div class="vp-btns"><button type="button" class="export-btn" id="atNext" style="background:#128c7e; color:#fff;">📤 إرسال للتالي عبر واتساب</button><button type="button" class="export-btn" id="atSync">🔄 تحديث الحضور</button><button type="button" class="export-btn" id="atPrint">🖨️ طباعة كشف الحضور</button><button type="button" class="export-btn" id="atSigSave" style="background:#174a59; color:#fff;">✍️ حفظ التواقيع في بيانات المعلمين</button><button type="button" class="export-btn" id="atBack">↩️ الجلسات</button></div>' +
       '<div class="tbl-wrap" style="margin-top:8px;"><table class="ts-table" style="width:100%;"><thead><tr><th>م</th><th>المعلم</th><th>الحضور</th><th>التوقيع</th><th>الرابط</th></tr></thead><tbody>' +
       L.map((l, i) => '<tr><td>' + (i + 1) + '</td><td style="text-align:right;">' + acEsc(l.who) + '</td><td>' + (l.replyAt ? '<b style="color:#146c3a;">✅ ' + acEsc(atTime(l.replyAt)) + "</b>" : '<span style="color:#8a5300;">⏳</span>') + "</td><td>" + sig(l) + '</td><td style="white-space:nowrap;"><button type="button" class="export-btn" data-at-wa="' + l.ackId + '" title="إرسال عبر واتساب">' + (l.sentAt ? "↻ 📤" : "📤") + '</button> <button type="button" class="export-btn" data-at-copy="' + l.ackId + '" title="نسخ الرابط">📋</button></td></tr>').join("") +
       "</tbody></table></div>" +
@@ -12962,11 +13025,19 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("atBack").onclick = () => { atUi.cur = null; atRender(); };
     document.getElementById("atSync").onclick = () => Promise.resolve(linkSyncAll(false)).then(() => { if (!atM.hidden) atRender(); showToast("تم تحديث الحضور"); });
     document.getElementById("atPrint").onclick = () => atPrint(s);
+    document.getElementById("atSigSave").onclick = () => { const c = L.filter(l => l.teacherSig).length; if (!c) { showToast("لا توجد تواقيع في هذه الجلسة بعد — اضغط «تحديث الحضور» أولًا"); return; } const n = tsigImportSession(s); showToast(n ? "✍️ حُفظ توقيع " + n + " معلم في بياناتهم" : "تواقيع هذه الجلسة محفوظة مسبقًا في بيانات المعلمين"); };
     document.getElementById("atNext").onclick = () => { const l = L.find(x => !x.sentAt && !x.replyAt); if (!l) { showToast("أُرسلت الروابط لجميع المعلمين ✓"); return; } atWa(s, l); atRender(); };
     atM.querySelectorAll("[data-at-wa]").forEach(b => b.onclick = () => { const l = L.find(x => x.ackId === b.dataset.atWa); if (l) { atWa(s, l); atRender(); } });
     atM.querySelectorAll("[data-at-copy]").forEach(b => b.onclick = () => { const u = ackBaseUrl() + "?ack=" + b.dataset.atCopy + "&v=" + (window.APP_BUILD || ""); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); });
     const del = document.getElementById("atDel"); del.onclick = () => { if (del.dataset.c !== "1") { del.dataset.c = "1"; del.textContent = "⚠️ اضغط مرة أخرى لتأكيد الحذف"; return; } data.attendSessions = atList().filter(x => x.id !== s.id); saveData(); atCount(); atUi.cur = null; atRender(); };
   }
+  document.getElementById("editTeacherSigPull").addEventListener("click", () => {
+    const t = editTeacherOriginalName; if (!t) return;
+    const f = tsigFromSessions(t);
+    if (!f) { showToast("لم يوقّع هذا المعلم في أي جلسة تحضير بعد — حدّث الحضور من «تحضير المعلمين» إن لزم"); return; }
+    tsigDraft = f.sig; tsigBoxRender(); showToast("جُلب التوقيع من جلسة «" + f.title + "» — اضغط «حفظ»");
+  });
+  document.getElementById("editTeacherSigDel").addEventListener("click", () => { tsigDraft = ""; tsigBoxRender(); showToast("أُزيل التوقيع — اضغط «حفظ» لاعتماد الإزالة"); });
   function atPrint(s) {
     const L = s.links || [];
     const rows = L.map((l, i) => '<tr><td>' + (i + 1) + '</td><td style="text-align:right; padding-right:8px;">' + wpEsc(tFull(l.who)) + "</td><td>" + (l.replyAt ? wpEsc(atTime(l.replyAt)) : "") + "</td><td style=\"height:34px;\">" + (l.teacherSig ? '<img src="' + l.teacherSig + '" alt="توقيع" style="height:30px; max-width:120px;">' : l.replyAt ? "✓" : "") + "</td></tr>").join("");
@@ -13407,9 +13478,14 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     }).join("");
   }
   // خانات قابلة للتعديل: العذر والملاحظات تُحفظ في سجل الدوام نفسه
+  // خلية عمود: صورة توقيع إن وُجدت (عمود فيه img)، وإلا النص
+  function erColHTML(c, r, esc) {
+    if (c[2] && c[2].img) { const g = c[2].img(r); if (g) return '<img src="' + g + '" alt="توقيع" style="height:26px; max-width:120px; vertical-align:middle;">' + tsMark; }
+    return esc(c[1](r));
+  }
   function erCell(c, r) {
     const ed = c[2] && c[2].edit;
-    if (!ed) return c[2] && c[2].pc ? '<span class="st-' + (TRK_CLS[r[c[2].pc]] || "") + '">' + acEsc(c[1](r)) + "</span>" : acEsc(c[1](r));
+    if (!ed) return c[2] && c[2].pc ? '<span class="st-' + (TRK_CLS[r[c[2].pc]] || "") + '">' + acEsc(c[1](r)) + "</span>" : erColHTML(c, r, acEsc);
     if (!(r.record && ["absent", "late", "permission"].includes(r.status))) return acEsc(c[1](r));
     const key = acEsc(r.record.date + "|" + r.record.teacher + "|" + r.record.status);
     if (ed === "excuse") { const v = r.record.excuse || ""; return '<select class="er-ed" data-k="' + key + '" data-f="excuse"><option value="">اختر</option><option value="yes"' + (v === "yes" ? " selected" : "") + '>بعذر</option><option value="no"' + (v === "no" ? " selected" : "") + ">بدون عذر</option></select>"; }
@@ -13657,7 +13733,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const pages = list.map(g => `<section class="page gen">${wpBandHTML()}<h2>${wpEsc(title)}</h2>${range}
       <div style="display:flex; justify-content:space-between; border:1.5px solid #174a59; border-radius:8px; padding:8px 14px; margin:4px 0 10px; font-size:16px; background:#f3f8f9;"><div><b style="color:#174a59;">المعلم:</b> ${wpEsc(g.t)}</div><div><b style="color:#174a59;">العدد:</b> ${g.rows.length}</div></div>
       <table style="width:100%; border-collapse:collapse;"><tr><th style="${H} width:6%">م</th>${cols.map(c => `<th style="${H}">${wpEsc(c[0])}</th>`).join("")}</tr>
-      ${g.rows.map((r, i) => `<tr><td style="${B}">${i + 1}</td>${cols.map(c => `<td style="${B}${c[2] && c[2].st ? " font-weight:700; color:#9a5b00;" : ""}">${wpEsc(c[1](r))}</td>`).join("")}</tr>`).join("")}</table>
+      ${g.rows.map((r, i) => `<tr><td style="${B}">${i + 1}</td>${cols.map(c => `<td style="${B}${c[2] && c[2].st ? " font-weight:700; color:#9a5b00;" : ""}">${erColHTML(c, r, wpEsc)}</td>`).join("")}</tr>`).join("")}</table>
       <div style="display:flex; justify-content:space-between; margin:24px 20px 0; font-size:15px;"><div><b style="color:#174a59;">وكيل الشؤون التعليمية:</b> موسى آل ضاحي</div><div><b style="color:#174a59;">مدير المدرسة:</b> موسى آل عبيد</div></div></section>` + erSavedForms(S, g).map(r => phPrintForm(r.date, r.teacher, true, erPermSnap(r))).join("")).join("");
     return { title, pages: erIntroPage(title, (data.erIntro || {})[erIntroKey()] || "") + pages, landscape: false };
   }
@@ -13800,7 +13876,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       (pt.abs ? `${pi === 0 ? `<p style="font-size:15px; margin:6px 0 2px;">السلام عليكم ورحمة الله وبركاته</p><p style="font-size:15px; margin:0 0 4px;">إخواني المعلمين</p>` : ""}<p style="font-size:15px; line-height:1.9; margin:${pi === 0 ? 4 : 14}px 0 6px;">${erPartHead(pt, wpEsc)}</p>` : "") +
       `<table style="width:100%; border-collapse:collapse;">
       <tr><th style="${H} width:6%">م</th>${pt.cols.map(c => `<th style="${H}">${wpEsc(c[0])}</th>`).join("")}</tr>
-      ${pt.rows.map((r, i) => `<tr><td style="${B}">${i + 1}</td>${pt.cols.map(c => `<td style="${B}${c[2] && c[2].st ? " font-weight:700; color:" + stc(r.status) + ";" : ""}">${wpEsc(c[1](r))}</td>`).join("")}</tr>`).join("")}
+      ${pt.rows.map((r, i) => `<tr><td style="${B}">${i + 1}</td>${pt.cols.map(c => `<td style="${B}${c[2] && c[2].st ? " font-weight:700; color:" + stc(r.status) + ";" : ""}">${erColHTML(c, r, wpEsc)}</td>`).join("")}</tr>`).join("")}
     </table>`).join(""))).join("");
     // كل يوم في صفحة مستقلة كالسجل الورقي: اليوم والتاريخ أعلى الجدول
     const pages = erByDay(secs).map(g => {
@@ -13842,12 +13918,16 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   (() => { const t = document.getElementById("erRegTitle"); const d = document.createElement("div"); d.id = "erOldVisitBar"; d.hidden = true; d.className = "er-oldv";
     d.innerHTML = 'هذا سجل يدوي قديم. الزيارات الجديدة (الاستمارة ورابط الزائر) في <button type="button" class="export-btn" style="background:#174a59; color:#fff; border-color:#174a59;">📋 استمارات الزيارة الصفية</button>';
     t.insertAdjacentElement("afterend", d); d.querySelector("button").addEventListener("click", () => { showView("erec"); erGoVisits(); }); })();
+  // تواقيع المعلمين في السجل اليدوي: من عمود المعلم في السطر نفسه
+  const erSigOn = r => r && (r.useSigs != null ? !!r.useSigs : tsOn("erec"));
+  const erRowSig = (r, row) => { if (!erSigOn(r)) return ""; const j = r.cols.findIndex(c => c.t === ER_TE); return j >= 0 && row && row[j] ? tsSaved(row[j]) : ""; };
   function erTable() {
     const r = erCur, tch = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
+    { const has = r.cols.some(c => c.t === ER_SG) && r.cols.some(c => c.t === ER_TE); document.getElementById("erSigUseRow").style.display = has ? "flex" : "none"; document.getElementById("erSigUse").checked = erSigOn(r); }
     document.getElementById("erTable").innerHTML = "<thead><tr><th>م</th>" + r.cols.map(c => "<th>" + acEsc(c.l) + "</th>").join("") + "<th></th></tr></thead><tbody>" +
       r.rows.map((row, i) => '<tr><td class="n">' + (i + 1) + "</td>" + r.cols.map((c, j) => {
         const v = row[j] || "";
-        if (c.t === ER_SG) return '<td class="sg">(توقيع عند الطباعة)</td>';
+        if (c.t === ER_SG) { const g = erRowSig(r, row); return '<td class="sg">' + (g ? '<img src="' + g + '" alt="توقيع" style="height:28px; max-width:110px;">' : "(توقيع عند الطباعة)") + "</td>"; }
         if (c.t === ER_TE) return '<td><select data-r="' + i + '" data-c="' + j + '"><option value="">اختر</option>' + tch.map(t => '<option' + (t === v ? " selected" : "") + ">" + acEsc(t) + "</option>").join("") + (v && !tch.includes(v) ? "<option selected>" + acEsc(v) + "</option>" : "") + "</select></td>";
         return '<td><input type="' + (c.t === ER_DT ? "date" : "text") + '" data-r="' + i + '" data-c="' + j + '" value="' + acEsc(v) + '"></td>';
       }).join("") + '<td><button data-del="' + i + '" title="حذف السطر">✖</button></td></tr>').join("") + "</tbody>";
@@ -13862,6 +13942,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     erCur.rows.splice(Number(b.dataset.del), 1); if (!erCur.rows.length) erCur.rows.push({});
     erCur.at = Date.now(); saveData(); erTable();
   });
+  document.getElementById("erSigUse").addEventListener("change", e => { if (!erCur) return; erCur.useSigs = e.target.checked; erCur.at = Date.now(); saveData(); erTable(); showToast(e.target.checked ? "أُدرجت تواقيع المعلمين المعتمدة في هذا السجل" : "أُلغي إدراج التواقيع في هذا السجل"); });
   document.getElementById("erRegName").addEventListener("change", e => { if (!erCur) return; const v = e.target.value.trim(); if (!v) return; erCur.title = v; erCur.at = Date.now(); document.getElementById("erRegTitle").textContent = "📑 " + v; saveData(); });
   document.getElementById("erAddRow").addEventListener("click", () => { if (!erCur) return; erCur.rows.push({}); erCur.at = Date.now(); saveData(); erTable(); const t = document.querySelectorAll("#erTable tbody tr"); const last = t[t.length - 1]; if (last) { const f = last.querySelector("input,select"); if (f) f.focus(); } });
   document.getElementById("erBack").addEventListener("click", () => { erOpen(); });
@@ -13878,10 +13959,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const land = r.cols.length > 6;
     const B = "border:1.5px solid #174a59; padding:" + (blank ? "12px" : "6px") + " 4px; text-align:center; font-size:" + (land ? 13 : 14) + "px;";
     const H = B + " background:#174a59; color:#fff; font-weight:700; padding:7px 4px;";
-    const cell = (c, v) => c.t === ER_SG ? "" : c.t === ER_DT && v ? wpEsc(wpDateParts(v).hijri || v) : wpEsc(v || "");
+    const cell = (c, v, x) => c.t === ER_SG ? (() => { const g = blank ? "" : erRowSig(r, x); return g ? '<img src="' + g + '" alt="توقيع" style="height:28px; max-width:120px; vertical-align:middle;">' + tsMark : ""; })() : c.t === ER_DT && v ? wpEsc(wpDateParts(v).hijri || v) : wpEsc(v || "");
     const inner = `<table style="width:100%; border-collapse:collapse; margin-top:8px;">
         <tr><th style="${H} width:5%">م</th>${r.cols.map(c => `<th style="${H}">${wpEsc(c.l)}</th>`).join("")}</tr>
-        ${rows.map((x, i) => `<tr><td style="${B}">${i + 1}</td>${r.cols.map((c, j) => `<td style="${B}">${cell(c, x[j])}</td>`).join("")}</tr>`).join("")}
+        ${rows.map((x, i) => `<tr><td style="${B}">${i + 1}</td>${r.cols.map((c, j) => `<td style="${B}">${cell(c, x[j], x)}</td>`).join("")}</tr>`).join("")}
       </table>
       <div style="display:flex; justify-content:space-between; margin:26px 20px 0; font-size:15px;"><div><b style="color:#174a59;">وكيل الشؤون التعليمية:</b> موسى آل ضاحي</div><div><b style="color:#174a59;">مدير المدرسة:</b> موسى آل عبيد</div></div>`;
     const pages = (blank ? "" : erIntroPage(r.title, r.intro || "")) + wpGenericPage(r.title, inner);
@@ -14146,7 +14227,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   // التوقيع المعتمد للوكيل/المدير: من بيانات الهيئة الإدارية، وإلا آخر توقيع وصل منه
   function exAutoSig(role) { const x = (data.adminStaff || []).find(y => y.role === role); return staffSigOf(role) || staffLastSig(x) || ""; }
   const exList = () => (data.taklifs || []).filter(r => r.type === "exam");
-  const exSgOf = r => ({ tch: r.teacherSig, notes: r.teacherReply || "", date: r.teacherSig && r.replyAt ? wpDateParts(new Date(r.replyAt).toISOString().slice(0, 10)).hijri : "" });
+  const exSgOf = r => ({ tch: tsFor("exam", r.teacher, r.teacherSig), tchSaved: !r.teacherSig && !!tsFor("exam", r.teacher, ""), notes: r.teacherReply || "", date: r.teacherSig && r.replyAt ? wpDateParts(new Date(r.replyAt).toISOString().slice(0, 10)).hijri : "" });
   function exPrintDoc(r, sg) {
     const teacher = r.teacher || "";
     wpOpenDoc(wpShellDoc(EX_TITLE, exPagesHTML(r, sg), { fitOnePage: true }), "تكليف_اختبار" + (teacher ? "_" + teacher : ""));
@@ -14167,7 +14248,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const olS = "margin:0 20px 0 0; padding:0 26px 0 0; font-size:15.5px; line-height:2.15; text-align:justify;";
     const sigBlock = `<div style="break-inside:avoid; page-break-inside:avoid; margin-top:14px;">
       <table style="width:calc(100% - 4px); margin:0 2px; border-collapse:collapse;"><thead><tr><th style="${th}">اسم المعلم</th><th style="${th}width:30%;">التوقيع</th><th style="${th}width:26%;">التاريخ</th></tr></thead>
-        <tbody><tr><td style="${td}height:50px; font-weight:700;">${wpEsc(teacher)}</td><td style="${td}height:50px;">${sg.tch ? sig(sg.tch) : ""}</td><td style="${td}height:50px;">${wpEsc(sg.date || "")}</td></tr><tr><td colspan="3" style="${td}height:40px; text-align:right;"><b style="color:#174a59;">ملاحظات المعلم:</b> ${wpEsc(sg.notes || "")}</td></tr></tbody></table>
+        <tbody><tr><td style="${td}height:50px; font-weight:700;">${wpEsc(teacher)}</td><td style="${td}height:50px;">${sg.tch ? sig(sg.tch) + (sg.tchSaved ? tsMark : "") : ""}</td><td style="${td}height:50px;">${wpEsc(sg.date || "")}</td></tr><tr><td colspan="3" style="${td}height:40px; text-align:right;"><b style="color:#174a59;">ملاحظات المعلم:</b> ${wpEsc(sg.notes || "")}</td></tr></tbody></table>
       <div class="sigs" style="margin-top:14px;">
         <div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">الاسم: ${wpEsc(ap ? ap.name : "موسى آل ضاحي")}</div><div class="n" style="margin-top:6px;">التوقيع: ${sig(sg.dep)}</div></div>
         <div class="sig"><div class="t">مدير المدرسة</div><div class="n">الاسم: ${wpEsc(mp ? mp.name : "موسى آل عبيد")}</div><div class="n" style="margin-top:6px;">التوقيع: ${sig(sg.mgr)}</div></div>
@@ -14536,7 +14617,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         <p class="body" style="text-align:center; margin-top:10px;">شاكرين لكم تعاونكم، والله يحفظكم ويرعاكم.</p>
       </div>
       <div style="margin:26px 20px 0; font-size:15px; line-height:2.2; break-inside:avoid;">
-        <div>اسم المعلم: ${teacher ? wpEsc(teacher) : "...................................."} &nbsp;&nbsp;&nbsp; التوقيع: ${tkSigImg(r.teacherSig)}</div>
+        <div>اسم المعلم: ${teacher ? wpEsc(teacher) : "...................................."} &nbsp;&nbsp;&nbsp; التوقيع: ${(() => { const g = tsFor("taklif", r.teacher, r.teacherSig); return tkSigImg(g) + (g && !r.teacherSig ? tsMark : ""); })()}</div>
       </div>
       <div class="sigs" style="margin-top:34px;">
         <div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">الاسم: ${wpEsc(ap ? ap.name : "موسى آل ضاحي")}</div><div class="n" style="margin-top:14px;">التوقيع: ${tkSigImg(r.apprSigned && r.apprSig)}</div></div>
@@ -14690,7 +14771,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     window.scrollTo(0, 0);
   }
 
-  document.getElementById("openTeachers").addEventListener("click", () => { renderList("teachers"); showView("teachers"); });
+  document.getElementById("openTeachers").addEventListener("click", () => { renderList("teachers"); tsUseRender(); showView("teachers"); });
   document.getElementById("openClasses").addEventListener("click", () => { renderList("classes"); showView("classes"); });
   document.getElementById("openSchedule").addEventListener("click", () => {
     fillDynamicSelects();
@@ -14978,7 +15059,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const v = x => x ? wpEsc(x) : '<span style="color:#9aa5a2;">' + dots + "</span>";
     const COV = { teacher: "تم تأمينها من قبل المعلم", admin: "تم تأمينها من قبل الإدارة" };
     const cov = x => COV[(r.cover || {})[x.period]] || "";
-    const rowsLes = les.length ? les.map((x, i) => `<tr><td style="${B} text-align:center;">${i + 1}</td><td style="${B} text-align:center;">${wpEsc(shPer(Number(x.period)) || x.period)}</td><td style="${B} text-align:center;">${wpEsc(x.className)}</td><td style="${B} text-align:center; font-size:13.5px;">${wpEsc(cov(x))}</td><td style="${B} text-align:center;">${sub(x) ? wpEsc(sub(x)) : ""}</td><td style="${B}"></td></tr>`).join("")
+    const rowsLes = les.length ? les.map((x, i) => `<tr><td style="${B} text-align:center;">${i + 1}</td><td style="${B} text-align:center;">${wpEsc(shPer(Number(x.period)) || x.period)}</td><td style="${B} text-align:center;">${wpEsc(x.className)}</td><td style="${B} text-align:center; font-size:13.5px;">${wpEsc(cov(x))}</td><td style="${B} text-align:center;">${sub(x) ? wpEsc(sub(x)) : ""}</td><td style="${B} text-align:center;">${(() => { const g = sub(x) ? tsFor("wait", sub(x), "") : ""; return g ? '<img src="' + g + '" alt="توقيع" style="height:28px; max-width:100%;">' + tsMark : ""; })()}</td></tr>`).join("")
       : Array.from({ length: t ? 1 : 4 }, (_, i) => `<tr><td style="${B} text-align:center;">${t ? "—" : i + 1}</td><td style="${B}"></td><td style="${B}"></td><td style="${B}" colspan="2">${t ? '<span style="color:#66736f;">لا توجد حصص وقت الاستئذان</span>' : ""}</td><td style="${B}"></td></tr>`).join("");
     const inner = `
       <table style="width:100%; border-collapse:collapse; margin-top:4px;">
@@ -15533,13 +15614,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         </div>
         <table class="grid">
           <thead><tr><th class="c-p" style="width:11%">الحصة</th><th class="c-cls" style="width:8%">الفصل</th><th class="c-name" style="width:19%">المعلم</th><th class="c-sign" style="width:15%">التوقيع</th><th class="c-note" style="width:47%">الملاحظة</th></tr></thead>
-          <tbody>${rs.map(r => `<tr><td class="c-p">${wpEsc(shPer(r.per))}</td><td class="c-cls">${wpEsc(r.cls)}</td><td class="c-name">${wpEsc(r.t)}</td><td class="c-sign"></td><td class="c-note">${wpEsc(r.note)}</td></tr>`).join("")}</tbody>
+          <tbody>${rs.map(r => `<tr><td class="c-p">${wpEsc(shPer(r.per))}</td><td class="c-cls">${wpEsc(r.cls)}</td><td class="c-name">${wpEsc(r.t)}</td><td class="c-sign">${(() => { const g = r.t ? tsFor("wait", r.t, "") : ""; return g ? '<img src="' + g + '" alt="توقيع" style="height:26px; max-width:100%;">' + tsMark : ""; })()}</td><td class="c-note">${wpEsc(r.note)}</td></tr>`).join("")}</tbody>
         </table>
         ${(() => { const sh = groups[a].filter(x => x.type === "shift" && x.moves.length > 1); /* الترحيل المباشر لا يُكتب في السلسلة */ return sh.length ? `<div style="margin:12px 4px 0; border:1.5px solid #174a59; border-radius:8px; padding:8px 12px; font-size:13.5px; line-height:1.9; break-inside:avoid;"><div style="font-weight:800; color:#174a59; margin-bottom:2px;">سلسلة التنقلات:</div>${sh.map(x => `<div style="margin-top:6px;"><b>حصة ${wpEsc(shPer(x.period))} — فصل ${wpEsc(x.cls)}:</b>${shSteps(x).map(st => `<div style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; border-bottom:1px dotted #9fb8b2; padding:3px 0;"><span>${wpEsc(st)}</span>${/الأستاذ/.test(st) ? '<span style="white-space:nowrap; color:#174a59; font-weight:700;">التوقيع: ....................</span>' : ""}</div>`).join("")}</div>`).join("")}</div>` : ""; })()}
-        <div class="sigs">
-          <div class="sig"><div class="t">وكيل الشؤون التعليمية</div><div class="n">موسى آل ضاحي</div></div>
-          <div class="sig"><div class="t">مدير المدرسة</div><div class="n">موسى آل عبيد</div></div>
-        </div>
+        ${wpWaitSigs()}
       </section>`;
     }).join("");
     wpOpenDoc(wpShellDoc("ترحيل الحصص - " + date, pages, { fitOnePage: true }), "ترحيل_الحصص_" + date);
@@ -16296,7 +16374,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-20-03";
+window.APP_BUILD = "2026-12-20-07";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
