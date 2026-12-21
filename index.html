@@ -8020,6 +8020,7 @@ ${pagesHTML}
 <div class="pagefoot"></div>
 ${opts.fitPage ? '<script>(function(){function fit(){var p=document.querySelector(".page");if(!p)return;p.style.zoom="";p.style.maxWidth="none";var land=' + (opts.landscape ? 'true' : 'false') + ';var W=(land?277:190)*96/25.4,H=(land?196:283)*96/25.4;var w=p.scrollWidth,tb=p.querySelector("table.ms-table");if(tb&&tb.scrollWidth>w)w=tb.scrollWidth;var h=p.scrollHeight;var sp=18*96/25.4;var z=Math.min(1,W/w,(H-sp)/Math.max(1,h-sp));if(z<1){p.style.zoom=(z*0.97).toFixed(3);}else{p.style.maxWidth="";}}window.addEventListener("load",fit);window.addEventListener("beforeprint",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);})();<\/script>' : ""}
 ${opts.fitWidth ? '<script>(function(){function fit(){var p=document.querySelector(".page");if(!p)return;p.style.zoom="";p.style.maxWidth="none";var W=' + (opts.landscape ? 277 : 190) + '*96/25.4;var w=p.scrollWidth;var tb=p.querySelector("table.ms-table");if(tb&&tb.scrollWidth>w)w=tb.scrollWidth;if(w>W){p.style.zoom=(W/w*0.98).toFixed(3);}else{p.style.maxWidth="";}}window.addEventListener("load",fit);window.addEventListener("beforeprint",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);})();<\/script>' : ""}
+${opts.fitSafe ? '<script>(function(){function fit(){var H=270*96/25.4;document.querySelectorAll(".page").forEach(function(p){p.style.zoom="";var ow=p.style.width,om=p.style.maxWidth;p.style.width="190mm";p.style.maxWidth="none";var h=p.scrollHeight;p.style.width=ow;p.style.maxWidth=om;if(h>H){p.style.zoom=(H/h).toFixed(3);}});}window.addEventListener("load",fit);window.addEventListener("beforeprint",fit);try{matchMedia("print").addListener(function(m){if(m.matches)fit();});}catch(e){}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setTimeout(fit,1200);})();<\/script>' : ""}
 ${opts.fitOnePage ? '<script>(function(){function fit(){var land=' + (opts.landscape ? 'true' : 'false') + ';var H=(land?196:283)*96/25.4;document.querySelectorAll(".page").forEach(function(p){p.style.zoom="";var h=p.scrollHeight;if(h>H){p.style.zoom=(H/h*0.98).toFixed(3);}});}window.addEventListener("load",fit);window.addEventListener("beforeprint",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);})();<\/script>' : ""}
 ${auto ? '<script>window.addEventListener("load", function () { var go = function () { setTimeout(function () { try { window.print(); } catch (e) {} }, 300); }; if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go(); });<\/script>' : ""}
 </body>
@@ -14696,7 +14697,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       </div></div>`;
     return wpGenericPage("", meta + bar + head + table + due + items + sigs, r.date);
   }
-  function tfPrintDoc(r, sg) { r = withFull(r); wpOpenDoc(wpShellDoc(FT[r.type].title, tfPageHTML(r, sg), FT[r.type].custom === "tassign" || FT[r.type].custom === "complete" ? {} : { fitOnePage: true }), FT[r.type].short.replace(/ /g, "_") + (r.teacher ? "_" + r.teacher : "")); }
+  function tfPrintDoc(r, sg) { r = withFull(r); wpOpenDoc(wpShellDoc(FT[r.type].title, tfPageHTML(r, sg), FT[r.type].custom === "tassign" || FT[r.type].custom === "complete" ? { fitSafe: true } : { fitOnePage: true }), FT[r.type].short.replace(/ /g, "_") + (r.teacher ? "_" + r.teacher : "")); }
   function tfDocSpecs(r) {
     if (FT[r.type] && FT[r.type].custom === "tassign") return taDocSpecs(r);
     if (FT[r.type] && FT[r.type].custom === "complete") return cpDocSpecs(r);
@@ -16900,7 +16901,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-21-12";
+window.APP_BUILD = "2026-12-21-13";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
