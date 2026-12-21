@@ -14519,8 +14519,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const TA_DAYS = ["يوم الأحد", "يوم الإثنين", "يوم الثلاثاء", "يوم الأربعاء", "يوم الخميس"];
   const TA_EXTRA = [
     { k: "lead", l: "الريادة", o: () => ["—"].concat((data.classes || []).map(c => "فصل : " + c)) },
-    { k: "act", l: "النشاط", o: ["—", "النادي العلمي", "النادي الثقافي", "النادي الرياضي", "النادي الفني", "نادي الحاسب", "الإذاعة المدرسية", "المسرح المدرسي", "الكشافة"].concat((data.classes || []).map(c => "فصل : " + c)) },
-    { k: "comm", l: "اللجنة", o: ["—", "التوجيه والإرشاد", "لجنة التميز المدرسي", "لجنة الاختبارات", "لجنة الصحة المدرسية", "لجنة الانضباط والسلوك", "لجنة الأمن والسلامة", "لجنة الشراكة المجتمعية", "لجنة النشاط"] },
+    { k: "act", l: "النشاط", o: () => ["—"].concat((data.classes || []).map(c => "فصل : " + c), ["النادي العلمي", "النادي الثقافي", "النادي الرياضي", "النادي الفني", "نادي الحاسب", "الإذاعة المدرسية", "المسرح المدرسي", "الكشافة"]) },
+    { k: "comm", l: "اللجنة", o: ["—", "اللجنة الإدارية", "التوجيه والإرشاد", "لجنة التميز المدرسي", "لجنة الاختبارات", "لجنة الصحة المدرسية", "لجنة الانضباط والسلوك", "لجنة الأمن والسلامة", "لجنة الشراكة المجتمعية", "لجنة النشاط"] },
     { k: "team", l: "الفريق", o: ["—", "فريق التميز", "فريق الأمن والسلامة", "فريق الجودة", "فريق التحول الرقمي", "فريق الأنشطة", "فريق التطوع"] },
     { k: "meet", l: "اجتماع التخصص", o: ["—"].concat(TA_DAYS) },
     { k: "sup", l: "يوم الإشراف (الفسحة)", o: ["—"].concat(TA_DAYS) },
@@ -16900,7 +16900,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-21-11";
+window.APP_BUILD = "2026-12-21-12";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
