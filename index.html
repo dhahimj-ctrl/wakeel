@@ -1023,6 +1023,60 @@
   .wt-slot-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 800; color: #174a59; margin-bottom: 8px; }
   .wt-slot-head .cls { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font-weight: 700; color: var(--ink); }
   .wt-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .sv-q { background: #fff; border: 1.5px solid #d6e2df; border-radius: 12px; padding: 12px 12px 10px; margin: 10px 0; text-align: right; }
+  .sv-q.sv-miss { border-color: #d93025; box-shadow: 0 0 0 3px #fbd3cf; }
+  .sv-qt { font-weight: 800; color: #10303a; font-size: 16px; line-height: 1.6; margin-bottom: 6px; }
+  .sv-qh { font-size: 13px; color: #667; margin: -2px 0 6px; }
+  .sv-req { color: #d93025; }
+  .sv-opt { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e1e9e7; border-radius: 10px; margin: 5px 0; cursor: pointer; font-size: 15px; }
+  .sv-opt input { width: 20px; height: 20px; flex: none; margin: 0; }
+  .sv-opt:has(input:checked) { background: #e8f4f1; border-color: #174a59; font-weight: 700; }
+  .sv-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 10px; border: 1.5px solid #c9d8d5; border-radius: 10px; }
+  .sv-rate { display: flex; gap: 6px; justify-content: space-between; direction: ltr; }
+  .sv-rate label { flex: 1; } .sv-rate input { display: none; }
+  .sv-rate span { display: block; text-align: center; padding: 10px 0; border: 1.5px solid #c9d8d5; border-radius: 10px; font-weight: 800; font-size: 17px; cursor: pointer; }
+  .sv-rate input:checked + span { background: #174a59; color: #fff; border-color: #174a59; }
+  .sv-rate-l { display: flex; justify-content: space-between; direction: ltr; font-size: 12px; color: #667; margin-top: 3px; }
+  .sv-anon { background: #eef6fb; color: #1f4f7a; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: 14px; margin: 8px 0; }
+  .svb-q { border: 1.5px solid #cfe0e3; border-radius: 12px; padding: 10px; margin: 8px 0; background: #fbfdfd; }
+  .svb-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 4px 0; }
+  .svb-row input[type=text], .svb-row select, .svb-q textarea { font: inherit; font-size: 14px; padding: 7px 9px; border: 1.5px solid #c9d8d5; border-radius: 9px; box-sizing: border-box; }
+  .svb-q textarea { width: 100%; }
+  .svb-mini { font: inherit; font-size: 13px; font-weight: 700; padding: 5px 9px; border-radius: 8px; border: 1px solid #c9d8d5; background: #fff; cursor: pointer; }
+  .sv-bar { height: 22px; background: #edf3f2; border-radius: 7px; overflow: hidden; position: relative; margin: 3px 0 8px; }
+  .sv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2a7f8f, #174a59); border-radius: 7px; }
+  .sv-bar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: #10303a; }
+  .sv-sumq { border: 1.5px solid #d6e2df; border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: #fff; }
+  .sv-txts { margin: 0; padding: 0 18px 0 0; line-height: 1.8; font-size: 14px; }
+  .hq-box { border: 2px solid #174a59; border-radius: 14px; overflow: hidden; margin: 12px 0 6px; background: #fff; }
+  .hq-cap { background: #174a59; color: #fff; font-weight: 800; font-size: 16px; padding: 10px 12px; line-height: 1.5; }
+  .hq-cap span { display: block; font-size: 13px; font-weight: 600; opacity: .9; }
+  .hq-scroll { overflow-x: auto; }
+  .hq-tbl { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px; }
+  .hq-tbl th { background: #e3eef0; color: #123b47; font-weight: 800; padding: 10px 6px; border-bottom: 2px solid #174a59; position: sticky; top: 0; white-space: nowrap; }
+  .hq-tbl td { padding: 10px 8px; border-bottom: 1px solid #dbe6e4; text-align: center; vertical-align: middle; }
+  .hq-tbl tbody tr:nth-child(even) td { background: #f6faf9; }
+  .hq-tbl .hq-n { font-weight: 800; color: #174a59; }
+  .hq-tbl .hq-name { text-align: right; font-weight: 800; color: #10303a; }
+  .hq-tbl .hq-txt { text-align: right; line-height: 1.6; }
+  .hq-time { display: inline-block; background: #e8f6ee; color: #146c3a; font-weight: 800; border-radius: 8px; padding: 3px 8px; white-space: nowrap; }
+  .hq-late { display: inline-block; background: #fdecea; color: #b42318; font-weight: 800; border-radius: 8px; padding: 3px 8px; white-space: nowrap; }
+  .hq-ok { display: inline-block; background: #eef6fb; color: #1f4f7a; font-weight: 700; border-radius: 8px; padding: 3px 8px; white-space: nowrap; font-size: 13px; }
+  .hq-empty { color: #667; padding: 18px 8px !important; }
+  @media (max-width: 640px) {
+    .hq-tbl { min-width: 0; font-size: 15px; }
+    .hq-tbl thead { display: none; }
+    .hq-tbl, .hq-tbl tbody { display: block; }
+    .hq-tbl tr { display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; padding: 10px 12px; border-bottom: 2px solid #cfe0e3; }
+    .hq-tbl tbody tr:nth-child(even) { background: #f6faf9; }
+    .hq-tbl td { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0 !important; padding: 4px 0 !important; background: none !important; text-align: left; grid-column: 2; }
+    .hq-tbl td.hq-n { grid-column: 1; grid-row: 1; justify-content: center; background: #174a59 !important; color: #fff; border-radius: 50%; width: 28px; height: 28px; padding: 0 !important; font-size: 14px; }
+    .hq-tbl td.hq-name { grid-row: 1; font-size: 16.5px; text-align: right; justify-content: flex-start; padding-bottom: 6px !important; border-bottom: 1px dashed #cfe0e3 !important; }
+    .hq-tbl td[data-l]::before { content: attr(data-l); font-weight: 700; color: #5b6b70; font-size: 13.5px; white-space: nowrap; flex: none; }
+    .hq-tbl td.hq-txt { text-align: left; }
+    .hq-tbl td.hq-empty { grid-column: 1 / -1; justify-content: center; }
+  }
+  .hq-sum { background: #f3f9fa; border-top: 1px solid #cfe0e3; padding: 8px 12px; font-size: 14px; color: #174a59; }
   .wa-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
   .wa-table th, .wa-table td { white-space: normal !important; font-size: 12.5px; padding: 6px 4px !important; }
   #waList .mr-table-wrap { overflow-x: visible; }
@@ -3387,6 +3441,52 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const optLabel = (f.optLabel || {}).stringValue || "", replyLabel = (f.replyLabel || {}).stringValue || "", sendLabel = (f.sendLabel || {}).stringValue || "";
     const locked = (f.locked || {}).booleanValue === true, lockedSt = (f.lockedStatus || {}).stringValue || "";
     const atts = (((f.attachments || {}).arrayValue || {}).values || []).map(v => { const m = (v.mapValue || {}).fields || {}; return { name: (m.name || {}).stringValue || "مرفق", type: (m.type || {}).stringValue || "", data: (m.data || {}).stringValue || "" }; }).filter(a => a.data);
+    if (mode === "survey") {
+      let Q = []; try { Q = JSON.parse((f.survey || {}).stringValue || "[]"); } catch (e) {}
+      const anon = (f.anon || {}).booleanValue === true;
+      const qh = (q, i) => { const nm = "svq" + i, req = q.req ? ' <span class="sv-req">*</span>' : "", O = (q.o || []);
+        let inp = "";
+        if (q.k === "radio" || q.k === "yesno") inp = (q.k === "yesno" ? ["نعم", "لا"] : O).map((o, j) => '<label class="sv-opt"><input type="radio" name="' + nm + '" value="' + esc(o) + '"><span>' + esc(o) + "</span></label>").join("");
+        else if (q.k === "check") inp = O.map(o => '<label class="sv-opt"><input type="checkbox" name="' + nm + '" value="' + esc(o) + '"><span>' + esc(o) + "</span></label>").join("");
+        else if (q.k === "select") inp = '<select name="' + nm + '" class="sv-in"><option value="">— اختر —</option>' + O.map(o => '<option value="' + esc(o) + '">' + esc(o) + "</option>").join("") + "</select>";
+        else if (q.k === "rate") inp = '<div class="sv-rate">' + [1, 2, 3, 4, 5].map(v => '<label><input type="radio" name="' + nm + '" value="' + v + '"><span>' + v + "</span></label>").join("") + '</div><div class="sv-rate-l"><span>ضعيف</span><span>ممتاز</span></div>';
+        else if (q.k === "long") inp = '<textarea name="' + nm + '" class="sv-in" rows="4" maxlength="500" placeholder="اكتب إجابتك…"></textarea>';
+        else if (q.k === "date") inp = '<input type="date" name="' + nm + '" class="sv-in">';
+        else inp = '<input type="text" name="' + nm + '" class="sv-in" maxlength="150" placeholder="إجابتك">';
+        return '<div class="sv-q" data-i="' + i + '"><div class="sv-qt">' + (i + 1) + ". " + esc(q.t) + req + "</div>" + (q.h ? '<div class="sv-qh">' + esc(q.h) + "</div>" : "") + inp + "</div>"; };
+      page.innerHTML = '<div class="ack-card"><div class="ack-school">مدرسة عطاء بن أبي رباح المتوسطة</div><h1>📊 ' + esc(title) + "</h1>" + (date ? '<div class="ack-date">' + esc(date) + "</div>" : "") +
+        (body ? '<div class="ack-body">' + esc(body).replace(/\n/g, "<br>") + "</div>" : "") +
+        (anon ? '<div class="sv-anon">🔒 استبيان سرّي — لا تظهر إجاباتك مقرونة باسمك</div>' : "") +
+        '<div class="ack-form"><label for="ackCivil">أدخل رقم السجل المدني للتحقق من أنك من المشمولين بالاستبيان</label><input id="ackCivil" type="text" inputmode="numeric" maxlength="10" placeholder="رقم السجل المدني" autocomplete="off"></div>' +
+        '<div class="sv-qs">' + Q.map(qh).join("") + "</div>" +
+        '<div class="ack-form"><button id="ackBtn">📤 إرسال الإجابات</button><div class="ack-msg" id="ackMsg"></div></div></div>';
+      const msg = (t, ok) => { const m = document.getElementById("ackMsg"); m.textContent = t; m.className = "ack-msg " + (ok ? "ok" : "err"); };
+      const done = t => { page.innerHTML = '<div class="ack-card" style="text-align:center;"><div class="ack-school">مدرسة عطاء بن أبي رباح المتوسطة</div><div style="font-size:54px; margin:10px 0;">✅</div><h1>' + esc(t) + '</h1><div class="ack-date">شكرًا لمشاركتك — يمكنك إغلاق الصفحة الآن.</div><button id="svClose" style="margin-top:12px;">✖ إغلاق الصفحة</button></div>';
+        const c = () => { try { window.close(); } catch (e) {} setTimeout(() => { if (history.length > 1) history.back(); }, 300); }; document.getElementById("svClose").onclick = c; setTimeout(c, 3500); };
+      try { if (localStorage.getItem("svDone_" + id)) { done("سبق إرسال إجاباتك على هذا الاستبيان"); return; } } catch (e) {}
+      document.getElementById("ackBtn").addEventListener("click", async () => {
+        const civil = ackNormCivil(document.getElementById("ackCivil").value);
+        if (!/^\d{10}$/.test(civil)) { msg("أدخل رقم السجل المدني كاملاً (10 أرقام)"); document.getElementById("ackCivil").focus(); return; }
+        const A = [];
+        for (let i = 0; i < Q.length; i++) { const q = Q[i], nm = "svq" + i; let v;
+          if (q.k === "check") v = [...page.querySelectorAll('input[name="' + nm + '"]:checked')].map(x => x.value);
+          else if (q.k === "radio" || q.k === "yesno" || q.k === "rate") { const x = page.querySelector('input[name="' + nm + '"]:checked'); v = x ? (q.k === "rate" ? Number(x.value) : x.value) : ""; }
+          else { const x = page.querySelector('[name="' + nm + '"]'); v = x ? x.value.trim() : ""; }
+          const empty = Array.isArray(v) ? !v.length : v === "" || v == null;
+          if (q.req && empty) { msg("أجب عن السؤال رقم " + (i + 1) + " — إجابته مطلوبة"); const el = page.querySelector('.sv-q[data-i="' + i + '"]'); if (el) { el.classList.add("sv-miss"); el.scrollIntoView({ behavior: "smooth", block: "center" }); } return; }
+          A.push(v); }
+        page.querySelectorAll(".sv-miss").forEach(x => x.classList.remove("sv-miss"));
+        const b = document.getElementById("ackBtn"); b.disabled = true; msg("جاري الإرسال…", true);
+        try { const h = await ackHash(civil, id); if (!hashes[h]) { msg("رقم السجل المدني غير مسجّل ضمن المشمولين بهذا الاستبيان — تأكد من الرقم"); b.disabled = false; return; }
+          const url = base + "acks?documentId=" + encodeURIComponent(id + "_" + h) + "&key=" + cfg.apiKey;
+          const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: { noticeId: { stringValue: id }, h: { stringValue: h }, at: { timestampValue: new Date().toISOString() }, reply: { stringValue: JSON.stringify({ sv: 1, a: A }) }, signed: { booleanValue: false } } }) });
+          if (res.ok) { try { localStorage.setItem("svDone_" + id, "1"); } catch (e) {} msg("✅ تم إرسال إجاباتك — شكراً " + (hashes[h].stringValue || ""), true); setTimeout(() => done("تم إرسال إجاباتك — شكراً " + (anon ? "" : (hashes[h].stringValue || ""))), 1300); return; }
+          if (res.status === 409) { msg("سبق إرسال إجاباتك على هذا الاستبيان", true); return; }
+          msg("تعذر الإرسال (" + res.status + ") — حاول مرة أخرى"); b.disabled = false;
+        } catch (e) { msg("تعذر الاتصال — تحقق من الإنترنت وحاول مرة أخرى"); b.disabled = false; }
+      });
+      return;
+    }
     const attHtml = atts.length ? '<div class="ack-atts"><div class="ack-atts-h">📎 المرفقات (' + atts.length + ')</div>' + atts.map((a, i) => /^image\//.test(a.type)
       ? '<figure><img src="data:' + esc(a.type) + ';base64,' + a.data + '" alt="' + esc(a.name) + '"><figcaption>' + esc(a.name) + '</figcaption></figure>'
       : '<button class="ack-file" data-i="' + i + '">📄 فتح الملف: ' + esc(a.name) + '</button>').join("") + '</div>' : "";
@@ -13033,7 +13133,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function atOpen(id) { atUi.cur = id || null; atRender(); atM.hidden = false; document.body.classList.add("wem-on"); }
   function atRender() {
     const s = atList().find(x => x.id === atUi.cur);
-    if (s) { atUi.qr = !!s.qr; return atRenderSession(s); }
+    if (s) { atUi.qr = !!s.qr; atUi.sv = false; return atRenderSession(s); }
+    if (atUi.sv) return svRender();
     const teachers = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
     if (!atUi.sel) atUi.sel = new Set(teachers);
     const civ = data.teacherCivil || {};
@@ -13041,7 +13142,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const qrM = !!atUi.qr;
     atM.innerHTML = '<div class="wem-box" style="max-width:640px;"><div class="wem-head"><div class="wem-top"><b>🧾 تحضير المعلمين</b><button type="button" class="wem-x" data-at-close>✕</button></div></div><div class="wem-body">' +
       '<div class="rm-sec">➕ جلسة تحضير جديدة</div>' +
-      '<div style="display:flex; gap:6px; flex-wrap:wrap; margin:0 0 8px;"><button type="button" class="export-btn" id="atModeL" style="' + (!qrM ? "background:#174a59; color:#fff;" : "") + '">🔗 حضور عام (روابط واتساب)</button><button type="button" class="export-btn" id="atModeQ" style="' + (qrM ? "background:#174a59; color:#fff;" : "") + '">🔳 تحضير عبر رمز QR</button></div>' +
+      '<div style="display:flex; gap:6px; flex-wrap:wrap; margin:0 0 8px;"><button type="button" class="export-btn" id="atModeL" style="' + (!qrM ? "background:#174a59; color:#fff;" : "") + '">🔗 حضور عام (روابط واتساب)</button><button type="button" class="export-btn" id="atModeQ" style="' + (qrM ? "background:#174a59; color:#fff;" : "") + '">🔳 تحضير عبر رمز QR</button><button type="button" class="export-btn" id="atModeS">📊 الاستبيانات</button></div>' +
       (qrM ? '<div class="sched-hint" style="text-align:right; margin:0 0 8px;">🔳 لكل معلم رمز QR خاص به لهذا اليوم فقط. اطبع ورقة الرموز، فيمسح المعلم رمزه ويدخل سجله المدني ويكتب السبب والملاحظات، ثم يُضاف تلقائيًا إلى جدول «' + "المعلمون الذين لم يتمكنوا من التسجيل عبر تطبيق حضوري" + '» مرتبًا حسب وقت الحضور مع مقدار التأخير.</div>' : "") +
       '<label class="rm-num" style="display:block;">العنوان<input type="text" id="atTitle" maxlength="80" style="width:100%;" value="' + (qrM ? "المعلمون الذين لم يتمكنوا من التسجيل عبر تطبيق حضوري" : "حضور اجتماع") + '"></label>' +
       '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:end;"><label class="rm-num" style="flex:1 1 260px;">التاريخ<select id="atDate" class="select-styled" style="width:100%;">' + atDateOpts(atUi.date || todayISODate()) + '</select></label><label class="rm-num">الوقت (اختياري)<input type="time" id="atTimeIn"></label>' +
@@ -13056,8 +13157,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       "</div></div>";
     const dt = document.getElementById("atDate"); dt.onchange = () => { atUi.date = dt.value; document.getElementById("atWhenTxt").textContent = atWhen(dt.value); };
     document.getElementById("atWhenTxt").textContent = atWhen(dt.value);
-    document.getElementById("atModeL").onclick = () => { atUi.qr = false; atRender(); };
+    document.getElementById("atModeL").onclick = () => { atUi.qr = false; atUi.sv = false; atRender(); };
     document.getElementById("atModeQ").onclick = () => { atUi.qr = true; atRender(); };
+    document.getElementById("atModeS").onclick = () => { atUi.sv = true; atRender(); };
     if (qrM) document.getElementById("atTimeIn").closest("label").style.display = "none";
     document.getElementById("atAll").onclick = () => { atUi.sel = new Set(teachers); atRender(); };
     document.getElementById("atNone").onclick = () => { atUi.sel = new Set(); atRender(); };
@@ -13130,6 +13232,170 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     tsigDraft = f.sig; tsigBoxRender(); showToast("جُلب التوقيع من جلسة «" + f.title + "» — اضغط «حفظ»");
   });
   document.getElementById("editTeacherSigDel").addEventListener("click", () => { tsigDraft = ""; tsigBoxRender(); showToast("أُزيل التوقيع — اضغط «حفظ» لاعتماد الإزالة"); });
+
+  /* ===================== 📊 الاستبيانات ===================== */
+  const SV_TYPES = [["radio", "اختيار من متعدد (إجابة واحدة)"], ["check", "مربعات اختيار (أكثر من إجابة)"], ["select", "قائمة منسدلة"], ["short", "نص قصير"], ["long", "فقرة"], ["rate", "تقييم من 1 إلى 5"], ["yesno", "نعم / لا"], ["date", "تاريخ"]];
+  const SV_OPT = k => k === "radio" || k === "check" || k === "select";
+  const svList = () => (Array.isArray(data.surveys) ? data.surveys : (data.surveys = []));
+  const svPeople = () => { const T = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => ({ who: t, kind: "t", civil: (data.teacherCivil || {})[t] || "", phone: (data.teacherPhones || {})[t] || "", full: tFull(t) }));
+    const A = (data.adminStaff || []).filter(x => x.name && !data.teachers.includes(x.name)).map(x => ({ who: x.name, kind: "a", civil: x.civil || "", phone: x.phone || "", full: x.name, role: x.role }));
+    return T.concat(A); };
+  function svDraft() { if (!data.svDraft || !Array.isArray(data.svDraft.Q)) data.svDraft = { title: "", desc: "", anon: false, send: "group", Q: [{ t: "", k: "radio", o: ["", ""], req: true }] }; return data.svDraft; }
+  let svSaveT = 0; const svSaveSoon = () => { clearTimeout(svSaveT); svSaveT = setTimeout(saveData, 600); };
+  function svModeBar() { return '<div style="display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px;"><button type="button" class="export-btn" data-svm="L">🔗 حضور عام (روابط واتساب)</button><button type="button" class="export-btn" data-svm="Q">🔳 تحضير عبر رمز QR</button><button type="button" class="export-btn" data-svm="S" style="background:#174a59; color:#fff;">📊 الاستبيانات</button></div>'; }
+  function svBindModes() { atM.querySelectorAll("[data-svm]").forEach(b => b.onclick = () => { const m = b.dataset.svm; atUi.sv = m === "S"; atUi.svCur = null; if (m !== "S") atUi.qr = m === "Q"; atRender(); }); }
+  function svRender() {
+    const cur = svList().find(x => x.id === atUi.svCur); if (cur) return svRenderOne(cur);
+    const D = svDraft(), P = svPeople();
+    if (!atUi.svSel) atUi.svSel = new Set(P.map(x => x.who));
+    const arc = svList().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const qEd = (q, i) => '<div class="svb-q" data-qi="' + i + '"><div class="svb-row"><b style="color:#174a59;">' + (i + 1) + '.</b><input type="text" data-qf="t" value="' + acEsc(q.t) + '" placeholder="نص السؤال" style="flex:1 1 220px;"><select data-qf="k">' + SV_TYPES.map(([k, l]) => '<option value="' + k + '"' + (q.k === k ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
+      (SV_OPT(q.k) ? '<div style="font-size:12.5px; color:#556; margin:4px 0 2px;">الخيارات — كل خيار في سطر:</div><textarea data-qf="o" rows="' + Math.max(2, (q.o || []).length) + '" placeholder="الخيار الأول&#10;الخيار الثاني">' + acEsc((q.o || []).join("\n")) + "</textarea>" : "") +
+      '<div class="svb-row"><label style="display:inline-flex; gap:4px; align-items:center; font-size:13px; font-weight:700;"><input type="checkbox" data-qf="req"' + (q.req ? " checked" : "") + "> إجابة مطلوبة</label><span style=\"flex:1\"></span>" +
+      '<button type="button" class="svb-mini" data-qa="up"' + (i ? "" : " disabled") + '>⬆️</button><button type="button" class="svb-mini" data-qa="down">⬇️</button><button type="button" class="svb-mini" data-qa="dup">📄 تكرار</button><button type="button" class="svb-mini" data-qa="del" style="color:#b42318;">🗑️</button></div></div>';
+    const chips = (L, h) => L.length ? '<div style="font-weight:800; color:#174a59; margin:8px 0 4px;">' + h + ' <button type="button" class="svb-mini" data-svall="' + L[0].kind + '">تحديد الكل</button> <button type="button" class="svb-mini" data-svnone="' + L[0].kind + '">إلغاء الكل</button></div><div class="at-chips" style="display:flex; flex-wrap:wrap; gap:6px;">' + L.map(x => { const on = atUi.svSel.has(x.who), bad = !/^\d{10}$/.test(x.civil); return '<button type="button" class="export-btn" data-svp="' + acEsc(x.who) + '" style="width:auto; flex:none; padding:5px 10px;' + (on ? " background:#174a59; color:#fff;" : "") + (bad ? " opacity:.55;" : "") + '" title="' + (bad ? "لا يوجد سجل مدني" : "") + '">' + (on ? "✓ " : "") + acEsc(x.who) + (bad ? " ⚠️" : "") + "</button>"; }).join("") + "</div>" : "";
+    atM.innerHTML = '<div class="wem-box" style="max-width:720px;"><div class="wem-head"><div class="wem-top"><b>📊 الاستبيانات</b><button type="button" class="wem-x" data-at-close>✕</button></div></div><div class="wem-body">' + svModeBar() +
+      '<div class="rm-sec">➕ استبيان جديد</div>' +
+      '<label class="rm-num" style="display:block;">عنوان الاستبيان<input type="text" id="svTitle" maxlength="90" style="width:100%;" value="' + acEsc(D.title) + '" placeholder="مثال: استبيان رضا المعلمين عن البرامج التدريبية"></label>' +
+      '<label class="rm-num" style="display:block; margin-top:6px;">وصف أو تعليمات (اختياري)<textarea id="svDesc" rows="2" style="width:100%; box-sizing:border-box; font:inherit; padding:7px 9px; border:1.5px solid #c9d8d5; border-radius:9px;">' + acEsc(D.desc) + "</textarea></label>" +
+      '<label style="display:flex; gap:6px; align-items:center; margin:8px 0; font-weight:700;"><input type="checkbox" id="svAnon"' + (D.anon ? " checked" : "") + "> 🔒 استبيان سرّي (تظهر النتائج مجمّعة دون ربط الإجابات بالأسماء)</label>" +
+      '<div class="rm-sec">❓ الأسئلة (' + D.Q.length + ')</div><div id="svQs">' + D.Q.map(qEd).join("") + '</div><button type="button" class="export-btn" id="svAddQ" style="width:auto; flex:none;">➕ إضافة سؤال</button>' +
+      '<div class="rm-sec" style="margin-top:12px;">👥 المشمولون (' + P.filter(x => atUi.svSel.has(x.who)).length + ")</div>" + chips(P.filter(x => x.kind === "t"), "👨‍🏫 المعلمون") + chips(P.filter(x => x.kind === "a"), "🏢 الهيئة الإدارية") +
+      '<div class="rm-sec" style="margin-top:12px;">📤 طريقة الإرسال</div>' +
+      '<label class="sv-opt"><input type="radio" name="svSend" value="group"' + (D.send !== "each" ? " checked" : "") + "><span><b>رابط واحد للقروب</b> — ترسله في قروب واتساب، ولا يستطيع الرد إلا من اسمه ضمن المشمولين (يتحقق بالسجل المدني).</span></label>" +
+      '<label class="sv-opt"><input type="radio" name="svSend" value="each"' + (D.send === "each" ? " checked" : "") + "><span><b>رابط خاص لكل شخص</b> — يُرسل لكل واحد على جواله عبر واتساب.</span></label>" +
+      '<div class="vp-btns" style="margin-top:10px;"><button type="button" class="export-btn" id="svCreate" style="background:#174a59; color:#fff;">📊 إنشاء الاستبيان</button><button type="button" class="export-btn" id="svReset">🧹 تفريغ النموذج</button></div><div id="svMsg" style="font-weight:700; margin-top:6px;"></div>' +
+      '<div class="rm-sec" style="margin-top:14px;">📁 المحفوظ: الاستبيانات (' + arc.length + ")</div>" +
+      (arc.length ? arc.map(x => { const n = Object.keys(x.resp || {}).length, T = (x.recips || []).length; return '<button type="button" class="export-btn" data-svopen="' + x.id + '" style="display:flex; width:100%; justify-content:space-between; margin:5px 0; text-align:right;"><span>📊 ' + acEsc(x.title) + ' <small style="color:#667;">— ' + acEsc(atWhen(x.date)) + (x.send === "group" ? " — رابط القروب" : "") + (x.anon ? " — 🔒 سرّي" : "") + '</small></span><span class="rm-next" style="background:#e8f6ee; color:#146c3a;">' + n + " / " + T + "</span></button>"; }).join("") : '<div class="sched-hint">لا توجد استبيانات محفوظة بعد.</div>') +
+      "</div></div>";
+    svBindModes();
+    const D2 = () => svDraft();
+    document.getElementById("svTitle").oninput = e => { D2().title = e.target.value; svSaveSoon(); };
+    document.getElementById("svDesc").oninput = e => { D2().desc = e.target.value; svSaveSoon(); };
+    document.getElementById("svAnon").onchange = e => { D2().anon = e.target.checked; svSaveSoon(); };
+    atM.querySelectorAll('input[name="svSend"]').forEach(r => r.onchange = () => { D2().send = r.value; svSaveSoon(); });
+    const qs = document.getElementById("svQs");
+    qs.oninput = e => { const box = e.target.closest("[data-qi]"); if (!box) return; const q = D2().Q[+box.dataset.qi], k = e.target.dataset.qf; if (!q || !k) return;
+      if (k === "t") q.t = e.target.value; else if (k === "o") q.o = e.target.value.split("\n").map(x => x.trim()).filter((x, i, a) => x || i < a.length - 1); svSaveSoon(); };
+    qs.onchange = e => { const box = e.target.closest("[data-qi]"); if (!box) return; const q = D2().Q[+box.dataset.qi], k = e.target.dataset.qf; if (!q) return;
+      if (k === "k") { q.k = e.target.value; if (SV_OPT(q.k) && !(q.o || []).length) q.o = ["", ""]; svSaveSoon(); svRender(); } else if (k === "req") { q.req = e.target.checked; svSaveSoon(); } };
+    qs.onclick = e => { const b = e.target.closest("[data-qa]"); if (!b) return; const i = +b.closest("[data-qi]").dataset.qi, Q = D2().Q, a = b.dataset.qa;
+      if (a === "del") { if (Q.length === 1) { showToast("يجب أن يبقى سؤال واحد على الأقل"); return; } Q.splice(i, 1); }
+      else if (a === "dup") Q.splice(i + 1, 0, JSON.parse(JSON.stringify(Q[i])));
+      else if (a === "up" && i > 0) [Q[i - 1], Q[i]] = [Q[i], Q[i - 1]];
+      else if (a === "down" && i < Q.length - 1) [Q[i + 1], Q[i]] = [Q[i], Q[i + 1]];
+      saveData(); svRender(); };
+    document.getElementById("svAddQ").onclick = () => { D2().Q.push({ t: "", k: "radio", o: ["", ""], req: true }); saveData(); svRender(); setTimeout(() => { const L = atM.querySelectorAll('[data-qf="t"]'); if (L.length) L[L.length - 1].focus(); }, 50); };
+    atM.querySelectorAll("[data-svp]").forEach(b => b.onclick = () => { const w = b.dataset.svp; if (atUi.svSel.has(w)) atUi.svSel.delete(w); else atUi.svSel.add(w); svRender(); });
+    atM.querySelectorAll("[data-svall]").forEach(b => b.onclick = () => { P.filter(x => x.kind === b.dataset.svall).forEach(x => atUi.svSel.add(x.who)); svRender(); });
+    atM.querySelectorAll("[data-svnone]").forEach(b => b.onclick = () => { P.filter(x => x.kind === b.dataset.svnone).forEach(x => atUi.svSel.delete(x.who)); svRender(); });
+    document.getElementById("svReset").onclick = e => { const b = e.currentTarget; if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "⚠️ تأكيد التفريغ"; return; } data.svDraft = null; saveData(); svRender(); };
+    document.getElementById("svCreate").onclick = svCreate;
+    atM.querySelectorAll("[data-svopen]").forEach(b => b.onclick = () => { atUi.svCur = b.dataset.svopen; svRender(); });
+  }
+  async function svCreate() {
+    const D = svDraft(), msgEl = document.getElementById("svMsg"), err = t => { msgEl.style.color = "#b3261e"; msgEl.textContent = "⚠️ " + t; };
+    const title = (D.title || "").trim(); if (!title) return err("اكتب عنوان الاستبيان");
+    const Q = D.Q.map(q => ({ t: (q.t || "").trim(), k: q.k, o: SV_OPT(q.k) ? (q.o || []).map(x => x.trim()).filter(Boolean) : [], req: !!q.req }));
+    for (let i = 0; i < Q.length; i++) { if (!Q[i].t) return err("اكتب نص السؤال رقم " + (i + 1)); if (SV_OPT(Q[i].k) && Q[i].o.length < 2) return err("أضف خيارين على الأقل للسؤال رقم " + (i + 1)); }
+    if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) return err("إنشاء الاستبيان يحتاج الاتصال بالسحابة وتسجيل الدخول");
+    const P = svPeople().filter(x => atUi.svSel.has(x.who)), ok = P.filter(x => /^\d{10}$/.test(x.civil)), skip = P.filter(x => !ok.includes(x)).map(x => x.who);
+    if (!ok.length) return err("لا يوجد مشمول محدد له سجل مدني");
+    const btn = document.getElementById("svCreate"); btn.disabled = true; msgEl.style.color = "#174a59"; msgEl.textContent = "جارٍ إنشاء الاستبيان…";
+    const send = D.send === "each" ? "each" : "group", date = todayISODate(), whenTxt = atWhen(date);
+    const sv = { id: "sv" + Date.now().toString(36), title, desc: (D.desc || "").trim(), anon: !!D.anon, Q, send, date, createdAt: Date.now(), recips: [], hmap: {}, resp: {}, skipped: skip };
+    const doc = (hashes, body) => ({ title, body, dateText: whenTxt, hashes, createdAt: new Date().toISOString(), mode: "survey", survey: JSON.stringify(Q), anon: sv.anon });
+    try {
+      if (send === "group") {
+        const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6), H = {};
+        for (const x of ok) { const hh = await ackHash(x.civil, id); H[hh] = x.who; sv.hmap[id + "|" + hh] = x.who; msgEl.textContent = "جارٍ التجهيز… " + Object.keys(H).length + " / " + ok.length; }
+        await window.__fbdb.collection("notices").doc(id).set(doc(H, sv.desc));
+        sv.groupId = id; ok.forEach(x => sv.recips.push({ who: x.who, kind: x.kind, ackId: id }));
+      } else {
+        await Promise.all(ok.map(async x => { const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6), hh = await ackHash(x.civil, id);
+          await window.__fbdb.collection("notices").doc(id).set(doc({ [hh]: x.who }, "المكرم / " + x.full + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\n" + (sv.desc ? sv.desc + "\n\n" : "") + "نأمل التكرم بالإجابة عن الاستبيان التالي."));
+          sv.hmap[id + "|" + hh] = x.who; sv.recips.push({ who: x.who, kind: x.kind, ackId: id, sentAt: 0 }); }));
+        sv.recips.sort((a, b) => a.who.localeCompare(b.who, "ar"));
+      }
+      svList().push(sv); data.svDraft = null; saveData(); atUi.svCur = sv.id; atUi.svSel = null; svRender();
+      showToast("تم إنشاء الاستبيان" + (skip.length ? " — تُرك " + skip.length + " بلا سجل مدني" : ""));
+    } catch (e) { console.error(e); btn.disabled = false; err("تعذر إنشاء الاستبيان — تحقق من الاتصال"); }
+  }
+  const svUrl = id => ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "");
+  async function svSync(sv, quiet) {
+    if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { if (!quiet) showToast("تحديث الردود يحتاج الاتصال بالسحابة وتسجيل الدخول"); return; }
+    const ids = sv.send === "group" ? [sv.groupId] : [...new Set(sv.recips.map(r => r.ackId))];
+    try { for (const id of ids) { const snap = await window.__fbdb.collection("acks").where("noticeId", "==", id).get();
+        snap.forEach(d => { const a = d.data(), who = sv.hmap[id + "|" + a.h]; if (!who) return; let o = null; try { o = JSON.parse(a.reply || ""); } catch (e) {} if (!o || !o.sv) return;
+          sv.resp = sv.resp || {}; sv.resp[who] = { at: toIsoAny(a.at) || new Date().toISOString(), a: o.a || [] }; }); }
+      saveData(); if (!quiet) showToast("تم تحديث الردود");
+    } catch (e) { console.error(e); if (!quiet) showToast("تعذر قراءة الردود من السحابة"); }
+  }
+  function svStats(sv) {
+    const R = Object.entries(sv.resp || {}).sort((a, b) => String(a[1].at).localeCompare(String(b[1].at)));
+    return sv.Q.map((q, i) => { const V = R.map(([w, r]) => [w, (r.a || [])[i]]).filter(([, v]) => !(v == null || v === "" || (Array.isArray(v) && !v.length)));
+      if (q.k === "radio" || q.k === "select" || q.k === "yesno" || q.k === "check") { const O = q.k === "yesno" ? ["نعم", "لا"] : q.o, c = O.map(o => V.filter(([, v]) => Array.isArray(v) ? v.includes(o) : v === o).length); return { q, n: V.length, O, c }; }
+      if (q.k === "rate") { const c = [1, 2, 3, 4, 5].map(k => V.filter(([, v]) => Number(v) === k).length), sum = V.reduce((a, [, v]) => a + Number(v || 0), 0); return { q, n: V.length, O: ["1", "2", "3", "4", "5"], c, avg: V.length ? sum / V.length : 0 }; }
+      return { q, n: V.length, T: V }; });
+  }
+  const svName = (sv, w, i) => sv.anon ? "مشارك " + (i + 1) : tFull(w);
+  const svVal = v => Array.isArray(v) ? v.join("، ") : v == null ? "" : String(v);
+  function svSummaryHTML(sv, print) {
+    return svStats(sv).map((st, i) => {
+      const head = '<div style="font-weight:800; color:#10303a; font-size:15px; margin-bottom:6px;">' + (i + 1) + ". " + acEsc(st.q.t) + ' <small style="color:#667; font-weight:600;">— ' + st.n + " إجابة" + (st.avg != null && st.n ? " — المتوسط " + st.avg.toFixed(2) + " من 5" : "") + "</small></div>";
+      let body;
+      if (st.O) { const tot = st.q.k === "check" ? Math.max(1, st.n) : Math.max(1, st.c.reduce((a, b) => a + b, 0));
+        body = st.O.map((o, j) => { const pc = Math.round(st.c[j] / tot * 100); return '<div style="display:flex; justify-content:space-between; font-size:13.5px;"><span>' + acEsc(st.q.k === "rate" ? "★ " + o : o) + "</span><span><b>" + st.c[j] + "</b> (" + pc + "%)</span></div>" + '<div class="sv-bar"' + (print ? ' style="height:14px; background:#edf3f2 !important; border:1px solid #cfdcda; border-radius:5px; overflow:hidden; margin:2px 0 7px;"' : "") + '><i style="width:' + pc + "%;" + (print ? " display:block; height:100%; background:#2a6f7f !important;" : "") + '"></i></div>'; }).join(""); }
+      else body = st.T.length ? '<ol class="sv-txts">' + st.T.map(([w, v], k) => "<li>" + acEsc(svVal(v)) + (sv.anon ? "" : ' <small style="color:#667;">— ' + acEsc(w) + "</small>") + "</li>").join("") + "</ol>" : '<div style="color:#889; font-size:13px;">لا توجد إجابات</div>';
+      return '<div class="sv-sumq"' + (print ? ' style="break-inside:avoid; border:1px solid #9fb8bd; border-radius:8px; padding:8px 10px; margin:8px 0;"' : "") + ">" + head + body + "</div>"; }).join("");
+  }
+  function svRespTable(sv, print) {
+    const R = Object.entries(sv.resp || {}).sort((a, b) => String(a[1].at).localeCompare(String(b[1].at)));
+    const th = print ? 'style="border:1px solid #174a59; padding:5px 4px; background:#e9eef0 !important; color:#111 !important; font-size:12px;"' : "", td = print ? 'style="border:1px solid #174a59; padding:5px 4px; font-size:12px; text-align:center;"' : "";
+    if (!R.length) return '<div class="sched-hint">لم تصل أي ردود بعد.</div>';
+    return '<div class="hq-scroll"><table class="' + (print ? "" : "hq-tbl") + '" style="width:100%; border-collapse:collapse;"><thead><tr><th ' + th + '>م</th><th ' + th + ">" + (sv.anon ? "المشارك" : "الاسم") + "</th><th " + th + ">الوقت</th>" + sv.Q.map((q, i) => "<th " + th + ">" + (i + 1) + ". " + acEsc(q.t) + "</th>").join("") + "</tr></thead><tbody>" +
+      R.map(([w, r], i) => { const d = new Date(r.at); return "<tr><td " + td + ">" + (i + 1) + "</td><td " + (print ? td.replace("center", "right") : 'class="hq-name"') + ">" + acEsc(svName(sv, w, i)) + "</td><td " + td + ">" + (isNaN(d) ? "" : acEsc(rmFmt(d.getHours() * 60 + d.getMinutes()))) + "</td>" + sv.Q.map((q, j) => "<td " + td + (print ? "" : ' class="hq-txt" data-l="' + acEsc((j + 1) + ". " + q.t) + '"') + ">" + (acEsc(svVal((r.a || [])[j])) || "—") + "</td>").join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+  }
+  function svPages(sv) {
+    const n = Object.keys(sv.resp || {}).length, T = sv.recips.length;
+    const info = '<div style="text-align:center; font-size:13.5px; margin:-4px 0 8px;">عدد المشمولين: <b>' + T + "</b> — عدد المستجيبين: <b>" + n + "</b> — نسبة الاستجابة: <b>" + (T ? Math.round(n / T * 100) : 0) + "%</b>" + (sv.anon ? " — 🔒 استبيان سرّي" : "") + "</div>";
+    return wpGenericPage("نتائج استبيان: " + sv.title, info + svSummaryHTML(sv, true), sv.date) + (n ? wpGenericPage("ردود استبيان: " + sv.title, svRespTable(sv, true), sv.date) : "");
+  }
+  function svWa(sv, r) {
+    const url = svUrl(sv.send === "group" ? sv.groupId : r.ackId);
+    const txt = sv.send === "group" ? "السلام عليكم ورحمة الله وبركاته\n\n📊 استبيان: «" + sv.title + "»" + (sv.desc ? "\n" + sv.desc : "") + "\n\nنأمل من الزملاء المشمولين التكرم بالإجابة عبر الرابط (يتحقق بالسجل المدني):\n" + url + "\n\nشاكرين تعاونكم — إدارة مدرسة عطاء بن أبي رباح المتوسطة"
+      : "السلام عليكم ورحمة الله وبركاته\nالمكرم / " + tFull(r.who) + "\n\n📊 نأمل التكرم بالإجابة عن استبيان «" + sv.title + "» عبر الرابط الخاص بك:\n" + url + "\n\nشاكرين تعاونكم — إدارة المدرسة";
+    if (r) { r.sentAt = Date.now(); saveData(); }
+    const P = svPeople().find(x => r && x.who === r.who), phone = P && P.phone;
+    openExternalLink(phone ? "https://wa.me/" + nfWaPhone(phone) + "?text=" + encodeURIComponent(txt) : "https://wa.me/?text=" + encodeURIComponent(txt));
+  }
+  function svRenderOne(sv) {
+    const n = Object.keys(sv.resp || {}).length, T = sv.recips.length, tab = atUi.svTab || "sum";
+    const pend = sv.recips.filter(r => !(sv.resp || {})[r.who]);
+    atM.innerHTML = '<div class="wem-box" style="max-width:820px;"><div class="wem-head"><div class="wem-top"><b>📊 ' + acEsc(sv.title) + '</b><button type="button" class="wem-x" data-at-close>✕</button></div><div style="font-size:13px; color:#cfe3e6;">' + acEsc(atWhen(sv.date)) + (sv.anon ? " — 🔒 سرّي" : "") + (sv.send === "group" ? " — رابط واحد للقروب" : " — رابط لكل شخص") + "</div></div><div class='wem-body'>" +
+      '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"><span class="rm-next" style="background:#e8f6ee; color:#146c3a;">✅ أجاب: ' + n + '</span><span class="rm-next" style="background:#fff4e0; color:#8a5300;">⏳ لم يُجب: ' + (T - n) + '</span><span class="rm-next">📈 الاستجابة: ' + (T ? Math.round(n / T * 100) : 0) + "%</span></div>" +
+      '<div class="vp-btns">' + (sv.send === "group" ? '<button type="button" class="export-btn" id="svWaG" style="background:#1f8f4e; color:#fff;">📲 إرسال الرابط للقروب</button><button type="button" class="export-btn" id="svCopy">📋 نسخ الرابط</button>' : "") +
+      '<button type="button" class="export-btn" id="svSyncB">🔄 تحديث الردود</button><button type="button" class="export-btn" id="svPrint">🖨️ طباعة النتائج</button><button type="button" class="export-btn" id="svPdf">📄 PDF</button><button type="button" class="export-btn" id="svBack">↩️ الاستبيانات</button></div>' +
+      '<div style="display:flex; gap:6px; margin:12px 0 4px;"><button type="button" class="export-btn" data-svt="sum" style="' + (tab === "sum" ? "background:#174a59; color:#fff;" : "") + '">📊 الملخص</button><button type="button" class="export-btn" data-svt="resp" style="' + (tab === "resp" ? "background:#174a59; color:#fff;" : "") + '">📋 الردود (' + n + ')</button><button type="button" class="export-btn" data-svt="who" style="' + (tab === "who" ? "background:#174a59; color:#fff;" : "") + '">👥 المشمولون</button></div>' +
+      (tab === "sum" ? (n ? svSummaryHTML(sv) : '<div class="sched-hint">لم تصل أي ردود بعد — اضغط «🔄 تحديث الردود».</div>')
+        : tab === "resp" ? '<div class="hq-box"><div class="hq-cap">📋 ردود الاستبيان<span>' + acEsc(sv.title) + "</span></div>" + svRespTable(sv) + "</div>"
+        : '<div style="display:flex; flex-wrap:wrap; gap:6px;">' + sv.recips.map(r => { const did = !!(sv.resp || {})[r.who]; return '<span class="rm-next" style="' + (did ? "background:#e8f6ee; color:#146c3a;" : "") + '">' + (did ? "✅ " : "⏳ ") + acEsc(r.who) + (sv.send === "each" ? ' <button type="button" class="export-btn" data-svwa="' + acEsc(r.who) + '" style="padding:1px 6px; width:auto; flex:none;">' + (did ? "📲" : r.sentAt ? "🔁 إعادة" : "📲 إرسال") + "</button>" : "") + "</span>"; }).join("") + "</div>" +
+          (pend.length ? '<div style="font-size:13px; color:#8a5300; margin-top:8px;">لم يُجب بعد: ' + pend.map(r => acEsc(r.who)).join("، ") + "</div>" : "") +
+          (sv.skipped && sv.skipped.length ? '<div style="font-size:12px; color:#9a2f23; margin-top:6px;">لم يُشمل (لا يوجد سجل مدني): ' + sv.skipped.map(acEsc).join("، ") + "</div>" : "")) +
+      '<div class="vp-btns" style="margin-top:14px;"><button type="button" class="export-btn" id="svClone">📄 نسخ كاستبيان جديد</button><button type="button" class="export-btn" id="svDel" style="color:#b42318;">🗑️ حذف الاستبيان</button></div></div></div>';
+    document.getElementById("svBack").onclick = () => { atUi.svCur = null; svRender(); };
+    document.getElementById("svSyncB").onclick = () => svSync(sv).then(() => { if (!atM.hidden) svRender(); });
+    document.getElementById("svPrint").onclick = () => wpOpenDoc(wpShellDoc("نتائج " + sv.title, svPages(sv), { fitSafe: true }), "استبيان_" + sv.date);
+    document.getElementById("svPdf").onclick = () => erExport("pdf", "نتائج " + sv.title, svPages(sv), false);
+    atM.querySelectorAll("[data-svt]").forEach(b => b.onclick = () => { atUi.svTab = b.dataset.svt; svRender(); });
+    const g = document.getElementById("svWaG"); if (g) g.onclick = () => svWa(sv, null);
+    const cp = document.getElementById("svCopy"); if (cp) cp.onclick = () => { const u = svUrl(sv.groupId); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); };
+    atM.querySelectorAll("[data-svwa]").forEach(b => b.onclick = () => { const r = sv.recips.find(x => x.who === b.dataset.svwa); if (r) { svWa(sv, r); svRender(); } });
+    document.getElementById("svClone").onclick = () => { data.svDraft = { title: sv.title, desc: sv.desc, anon: sv.anon, send: sv.send, Q: JSON.parse(JSON.stringify(sv.Q)) }; atUi.svSel = new Set(sv.recips.map(r => r.who)); atUi.svCur = null; saveData(); svRender(); showToast("نُسخ الاستبيان إلى نموذج جديد — عدّل ثم أنشئه"); };
+    const del = document.getElementById("svDel"); del.onclick = () => { if (del.dataset.c !== "1") { del.dataset.c = "1"; del.textContent = "⚠️ اضغط مرة أخرى لتأكيد الحذف"; return; } data.surveys = svList().filter(x => x.id !== sv.id); saveData(); atUi.svCur = null; svRender(); showToast("🗑️ حُذف الاستبيان"); };
+    svBindModes();
+    if (!sv._synced) { sv._synced = 1; svSync(sv, true).then(() => { if (!atM.hidden && atUi.svCur === sv.id) svRender(); }); }
+  }
   /* ===== التحضير عبر رمز QR لكل معلم لكل يوم ===== */
   const hqUrl = l => ackBaseUrl() + "?ack=" + l.ackId + "&v=" + (window.APP_BUILD || "");
   function hqParse(l) { try { const o = JSON.parse(l.teacherReply || ""); if (o && o.hq) return { r: o.r || "", n: o.n || "" }; } catch (e) {} return { r: l.teacherReply || "", n: "" }; }
@@ -13149,9 +13415,11 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       '<div style="font-size:13px; color:#556;">' + acEsc(atWhen(s.date)) + (st ? " — بداية الدوام " + acEsc(rmFmt(rmHM(st))) : "") + '</div></div><div class="wem-body">' +
       '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"><span class="rm-next" style="background:#e8f6ee; color:#146c3a;">✅ سجّل: ' + R.length + '</span><span class="rm-next" style="background:#fff4e0; color:#8a5300;">⏳ لم يسجّل: ' + (L.length - R.length) + "</span></div>" +
       '<div class="vp-btns"><label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:13px;">عدد الرموز في الورقة<select id="hqPer" class="select-styled" style="width:auto; padding:5px 26px 5px 8px;">' + [1, 2, 4, 6, 8, 9, 12, 15, 16, 20, 24].map(n => '<option value="' + n + '"' + (n === hqPerOf(s) ? " selected" : "") + ">" + n + "</option>").join("") + '</select></label><button type="button" class="export-btn" id="hqCodes" style="background:#174a59; color:#fff;">🔳 طباعة رموز QR</button><button type="button" class="export-btn" id="atSync">🔄 تحديث الحضور</button><button type="button" class="export-btn" id="hqPrint">🖨️ طباعة الجدول</button><button type="button" class="export-btn" id="hqPdf">📄 PDF</button><button type="button" class="export-btn" id="atBack">↩️ الجلسات</button></div>' +
-      '<div class="rm-sec" style="margin-top:10px;">📋 ' + acEsc(s.title) + '</div><div class="tbl-wrap"><table class="ts-table" style="width:100%;"><thead><tr><th>م</th><th>اسم المعلم</th><th>وقت الحضور</th><th>التأخير (دقيقة)</th><th>السبب</th><th>الملاحظات</th></tr></thead><tbody>' +
-      (R.length ? R.map((x, i) => "<tr><td>" + (i + 1) + '</td><td style="text-align:right;">' + acEsc(tFull(x.l.who)) + "</td><td><b>" + acEsc(x.t) + "</b></td><td>" + (x.late == null ? "—" : x.late ? '<b style="color:#b42318;">' + x.late + "</b>" : "0") + '</td><td style="text-align:right;">' + acEsc(x.r) + '</td><td style="text-align:right;">' + acEsc(x.n) + "</td></tr>").join("") : '<tr><td colspan="6" style="color:#667;">لم يسجّل أحد بعد — اضغط «🔄 تحديث الحضور» بعد مسح المعلمين للرموز.</td></tr>') +
-      "</tbody></table></div>" +
+      '<div class="hq-box"><div class="hq-cap">📋 ' + acEsc(s.title) + '<span>' + acEsc(atWhen(s.date)) + "</span></div>" +
+      '<div class="hq-scroll"><table class="hq-tbl"><thead><tr><th style="width:42px;">م</th><th>اسم المعلم</th><th style="width:92px;">وقت الحضور</th><th style="width:84px;">التأخير</th><th>السبب</th><th>الملاحظات</th></tr></thead><tbody>' +
+      (R.length ? R.map((x, i) => '<tr><td class="hq-n">' + (i + 1) + '</td><td class="hq-name">' + acEsc(tFull(x.l.who)) + '</td><td data-l="وقت الحضور"><span class="hq-time">' + acEsc(x.t) + '</span></td><td data-l="التأخير">' + (x.late == null ? "—" : x.late ? '<span class="hq-late">' + x.late + " دقيقة</span>" : '<span class="hq-ok">في الوقت</span>') + '</td><td class="hq-txt" data-l="السبب">' + (acEsc(x.r) || "—") + '</td><td class="hq-txt" data-l="الملاحظات">' + (acEsc(x.n) || "—") + "</td></tr>").join("")
+        : '<tr><td colspan="6" class="hq-empty">لم يسجّل أحد بعد — اضغط «🔄 تحديث الحضور» بعد مسح المعلمين للرموز.</td></tr>') +
+      "</tbody></table></div>" + (R.length ? '<div class="hq-sum">عدد المسجّلين: <b>' + R.length + "</b> — المتأخرون: <b>" + R.filter(x => x.late).length + "</b>" + (R.some(x => x.late) ? " — مجموع التأخير: <b>" + R.reduce((a, x) => a + (x.late || 0), 0) + " دقيقة</b>" : "") + "</div>" : "") + "</div>" +
       '<div class="rm-sec" style="margin-top:12px;">🔳 رموز المعلمين (' + L.length + ")</div>" +
       '<div style="display:flex; flex-wrap:wrap; gap:6px;">' + L.map(l => '<span class="rm-next" style="' + (l.replyAt ? "background:#e8f6ee; color:#146c3a;" : "") + '">' + (l.replyAt ? "✅ " : "⏳ ") + acEsc(l.who) + ' <button type="button" class="export-btn" data-at-copy="' + l.ackId + '" title="نسخ الرابط" style="padding:1px 6px; width:auto; flex:none;">📋</button></span>').join("") + "</div>" +
       (s.skipped && s.skipped.length ? '<div style="font-size:12px; color:#9a2f23; margin-top:6px;">بلا رمز (لا يوجد سجل مدني): ' + s.skipped.map(acEsc).join("، ") + "</div>" : "") +
@@ -16986,7 +17254,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-23-08";
+window.APP_BUILD = "2026-12-24-01";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
