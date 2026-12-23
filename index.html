@@ -13022,32 +13022,40 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const atTime = iso => { try { const d = new Date(iso); return isNaN(d) ? "" : rmFmt(d.getHours() * 60 + d.getMinutes()); } catch (e) { return ""; } };
   document.getElementById("openAttend").addEventListener("click", () => atOpen());
   setTimeout(() => { if (atList().length) atCount(); }, 0);
+  // قائمة التواريخ: أيام الدراسة من أسبوعين قبل إلى شهر بعد مع اليوم والهجري
+  function atDateOpts(sel) {
+    const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), base = new Date(todayISODate() + "T12:00:00"), L = [];
+    for (let i = -14; i <= 30; i++) { const d = new Date(base); d.setDate(d.getDate() + i); const v = iso(d); if (dayNameFromDate(v)) L.push(v); }
+    if (sel && !L.includes(sel)) L.push(sel); L.sort();
+    return L.map(v => { const p = wpDateParts(v); return '<option value="' + v + '"' + (v === sel ? " selected" : "") + ">" + acEsc((p.dayName || "") + " " + v.split("-").reverse().join("/") + " م — " + p.hijri) + (v === todayISODate() ? " (اليوم)" : "") + "</option>"; }).join("");
+  }
   function atCount() { const el = document.getElementById("attendCount"); if (el) el.textContent = atList().length + " جلسة تحضير"; }
   function atOpen(id) { atUi.cur = id || null; atRender(); atM.hidden = false; document.body.classList.add("wem-on"); }
   function atRender() {
     const s = atList().find(x => x.id === atUi.cur);
-    if (s) return atRenderSession(s);
+    if (s) { atUi.qr = !!s.qr; return atRenderSession(s); }
     const teachers = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar"));
     if (!atUi.sel) atUi.sel = new Set(teachers);
     const civ = data.teacherCivil || {};
-    const arc = atList().slice().sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+    const arc = atList().filter(x => !!x.qr === !!atUi.qr).sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
     const qrM = !!atUi.qr;
     atM.innerHTML = '<div class="wem-box" style="max-width:640px;"><div class="wem-head"><div class="wem-top"><b>🧾 تحضير المعلمين</b><button type="button" class="wem-x" data-at-close>✕</button></div></div><div class="wem-body">' +
       '<div class="rm-sec">➕ جلسة تحضير جديدة</div>' +
       '<div style="display:flex; gap:6px; flex-wrap:wrap; margin:0 0 8px;"><button type="button" class="export-btn" id="atModeL" style="' + (!qrM ? "background:#174a59; color:#fff;" : "") + '">🔗 حضور عام (روابط واتساب)</button><button type="button" class="export-btn" id="atModeQ" style="' + (qrM ? "background:#174a59; color:#fff;" : "") + '">🔳 تحضير عبر رمز QR</button></div>' +
       (qrM ? '<div class="sched-hint" style="text-align:right; margin:0 0 8px;">🔳 لكل معلم رمز QR خاص به لهذا اليوم فقط. اطبع ورقة الرموز، فيمسح المعلم رمزه ويدخل سجله المدني ويكتب السبب والملاحظات، ثم يُضاف تلقائيًا إلى جدول «' + "المعلمون الذين لم يتمكنوا من التسجيل عبر تطبيق حضوري" + '» مرتبًا حسب وقت الحضور مع مقدار التأخير.</div>' : "") +
       '<label class="rm-num" style="display:block;">العنوان<input type="text" id="atTitle" maxlength="80" style="width:100%;" value="' + (qrM ? "المعلمون الذين لم يتمكنوا من التسجيل عبر تطبيق حضوري" : "حضور اجتماع") + '"></label>' +
-      '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:end;"><label class="rm-num">التاريخ<input type="date" id="atDate" value="' + todayISODate() + '"></label><label class="rm-num">الوقت (اختياري)<input type="time" id="atTimeIn"></label>' +
+      '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:end;"><label class="rm-num" style="flex:1 1 260px;">التاريخ<select id="atDate" class="select-styled" style="width:100%;">' + atDateOpts(atUi.date || todayISODate()) + '</select></label><label class="rm-num">الوقت (اختياري)<input type="time" id="atTimeIn"></label>' +
       '<label style="display:flex; gap:6px; align-items:center; font-weight:700;"><input type="checkbox" id="atSig"' + (qrM ? "" : " checked") + '> طلب التوقيع</label></div>' +
       '<div id="atWhenTxt" style="font-size:13px; color:#174a59; font-weight:700; margin:4px 0;">' + acEsc(atWhen(todayISODate())) + '</div>' +
       '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;"><b>المعلمون (' + atUi.sel.size + ' / ' + teachers.length + ')</b><span><button type="button" class="export-btn" id="atAll">تحديد الكل</button> <button type="button" class="export-btn" id="atNone">إلغاء الكل</button></span></div>' +
       '<div class="roster-chips" id="atChips" style="max-height:220px; overflow:auto; margin-top:6px;">' + teachers.map(t => '<button type="button" class="chip' + (atUi.sel.has(t) ? " on" : "") + '" data-at-t="' + acEsc(t) + '" style="' + (atUi.sel.has(t) ? "background:#174a59; color:#fff;" : "") + '">' + acEsc(t) + (/^\d{10}$/.test(civ[t] || "") ? "" : " ⚠️") + "</button>").join("") + "</div>" +
       '<div style="font-size:12px; color:#667; margin-top:4px;">⚠️ = لا يوجد سجل مدني محفوظ للمعلم، فلا يمكن إنشاء رابط له.</div>' +
       '<div class="vp-btns" style="margin-top:8px;"><button type="button" class="export-btn" id="atCreate" style="background:#174a59; color:#fff;">' + (qrM ? "🔳 إنشاء رموز QR" : "🔗 إنشاء روابط التحضير") + '</button></div><div id="atMsg" style="font-size:13px; margin-top:4px;"></div>' +
-      '<div class="rm-sec" style="margin-top:14px;">📁 جلسات التحضير السابقة</div>' +
-      (arc.length ? arc.map(x => { const L = x.links || [], n = L.filter(l => l.replyAt).length; return '<button type="button" class="as-item" data-at-open="' + x.id + '" style="display:block; width:100%; text-align:right; cursor:pointer;"><b>' + acEsc(x.title) + '</b><div class="as-meta">' + acEsc(atWhen(x.date)) + (x.time ? " — " + acEsc(rmFmt(rmHM(x.time))) : "") + ' — الحضور: <b style="color:#146c3a;">' + n + "</b> / " + L.length + "</div></button>"; }).join("") : '<div class="empty-state">لا توجد جلسات بعد</div>') +
+      '<div class="rm-sec" style="margin-top:14px;">' + (atUi.qr ? "📁 المحفوظ: جلسات التحضير عبر QR" : "📁 المحفوظ: جلسات تحضير الاجتماعات") + " (" + arc.length + ")</div>" +
+      (arc.length ? arc.map(x => { const L = x.links || [], n = L.filter(l => l.replyAt).length; return '<button type="button" class="as-item" data-at-open="' + x.id + '" style="display:block; width:100%; text-align:right; cursor:pointer;"><b>' + acEsc(x.title) + '</b><div class="as-meta">' + acEsc(atWhen(x.date)) + (x.time ? " — " + acEsc(rmFmt(rmHM(x.time))) : "") + ' — الحضور: <b style="color:#146c3a;">' + n + "</b> / " + L.length + "</div></button>"; }).join("") : '<div class="empty-state">لا توجد جلسات محفوظة في هذا القسم بعد</div>') +
       "</div></div>";
-    const dt = document.getElementById("atDate"); dt.onchange = () => { document.getElementById("atWhenTxt").textContent = atWhen(dt.value); };
+    const dt = document.getElementById("atDate"); dt.onchange = () => { atUi.date = dt.value; document.getElementById("atWhenTxt").textContent = atWhen(dt.value); };
+    document.getElementById("atWhenTxt").textContent = atWhen(dt.value);
     document.getElementById("atModeL").onclick = () => { atUi.qr = false; atRender(); };
     document.getElementById("atModeQ").onclick = () => { atUi.qr = true; atRender(); };
     if (qrM) document.getElementById("atTimeIn").closest("label").style.display = "none";
@@ -16978,7 +16986,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-23-06";
+window.APP_BUILD = "2026-12-23-08";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
