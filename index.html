@@ -13195,6 +13195,36 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       showToast("تم إنشاء " + ok.length + " رابط" + (skip.length ? " — تُرك " + skip.length + " بلا سجل مدني" : ""));
     } catch (e) { console.error(e); btn.disabled = false; err("تعذر إنشاء الروابط — تحقق من الاتصال"); if (s.links.length) { atList().push(s); saveData(); } }
   }
+  // إضافة معلم متأخر إلى جلسة قائمة وإنشاء رابطه
+  function atAddBox(s) {
+    const have = new Set((s.links || []).map(l => l.who)), civ = data.teacherCivil || {};
+    const L = data.teachers.filter(t => !have.has(t)).sort((a, b) => a.localeCompare(b, "ar"));
+    return '<div style="border:1.5px dashed #9fc3cc; background:#f3f9fa; border-radius:12px; padding:10px; margin-top:12px;"><div style="font-weight:800; color:#174a59; margin-bottom:6px;">➕ إضافة معلم إلى الجلسة</div>' +
+      (L.length ? '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><select id="atAddSel" class="select-styled" style="flex:1 1 200px; width:auto;"><option value="">— اختر المعلم —</option>' + L.map(t => '<option value="' + acEsc(t) + '"' + (/^\d{10}$/.test(civ[t] || "") ? "" : " disabled") + ">" + acEsc(t) + (/^\d{10}$/.test(civ[t] || "") ? "" : " (لا يوجد سجل مدني)") + "</option>").join("") + '</select><button type="button" class="export-btn" id="atAddGo" style="width:auto; flex:none; background:#174a59; color:#fff;">' + (s.qr ? "🔳 إضافة وطباعة رمزه" : "➕ إضافة وإرسال الرابط") + '</button></div><div id="atAddMsg" style="font-size:13px; font-weight:700; margin-top:4px;"></div>'
+        : '<div style="font-size:13px; color:#667;">جميع المعلمين مضافون إلى هذه الجلسة.</div>') + "</div>";
+  }
+  function atAddBind(s) {
+    const go = document.getElementById("atAddGo"); if (!go) return;
+    go.onclick = async () => {
+      const t = document.getElementById("atAddSel").value, m = document.getElementById("atAddMsg"), err = x => { m.style.color = "#b3261e"; m.textContent = "⚠️ " + x; };
+      if (!t) return err("اختر المعلم أولاً");
+      const civil = (data.teacherCivil || {})[t] || ""; if (!/^\d{10}$/.test(civil)) return err("لا يوجد سجل مدني لهذا المعلم");
+      if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) return err("الإضافة تحتاج الاتصال بالسحابة وتسجيل الدخول");
+      go.disabled = true; m.style.color = "#174a59"; m.textContent = "جارٍ إنشاء الرابط…";
+      try {
+        const whenTxt = atWhen(s.date) + (s.time ? " — الساعة " + rmFmt(rmHM(s.time)) : "");
+        const id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6), hh = await ackHash(civil, id);
+        await window.__fbdb.collection("notices").doc(id).set(Object.assign({ title: s.title, body: "المكرم المعلم / " + tFull(t) + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nنأمل تسجيل حضورك في: " + s.title + "\n" + whenTxt, dateText: whenTxt, hashes: { [hh]: t }, createdAt: new Date().toISOString(), mode: "sign", attend: true, needSig: !!s.needSig, sigOnly: true },
+          s.qr ? { body: "المكرم المعلم / " + tFull(t) + " وفقه الله\nالسلام عليكم ورحمة الله وبركاته\n\nتسجيل الحضور\n" + whenTxt, askLabel: "📝 سبب عدم التسجيل عبر تطبيق حضوري", askPh: "اكتب السبب هنا…", askMsg: "اكتب السبب أولاً", note2Label: "🗒️ الملاحظات" } : {}));
+        if (!Array.isArray(data.notices)) data.notices = [];
+        data.notices.unshift({ id, title: s.title, date: todayISODate(), createdAt: Date.now(), recipients: { [t]: hh }, acks: {}, single: true, src: "attend" });
+        const l = { id: "al" + id, kind: "t", who: t, ackId: id, ackIds: [id], createdAt: Date.now(), sentAt: 0, late: true };
+        s.links.push(l); s.links.sort((a, b) => a.who.localeCompare(b.who, "ar")); if (s.skipped) s.skipped = s.skipped.filter(x => x !== t);
+        saveData(); atRender(); showToast("أُضيف " + t + " إلى الجلسة");
+        if (s.qr) hqCodesPrint(Object.assign({}, s, { links: [l] })); else atWa(s, l);
+      } catch (e) { console.error(e); go.disabled = false; err("تعذر إنشاء الرابط — تحقق من الاتصال"); }
+    };
+  }
   function atWa(s, l) {
     const phone = (data.teacherPhones || {})[l.who];
     const url = ackBaseUrl() + "?ack=" + l.ackId + "&v=" + (window.APP_BUILD || "");
@@ -13215,7 +13245,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       L.map((l, i) => '<tr><td>' + (i + 1) + '</td><td style="text-align:right;">' + acEsc(l.who) + '</td><td>' + (l.replyAt ? '<b style="color:#146c3a;">✅ ' + acEsc(atTime(l.replyAt)) + "</b>" : '<span style="color:#8a5300;">⏳</span>') + "</td><td>" + sig(l) + '</td><td style="white-space:nowrap;"><button type="button" class="export-btn" data-at-wa="' + l.ackId + '" title="إرسال عبر واتساب">' + (l.sentAt ? "↻ 📤" : "📤") + '</button> <button type="button" class="export-btn" data-at-copy="' + l.ackId + '" title="نسخ الرابط">📋</button></td></tr>').join("") +
       "</tbody></table></div>" +
       (s.skipped && s.skipped.length ? '<div style="font-size:12px; color:#9a2f23; margin-top:6px;">بلا رابط (لا يوجد سجل مدني): ' + s.skipped.map(acEsc).join("، ") + "</div>" : "") +
-      '<div class="vp-btns" style="margin-top:12px;"><button type="button" class="export-btn" id="atDel" style="color:#b42318;">🗑️ حذف الجلسة</button></div></div></div>';
+      atAddBox(s) + '<div class="vp-btns" style="margin-top:12px;"><button type="button" class="export-btn" id="atDel" style="color:#b42318;">🗑️ حذف الجلسة</button></div></div></div>';
+    atAddBind(s);
     document.getElementById("atBack").onclick = () => { atUi.cur = null; atRender(); };
     document.getElementById("atSync").onclick = () => Promise.resolve(linkSyncAll(false)).then(() => { if (!atM.hidden) atRender(); showToast("تم تحديث الحضور"); });
     document.getElementById("atPrint").onclick = () => atPrint(s);
@@ -13423,7 +13454,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       '<div class="rm-sec" style="margin-top:12px;">🔳 رموز المعلمين (' + L.length + ")</div>" +
       '<div style="display:flex; flex-wrap:wrap; gap:6px;">' + L.map(l => '<span class="rm-next" style="' + (l.replyAt ? "background:#e8f6ee; color:#146c3a;" : "") + '">' + (l.replyAt ? "✅ " : "⏳ ") + acEsc(l.who) + ' <button type="button" class="export-btn" data-at-copy="' + l.ackId + '" title="نسخ الرابط" style="padding:1px 6px; width:auto; flex:none;">📋</button></span>').join("") + "</div>" +
       (s.skipped && s.skipped.length ? '<div style="font-size:12px; color:#9a2f23; margin-top:6px;">بلا رمز (لا يوجد سجل مدني): ' + s.skipped.map(acEsc).join("، ") + "</div>" : "") +
-      '<div class="vp-btns" style="margin-top:12px;"><button type="button" class="export-btn" id="atDel" style="color:#b42318;">🗑️ حذف الجلسة</button></div></div></div>';
+      atAddBox(s) + '<div class="vp-btns" style="margin-top:12px;"><button type="button" class="export-btn" id="atDel" style="color:#b42318;">🗑️ حذف الجلسة</button></div></div></div>';
+    atAddBind(s);
     document.getElementById("atBack").onclick = () => { atUi.cur = null; atRender(); };
     document.getElementById("atSync").onclick = () => Promise.resolve(linkSyncAll(false)).then(() => { if (!atM.hidden) atRender(); showToast("تم تحديث الحضور"); });
     document.getElementById("hqPer").onchange = e => { s.qrPer = Number(e.target.value) || 12; data.hqPer = s.qrPer; saveData(); };
@@ -17254,7 +17286,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-24-01";
+window.APP_BUILD = "2026-12-24-02";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
