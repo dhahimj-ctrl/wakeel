@@ -3118,6 +3118,12 @@
         <select id="subThirdInput" class="select-styled"></select>
       </div>
       <button class="ts-save" id="saveSubDesignation">حفظ</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button type="button" class="export-btn" id="sdImportBtn" style="flex:1 1 150px; background:#174a59; color:#fff;">📥 استيراد من Excel</button>
+        <button type="button" class="export-btn" id="sdTplBtn" style="flex:1 1 150px;">📄 تحميل نموذج Excel</button>
+        <input type="file" id="sdImportFile" accept=".xlsx,.xls,.csv" hidden>
+      </div>
+      <div class="sched-hint" style="margin-top:6px; text-align:right;">يقبل الملف بأحد شكلين: أعمدة (اليوم، الحصة، المنتظر الأول، الثاني، الثالث)، أو جدول أسبوعي: الأيام في الصفوف والحصص في الأعمدة، وفي كل خانة أسماء المنتظرين بالترتيب.</div>
     </div>
 
     <div class="sched-form">
@@ -16816,6 +16822,94 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("closeSubDesignation").addEventListener("click", waitHubOpen);
   document.getElementById("subDesignDayInput").addEventListener("change", fillSubDesignationSelectsForSlot);
   document.getElementById("subDesignPeriodInput").addEventListener("change", fillSubDesignationSelectsForSlot);
+
+  /* ===== 📥 استيراد تعيين المنتظرين من Excel ===== */
+  const sdNorm = t => String(t == null ? "" : t).replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+  const SD_ORD = ["اول", "ثاني", "ثالث", "رابع", "خامس", "سادس", "سابع"];
+  function sdDay(v) { const n = sdNorm(v).replace(/^يوم /, ""); if (!n) return ""; return DAYS.find(d => { const x = sdNorm(d); return n === x || n.includes(x) || (x === "الاثنين" && /الاثنين|اثنين/.test(n)); }) || ""; }
+  function sdPeriod(v) {
+    if (typeof v === "number" && v >= 1 && v <= PERIODS.length) return Math.round(v);
+    const n = sdNorm(v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)); if (!n) return 0;
+    const m = n.match(/^(?:الحصه\s*)?(\d)$/) || n.match(/الحصه\s*(\d)/) || (/^\d$/.test(n) ? [0, n] : null); if (m) { const k = +m[1]; return k >= 1 && k <= PERIODS.length ? k : 0; }
+    const i = SD_ORD.findIndex(o => n.includes(o)); return i >= 0 && i < PERIODS.length && (/حص/.test(n) || n.length <= 8) ? i + 1 : 0;
+  }
+  function sdMatchName(raw) {
+    const v = String(raw == null ? "" : raw).trim(); if (!v || v === "-" || v === "—") return { name: "", raw: "" };
+    if (data.teachers.includes(v)) return { name: v, raw: v };
+    const n = sdNorm(v), T = data.teachers;
+    let h = T.filter(t => sdNorm(t) === n || sdNorm(tFull(t)) === n); if (h.length === 1) return { name: h[0], raw: v };
+    h = T.filter(t => sdNorm(tFull(t)).startsWith(n) || n.startsWith(sdNorm(t)) || sdNorm(tFull(t)).includes(n)); if (h.length === 1) return { name: h[0], raw: v };
+    return { name: "", raw: v, bad: true };
+  }
+  const sdSplit = c => String(c == null ? "" : c).split(/\r?\n|،|,|\/|؛|;|\s-\s|\s\d\s?[-.)]\s?|^\d[-.)]\s?/).map(x => x.replace(/^\s*\(?\d+\)?[-.)]?\s*/, "").trim()).filter(Boolean);
+  function sdParse(rows) {
+    rows = rows.map(r => (r || []).map(c => (c == null ? "" : c)));
+    const out = {}, put = (d, p, names) => { if (!d || !p) return; const k = d + "|" + p; out[k] = names.slice(0, 3); };
+    // الشكل الأول: أعمدة (اليوم، الحصة، المنتظرون)
+    for (let hr = 0; hr < Math.min(rows.length, 15); hr++) {
+      const H = rows[hr].map(sdNorm), dc = H.findIndex(h => /^اليوم/.test(h) || h === "يوم"), pc = H.findIndex(h => /الحصه|^حصه/.test(h));
+      if (dc < 0 || pc < 0) continue;
+      let wc = H.map((h, i) => [h, i]).filter(([h, i]) => i !== dc && i !== pc && /منتظر|انتظار|بديل|احتياط/.test(h));
+      if (!wc.length) wc = H.map((h, i) => [h, i]).filter(([h, i]) => i !== dc && i !== pc && i > Math.max(dc, pc)).slice(0, 3);
+      const rank = h => { const i = SD_ORD.findIndex(o => h.includes(o)); if (i >= 0) return i; const m = h.match(/\d/); return m ? +m[0] - 1 : 9; };
+      wc.sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]);
+      let lastDay = "";
+      for (let r = hr + 1; r < rows.length; r++) { const R = rows[r]; const d = sdDay(R[dc]) || (String(R[dc]).trim() ? "" : lastDay); if (sdDay(R[dc])) lastDay = d; const p = sdPeriod(R[pc]); if (!d || !p) continue;
+        let names = wc.map(([, i]) => R[i]); if (wc.length === 1) names = sdSplit(R[wc[0][1]]); put(d, p, names.map(x => String(x).trim())); }
+      if (Object.keys(out).length) return { out, shape: "أعمدة (اليوم، الحصة، المنتظرون)" };
+    }
+    // الشكل الثاني: جدول أسبوعي (أيام في الصفوف أو في الأعمدة)
+    for (let hr = 0; hr < Math.min(rows.length, 15); hr++) {
+      const R = rows[hr], pcols = R.map((c, i) => [sdPeriod(c), i]).filter(([p]) => p), dcols = R.map((c, i) => [sdDay(c), i]).filter(([d]) => d);
+      if (pcols.length >= 3) { for (let r = hr + 1; r < rows.length; r++) { const dc = rows[r].findIndex(c => sdDay(c)); if (dc < 0) continue; const d = sdDay(rows[r][dc]); pcols.forEach(([p, i]) => { const L = sdSplit(rows[r][i]); if (L.length) put(d, p, L); }); }
+        if (Object.keys(out).length) return { out, shape: "جدول أسبوعي (الأيام في الصفوف)" }; }
+      if (dcols.length >= 3) { for (let r = hr + 1; r < rows.length; r++) { const pc = rows[r].findIndex((c, i) => i < (dcols[0][1] || 1) + 1 && sdPeriod(c)); const p = pc >= 0 ? sdPeriod(rows[r][pc]) : 0; if (!p) continue; dcols.forEach(([d, i]) => { const L = sdSplit(rows[r][i]); if (L.length) put(d, p, L); }); }
+        if (Object.keys(out).length) return { out, shape: "جدول أسبوعي (الأيام في الأعمدة)" }; }
+    }
+    return { out, shape: "" };
+  }
+  const sdM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "sdModal"; m.hidden = true; document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-sd-close]")) { m.hidden = true; document.body.classList.remove("wem-on"); } }); return m; })();
+  function sdPreview(res, fname) {
+    const keys = Object.keys(res.out), bad = new Set(), busyW = [];
+    const M = {}; keys.forEach(k => { const [d, p] = k.split("|"), busy = getTeachersBusyAt(d, +p); M[k] = res.out[k].map(sdMatchName).map(x => { if (x.bad) bad.add(x.raw); if (x.name && busy.includes(x.name)) busyW.push(x.name + " (" + d + " — الحصة " + PERIODS[+p - 1] + ")"); return x; }); });
+    const cell = L => L.length ? L.map((x, i) => '<div style="white-space:nowrap; font-size:12.5px;' + (x.bad ? " color:#b42318; text-decoration:line-through;" : "") + '">' + (i + 1) + ") " + acEsc(x.name || x.raw || "—") + "</div>").join("") : '<span style="color:#aab;">—</span>';
+    const grid = '<div class="hq-scroll"><table class="ts-table" style="width:100%; min-width:560px;"><thead><tr><th>اليوم</th>' + PERIODS.map(p => "<th>" + p + "</th>").join("") + "</tr></thead><tbody>" +
+      DAYS.map(d => "<tr><th>" + d + "</th>" + PERIODS.map((_, i) => "<td style=\"vertical-align:top; text-align:right;\">" + cell(M[d + "|" + (i + 1)] || []) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+    sdM.innerHTML = '<div class="wem-box" style="max-width:860px;"><div class="wem-head"><div class="wem-top"><b>📥 معاينة استيراد المنتظرين</b><button type="button" class="wem-x" data-sd-close>✕</button></div><div style="font-size:13px; color:#cfe3e6;">' + acEsc(fname) + " — " + acEsc(res.shape) + "</div></div><div class=\"wem-body\">" +
+      (keys.length ? '<div class="sched-hint" style="text-align:right;">وُجد <b>' + keys.length + "</b> حصة في الملف. راجع الجدول ثم اعتمد الاستيراد.</div>" + grid : '<div class="sched-hint" style="color:#b42318;">⚠️ لم أتمكن من قراءة الانتظارات من هذا الملف. استخدم «تحميل نموذج Excel» أو أرسل الملف ليُضبط الاستيراد على شكله.</div>') +
+      (bad.size ? '<div style="background:#fdecea; color:#b42318; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13.5px;"><b>أسماء غير موجودة في المنصة (ستُترك فارغة):</b> ' + [...bad].map(acEsc).join("، ") + "</div>" : "") +
+      (busyW.length ? '<div style="background:#fff4e0; color:#8a5300; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13.5px;"><b>تنبيه — منتظر لديه حصة في نفس الوقت:</b> ' + busyW.map(acEsc).join("، ") + "</div>" : "") +
+      (keys.length ? '<div style="margin-top:10px;"><label class="sv-opt"><input type="radio" name="sdMode" value="merge" checked><span><b>تحديث الحصص الموجودة في الملف فقط</b> — يبقى باقي التعيين كما هو.</span></label><label class="sv-opt"><input type="radio" name="sdMode" value="replace"><span><b>استبدال التعيين كله</b> — تُمسح الحصص غير الموجودة في الملف.</span></label></div>' +
+        '<div class="vp-btns" style="margin-top:10px;"><button type="button" class="export-btn" id="sdApply" style="background:#174a59; color:#fff;">✅ اعتماد الاستيراد</button><button type="button" class="export-btn" data-sd-close>إلغاء</button></div>' : "") + "</div></div>";
+    sdM.hidden = false; document.body.classList.add("wem-on");
+    const ap = document.getElementById("sdApply"); if (ap) ap.onclick = () => {
+      const mode = (sdM.querySelector('input[name="sdMode"]:checked') || {}).value;
+      if (mode === "replace") data.substituteDesignation = {};
+      let n = 0; keys.forEach(k => { const [d, p] = k.split("|"), L = M[k].map(x => x.name || ""); data.substituteDesignation[designationKey(d, +p)] = { first: L[0] || "", second: L[1] || "", third: L[2] || "" }; n++; });
+      saveData(); sdM.hidden = true; document.body.classList.remove("wem-on");
+      try { fillSubDesignationSelectsForSlot(); fillCoverageSubSelect(); } catch (e) {}
+      showToast("✅ تم استيراد المنتظرين لـ " + n + " حصة" + (bad.size ? " — " + bad.size + " اسم غير معروف تُرك فارغًا" : ""));
+    };
+  }
+  document.getElementById("sdImportBtn").addEventListener("click", () => { if (typeof XLSX === "undefined") { showToast("مكتبة Excel لم تُحمَّل — تحقق من الإنترنت"); return; } document.getElementById("sdImportFile").click(); });
+  document.getElementById("sdImportFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try { const wb = XLSX.read(new Uint8Array(rd.result), { type: "array" }); let best = { out: {}, shape: "" };
+        wb.SheetNames.forEach(n => { const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "", raw: true }); const r = sdParse(rows); if (Object.keys(r.out).length > Object.keys(best.out).length) best = r; });
+        sdPreview(best, f.name); } catch (err) { console.error(err); showToast("تعذر قراءة الملف — تأكد أنه ملف Excel"); } };
+    rd.readAsArrayBuffer(f);
+  });
+  document.getElementById("sdTplBtn").addEventListener("click", () => {
+    if (typeof XLSX === "undefined") { showToast("مكتبة Excel لم تُحمَّل — تحقق من الإنترنت"); return; }
+    const A = [["اليوم", "الحصة", "المنتظر الأول", "المنتظر الثاني", "المنتظر الثالث"]];
+    DAYS.forEach(d => PERIODS.forEach((_, i) => { const g = getDesignation(d, i + 1); A.push([d, i + 1, g.first || "", g.second || "", g.third || ""]); }));
+    const ws = XLSX.utils.aoa_to_sheet(A); ws["!cols"] = [{ wch: 12 }, { wch: 8 }, { wch: 24 }, { wch: 24 }, { wch: 24 }]; ws["!views"] = [{ RTL: true }];
+    const T = [["أسماء المعلمين كما في المنصة"]].concat(data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => [t])); const ws2 = XLSX.utils.aoa_to_sheet(T); ws2["!cols"] = [{ wch: 30 }];
+    const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, "المنتظرون"); XLSX.utils.book_append_sheet(wb, ws2, "المعلمون");
+    XLSX.writeFile(wb, "نموذج_تعيين_المنتظرين.xlsx");
+  });
   document.getElementById("saveSubDesignation").addEventListener("click", () => {
     const day = document.getElementById("subDesignDayInput").value;
     const period = parseInt(document.getElementById("subDesignPeriodInput").value, 10);
@@ -17360,7 +17454,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-26-03";
+window.APP_BUILD = "2026-12-26-04";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
