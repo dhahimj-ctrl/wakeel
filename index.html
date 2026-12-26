@@ -13445,9 +13445,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
   function svRespTable(sv, print) {
     const R = Object.entries(sv.resp || {}).sort((a, b) => String(a[1].at).localeCompare(String(b[1].at)));
-    const th = print ? 'style="border:1px solid #174a59; padding:5px 4px; background:#e9eef0 !important; color:#111 !important; font-size:12px;"' : "", td = print ? 'style="border:1px solid #174a59; padding:5px 4px; font-size:12px; text-align:center;"' : "";
+    const th = print ? 'style="border:1px solid #174a59; padding:4px 3px; background:#e9eef0 !important; color:#111 !important; font-size:' + (sv.Q.length > 5 ? 10.5 : 11.5) + 'px; line-height:1.35; word-break:break-word;"' : "", td = print ? 'style="border:1px solid #174a59; padding:4px 3px; font-size:' + (sv.Q.length > 5 ? 10.5 : 11.5) + 'px; line-height:1.4; text-align:center; word-break:break-word; vertical-align:top;"' : "";
     if (!R.length) return '<div class="sched-hint">لم تصل أي ردود بعد.</div>';
-    return '<div class="hq-scroll"><table class="' + (print ? "" : "hq-tbl") + '" style="width:100%; border-collapse:collapse;"><thead><tr><th ' + th + '>م</th><th ' + th + ">" + (sv.anon ? "المشارك" : "الاسم") + "</th><th " + th + ">الوقت</th>" + sv.Q.map((q, i) => "<th " + th + ">" + (i + 1) + ". " + acEsc(q.t) + "</th>").join("") + "</tr></thead><tbody>" +
+    return (print ? "<style>.svp thead{display:table-header-group}.svp tr{break-inside:avoid;page-break-inside:avoid}</style>" : "") + '<div class="hq-scroll"><table class="' + (print ? "svp" : "hq-tbl") + '" style="width:100%; border-collapse:collapse; table-layout:' + (print ? "fixed" : "auto") + ';"><thead><tr><th ' + (print ? th.replace('style="', 'style="width:22px; ') : th) + '>م</th><th ' + (print ? th.replace('style="', 'style="width:' + (sv.Q.length > 5 ? 17 : 20) + '%; ') : th) + ">" + (sv.anon ? "المشارك" : "الاسم") + "</th><th " + (print ? th.replace('style="', 'style="width:54px; ') : th) + ">الوقت</th>" + sv.Q.map((q, i) => "<th " + th + ">" + (i + 1) + ". " + acEsc(q.t) + "</th>").join("") + "</tr></thead><tbody>" +
       R.map(([w, r], i) => { const d = new Date(r.at); return "<tr><td " + td + ">" + (i + 1) + "</td><td " + (print ? td.replace("center", "right") : 'class="hq-name"') + ">" + acEsc(svName(sv, w, i)) + "</td><td " + td + ">" + (isNaN(d) ? "" : acEsc(rmFmt(d.getHours() * 60 + d.getMinutes()))) + "</td>" + sv.Q.map((q, j) => "<td " + td + (print ? "" : ' class="hq-txt" data-l="' + acEsc((j + 1) + ". " + q.t) + '"') + ">" + (acEsc(svVal((r.a || [])[j])) || "—") + "</td>").join("") + "</tr>"; }).join("") + "</tbody></table></div>";
   }
   function svPages(sv) {
@@ -13483,12 +13483,11 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       '<div class="vp-btns" style="margin-top:14px;"><button type="button" class="export-btn" id="svEdit" style="background:#8a5300; color:#fff;">✏️ تعديل الاستبيان</button><button type="button" class="export-btn" id="svClone">📄 نسخ وإرسال كاستبيان جديد</button><button type="button" class="export-btn" id="svDel" style="color:#b42318;">🗑️ حذف الاستبيان</button></div></div></div>';
     document.getElementById("svBack").onclick = () => { atUi.svCur = null; svRender(); };
     document.getElementById("svSyncB").onclick = () => svSync(sv).then(() => { if (!atM.hidden) svRender(); });
-    document.getElementById("svPrint").onclick = () => wpOpenDoc(wpShellDoc("نتائج " + sv.title, svPages(sv), { fitSafe: true }), "استبيان_" + sv.date);
+    document.getElementById("svPrint").onclick = () => wpOpenDoc(wpShellDoc("نتائج " + sv.title, svPages(sv), {}), "استبيان_" + sv.date);
     document.getElementById("svPdf").onclick = () => erExport("pdf", "نتائج " + sv.title, svPages(sv), false);
     const ansOnly = () => { if (!n) { showToast("لا توجد إجابات للطباعة — اضغط «🔄 تحديث الردود»"); return null; } return wpGenericPage("إجابات استبيان: " + sv.title, '<div style="text-align:center; font-size:13.5px; margin:-4px 0 8px;">عدد المستجيبين: <b>' + n + "</b> من " + T + (sv.anon ? " — 🔒 استبيان سرّي" : "") + "</div>" + svRespTable(sv, true), sv.date); };
-    const wide = sv.Q.length > 4;
-    document.getElementById("svPrintA").onclick = () => { const pg = ansOnly(); if (pg) wpOpenDoc(wpShellDoc("إجابات " + sv.title, pg, { fitSafe: true, landscape: wide }), "إجابات_استبيان_" + sv.date); };
-    document.getElementById("svPdfA").onclick = () => { const pg = ansOnly(); if (pg) erExport("pdf", "إجابات " + sv.title, pg, wide); };
+    document.getElementById("svPrintA").onclick = () => { const pg = ansOnly(); if (pg) wpOpenDoc(wpShellDoc("إجابات " + sv.title, pg, {}), "إجابات_استبيان_" + sv.date); };
+    document.getElementById("svPdfA").onclick = () => { const pg = ansOnly(); if (pg) erExport("pdf", "إجابات " + sv.title, pg, false); };
     atM.querySelectorAll("[data-svt]").forEach(b => b.onclick = () => { atUi.svTab = b.dataset.svt; svRender(); });
     const g = document.getElementById("svWaG"); if (g) g.onclick = () => svWa(sv, null);
     const cp = document.getElementById("svCopy"); if (cp) cp.onclick = () => { const u = svUrl(sv.groupId); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); };
@@ -17454,7 +17453,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-26-04";
+window.APP_BUILD = "2026-12-26-05";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
