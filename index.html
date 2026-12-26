@@ -13443,7 +13443,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     atM.innerHTML = '<div class="wem-box" style="max-width:820px;"><div class="wem-head"><div class="wem-top"><b>📊 ' + acEsc(sv.title) + '</b><button type="button" class="wem-x" data-at-close>✕</button></div><div style="font-size:13px; color:#cfe3e6;">' + acEsc(atWhen(sv.date)) + (sv.anon ? " — 🔒 سرّي" : "") + (sv.send === "group" ? " — رابط واحد للقروب" : " — رابط لكل شخص") + "</div></div><div class='wem-body'>" +
       '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"><span class="rm-next" style="background:#e8f6ee; color:#146c3a;">✅ أجاب: ' + n + '</span><span class="rm-next" style="background:#fff4e0; color:#8a5300;">⏳ لم يُجب: ' + (T - n) + '</span><span class="rm-next">📈 الاستجابة: ' + (T ? Math.round(n / T * 100) : 0) + "%</span></div>" +
       '<div class="vp-btns">' + (sv.send === "group" ? '<button type="button" class="export-btn" id="svWaG" style="background:#1f8f4e; color:#fff;">📲 إرسال الرابط للقروب</button><button type="button" class="export-btn" id="svCopy">📋 نسخ الرابط</button>' : "") +
-      '<button type="button" class="export-btn" id="svSyncB">🔄 تحديث الردود</button><button type="button" class="export-btn" id="svPrint">🖨️ طباعة النتائج</button><button type="button" class="export-btn" id="svPdf">📄 PDF</button><button type="button" class="export-btn" id="svBack">↩️ الاستبيانات</button></div>' +
+      '<button type="button" class="export-btn" id="svSyncB">🔄 تحديث الردود</button><button type="button" class="export-btn" id="svPrint">🖨️ طباعة النتائج</button><button type="button" class="export-btn" id="svPdf">📄 PDF</button><button type="button" class="export-btn" id="svPrintA">🖨️ طباعة الإجابات فقط</button><button type="button" class="export-btn" id="svPdfA">📄 PDF الإجابات</button><button type="button" class="export-btn" id="svBack">↩️ الاستبيانات</button></div>' +
       '<div style="display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 4px;"><button type="button" class="export-btn" data-svt="q" style="' + (tab === "q" ? "background:#174a59; color:#fff;" : "") + '">📝 الأسئلة</button><button type="button" class="export-btn" data-svt="sum" style="' + (tab === "sum" ? "background:#174a59; color:#fff;" : "") + '">📊 الملخص</button><button type="button" class="export-btn" data-svt="resp" style="' + (tab === "resp" ? "background:#174a59; color:#fff;" : "") + '">📋 الردود (' + n + ')</button><button type="button" class="export-btn" data-svt="who" style="' + (tab === "who" ? "background:#174a59; color:#fff;" : "") + '">👥 المشمولون</button></div>' +
       (tab === "q" ? svQPreview(sv) : tab === "sum" ? (n ? svSummaryHTML(sv) : '<div class="sched-hint">لم تصل أي ردود بعد — اضغط «🔄 تحديث الردود».</div>')
         : tab === "resp" ? '<div class="hq-box"><div class="hq-cap">📋 ردود الاستبيان<span>' + acEsc(sv.title) + "</span></div>" + svRespTable(sv) + "</div>"
@@ -13455,6 +13455,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("svSyncB").onclick = () => svSync(sv).then(() => { if (!atM.hidden) svRender(); });
     document.getElementById("svPrint").onclick = () => wpOpenDoc(wpShellDoc("نتائج " + sv.title, svPages(sv), { fitSafe: true }), "استبيان_" + sv.date);
     document.getElementById("svPdf").onclick = () => erExport("pdf", "نتائج " + sv.title, svPages(sv), false);
+    const ansOnly = () => { if (!n) { showToast("لا توجد إجابات للطباعة — اضغط «🔄 تحديث الردود»"); return null; } return wpGenericPage("إجابات استبيان: " + sv.title, '<div style="text-align:center; font-size:13.5px; margin:-4px 0 8px;">عدد المستجيبين: <b>' + n + "</b> من " + T + (sv.anon ? " — 🔒 استبيان سرّي" : "") + "</div>" + svRespTable(sv, true), sv.date); };
+    const wide = sv.Q.length > 4;
+    document.getElementById("svPrintA").onclick = () => { const pg = ansOnly(); if (pg) wpOpenDoc(wpShellDoc("إجابات " + sv.title, pg, { fitSafe: true, landscape: wide }), "إجابات_استبيان_" + sv.date); };
+    document.getElementById("svPdfA").onclick = () => { const pg = ansOnly(); if (pg) erExport("pdf", "إجابات " + sv.title, pg, wide); };
     atM.querySelectorAll("[data-svt]").forEach(b => b.onclick = () => { atUi.svTab = b.dataset.svt; svRender(); });
     const g = document.getElementById("svWaG"); if (g) g.onclick = () => svWa(sv, null);
     const cp = document.getElementById("svCopy"); if (cp) cp.onclick = () => { const u = svUrl(sv.groupId); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); };
@@ -17327,7 +17331,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-26-01";
+window.APP_BUILD = "2026-12-26-02";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
