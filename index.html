@@ -2856,15 +2856,26 @@
           <option value="general">📝 تكليف عام</option>
           <optgroup label="مهام وتكاليف المعلم">
             <option value="tassign">🧾 تكليف معلم (قرار إداري)</option>
-            <option value="exam">📄 تكليف بإعداد أسئلة الاختبارات</option>
-            <option value="complete">☑️ إقرار المعلم بإنهاء المقررات الدراسية</option>
-            <option value="proctor">👁️ تكليف ملاحظة الاختبارات</option>
-            <option value="pplan">🏫 إعداد الملاحظين وتوزيعهم على القاعات</option>
-            <option value="correct">✅ تكليف بتصحيح أوراق اختبار نهائي</option>
-            <option value="review">🔍 تكليف بمراجعة أوراق اختبار نهائي</option>
             <option value="pledge">🤝 تعهد بإنهاء مقرر دراسي</option>
           </optgroup>
+          <option value="__exf">📂 ملف أعمال الاختبارات</option>
         </select>
+        <div id="tkExfWrap" style="display:none; margin-top:8px; border:2px solid #174a59; border-radius:12px; padding:8px 10px; background:#f3f9fa;">
+          <label for="tkExfSel" style="font-weight:800; color:#174a59;">📂 ملف أعمال الاختبارات</label>
+          <select id="tkExfSel" class="select-styled" style="font-weight:700;">
+            <option value="">اختر</option>
+            <option value="exam">📄 تكليف بإعداد أسئلة الاختبارات</option>
+            <option value="complete">☑️ إقرار المعلم بإنهاء المقررات الدراسية</option>
+            <option value="qdeliv">📥 تسليم أسئلة الاختبارات</option>
+            <option value="proctor">👁️ تكليف ملاحظة الاختبارات</option>
+            <option value="pplan">🏫 إعداد الملاحظين وتوزيعهم على القاعات</option>
+            <option value="pstat">📊 إحصائية الملاحظين</option>
+            <option value="correct">✅ تكليف بتصحيح أوراق اختبار نهائي</option>
+            <option value="review">🔍 تكليف بمراجعة أوراق اختبار نهائي</option>
+            <option value="qflow">📑 متابعة سير أوراق الاختبار</option>
+            <option value="qstick">🏷️ طباعة استيكرات المظاريف</option>
+          </select>
+        </div>
       </div>
       <div class="field" style="margin-bottom:10px;">
         <label for="tkSubject">الموضوع</label>
@@ -8251,7 +8262,7 @@ ${auto ? '<script>window.addEventListener("load", function () { var go = functio
     const p = wpDateParts(date || todayISODate());
     return `<section class="page gen">
       ${wpBandHTML()}
-      <div class="when"><div><b>اليوم:</b> ${wpEsc(p.dayName || "—")}</div><div><b>التاريخ:</b> ${wpEsc(p.hijri)}</div></div>
+      ${date === false ? "" : `<div class="when"><div><b>اليوم:</b> ${wpEsc(p.dayName || "—")}</div><div><b>التاريخ:</b> ${wpEsc(p.hijri)}</div></div>`}
       ${title ? '<h2>' + wpEsc(title) + '</h2>' : ''}
       ${innerHTML}
     </section>`;
@@ -15250,7 +15261,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   let ppHallEdit = false; // اللجان والقاعات ثابتة إلا في وضع التعديل
   function ppBlank() { return { id: "", year: "", term: "الأول", round: "الأساسي", date: todayISODate(), shift: "الأولى", subject: "", rows: [{ t: "", no: "", note: "" }] }; }
   function ppVis() {
-    const on = tkType === "pplan";
+    const on = PP_BOX_T.includes(tkType);
     const keep = document.querySelector("#tkForm .tk-keep");
     const hide = el => { if (el.dataset.ppHid !== "1") { el.dataset.ppPrev = el.style.display || ""; el.dataset.ppHid = "1"; } el.style.display = "none"; };
     const show = el => { if (el.dataset.ppHid === "1") { el.style.display = el.dataset.ppPrev || ""; el.dataset.ppHid = ""; } };
@@ -15277,7 +15288,11 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const ppFull = w => data.teachers.includes(w) ? tFull(w) : w;
   const ppHallOf = no => { const h = ppHalls().find(x => String(x.no) === String(no)); return h ? h.hall : ""; };
   const ppNoSort = (a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || String(a).localeCompare(String(b), "ar");
+  const PP_BOX_T = ["pplan", "pstat", "qdeliv", "qflow", "qstick"];
   function ppRender() {
+    if (tkType === "pstat") return pstRender();
+    if (tkType === "qdeliv" || tkType === "qflow") return qdRender();
+    if (tkType === "qstick") return qsRender();
     const P = ppCur, H = ppHallEdit ? ppHalls().slice() : ppHalls().slice().sort((a, b) => ppNoSort(a.no, b.no));
     const cy = +exHijriYear() || 1448, yl = [cy - 1, cy, cy + 1].map(String); if (P.year && !yl.includes(String(P.year))) yl.unshift(String(P.year)); if (!P.year) P.year = String(cy);
     const yOpts = yl.map(y => '<option value="' + y + '">' + y + " هـ</option>").join("");
@@ -15428,7 +15443,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { if (!quiet) say("⚠️ إنشاء الروابط يحتاج الاتصال بالسحابة وتسجيل الدخول", true); return; }
     const rec = ppPlans().find(x => x.id === P.id) || P; rec.links = rec.links || {}; const L = rec.links;
     const ppl = ppPeople(rec), ok = ppl.filter(w => /^\d{10}$/.test(ppCivil(w))); L.skipped = ppl.filter(w => !ok.includes(w)); L.hmap = L.hmap || {};
-    const title = "توزيع الملاحظين ومهام الاختبارات", body = ppInfoTxt(rec), dt = rec.date ? atWhen(rec.date) : "";
+    const title = "توزيع الملاحظين", body = ppInfoTxt(rec), dt = rec.date ? atWhen(rec.date) : "";
     const mkDoc = async (id, who) => { const H = {}, AS = {}; for (const w of who) { const hh = await ackHash(ppCivil(w), id); H[hh] = w; AS[hh] = ppAssignOf(rec, w); L.hmap[id + "|" + hh] = w; } return { title, body, dateText: dt, hashes: H, assign: AS, createdAt: new Date().toISOString(), mode: "pplan" }; };
     try {
       if (kind === "g" || (!kind && L.groupId)) { if (!L.groupId) L.groupId = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6); say("جارٍ تجهيز رابط القروب…"); await window.__fbdb.collection("notices").doc(L.groupId).set(await mkDoc(L.groupId, ok)); }
@@ -15451,7 +15466,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
   function ppWa(P, w) {
     const L = P.links || {}, info = ppInfoTxt(P);
-    if (!w) { const u = ppUrl(L.groupId); openExternalLink("https://wa.me/?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n\n🏫 توزيع الملاحظين ومهام الاختبارات\n" + info + "\n\nنأمل من الزملاء الدخول عبر الرابط (بالسجل المدني) لمعرفة مهمة كل منكم والتوقيع عليها:\n" + u + "\n\nشاكرين تعاونكم — إدارة مدرسة عطاء بن أبي رباح المتوسطة")); return; }
+    if (!w) { const u = ppUrl(L.groupId); openExternalLink("https://wa.me/?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n\n🏫 توزيع الملاحظين\n" + info + "\n\nنأمل من الزملاء الدخول عبر الرابط (بالسجل المدني) لمعرفة مهمة كل منكم والتوقيع عليها:\n" + u + "\n\nشاكرين تعاونكم — إدارة مدرسة عطاء بن أبي رباح المتوسطة")); return; }
     const u = ppUrl(L.ids[w]), ph = ppPhone(w), t = "السلام عليكم ورحمة الله وبركاته\nالمكرم / " + ppFull(w) + "\n\n🏫 مهمتك في الاختبارات\n" + info + "\n\nنأمل الاطلاع على مهمتك والتوقيع عليها عبر الرابط:\n" + u + "\n\nشاكرين تعاونكم — إدارة المدرسة";
     openExternalLink(ph ? "https://wa.me/" + nfWaPhone(ph) + "?text=" + encodeURIComponent(t) : "https://wa.me/?text=" + encodeURIComponent(t));
   }
@@ -15464,13 +15479,180 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const sy = g("ppSync"); if (sy) sy.onclick = () => ppSync(P);
     document.querySelectorAll("[data-ppwa]").forEach(b => b.onclick = () => ppWa(P, b.dataset.ppwa));
   }
+
+  /* ----- 📊 إحصائية الملاحظين ----- */
+  const ppStKey = P => [P.year, P.term, P.round].join("|");
+  const ppStPlans = P => ppPlans().filter(x => x.year === P.year && x.term === P.term && x.round === P.round).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.shift).localeCompare(String(b.shift), "ar"));
+  const ppStLbl = x => { const p = x.date ? wpDateParts(x.date) : {}; return (p.dayName || "") + " " + (x.date ? x.date.split("-").reverse().slice(0, 2).join("/") : "") + (x.shift && x.shift !== "الأولى" ? " ف" + ({ "الثانية": 2, "الثالثة": 3 }[x.shift] || "") : ""); };
+  function ppStCols(P) {
+    data.ppStatCols = data.ppStatCols || {}; const k = ppStKey(P), L = ppStPlans(P), ids = L.map(x => x.id);
+    let c = data.ppStatCols[k]; if (!Array.isArray(c)) c = ids.slice(); c = c.filter(id => id === "" || ids.includes(id));
+    ids.forEach(id => { if (!c.includes(id) && !(data.ppStatColsSeen || {})[id]) c.push(id); });
+    data.ppStatColsSeen = data.ppStatColsSeen || {}; ids.forEach(id => data.ppStatColsSeen[id] = 1);
+    data.ppStatCols[k] = c; return c;
+  }
+  function ppStData(P) {
+    const cols = ppStCols(P), L = ppPlans(), notes = ((data.ppStatNotes || {})[ppStKey(P)]) || {};
+    const ppl = ppStaff().map(x => x.who), did = (pl, w) => pl && pl.rows.find(r => r.t === w && (r.role || "p") === "p");
+    const R = ppl.map(w => { const marks = cols.map(id => { const pl = L.find(x => x.id === id), r = did(pl, w); return r ? (r.no || "✓") : ""; }); return { w, marks, tot: marks.filter(Boolean).length, note: notes[w] || "" }; })
+      .filter(x => x.tot || data.teachers.includes(x.w));
+    return { cols, R };
+  }
+  function ppStatBox(P) {
+    if (!ppStPlans(P).length) return '<div class="pp-sec" style="margin-top:14px;"><h3>📊 إحصائية الملاحظين</h3><div class="sched-hint">احفظ توزيع يوم واحد على الأقل لتظهر الإحصائية.</div></div>';
+    const { cols, R } = ppStData(P), PL = ppStPlans(P);
+    const head = cols.map((id, ci) => '<th style="min-width:96px;"><select data-stc="' + ci + '" style="font-size:12.5px; padding:4px 2px; font-weight:700;"><option value="">اختر</option>' + PL.map(x => '<option value="' + x.id + '"' + (x.id === id ? " selected" : "") + ">" + acEsc(ppStLbl(x)) + "</option>").join("") + '</select><button type="button" class="pp-x" data-stx="' + ci + '" title="حذف العمود" style="padding:1px 5px; margin-top:3px; font-size:11px;">✕</button></th>').join("");
+    return '<div class="pp-sec" style="margin-top:14px;"><h3>📊 إحصائية الملاحظين — الفصل ' + acEsc(P.term) + " — الدور " + acEsc(P.round) + "</h3>" +
+      '<div class="sched-hint" style="text-align:right; margin:0 0 6px;">اختر اليوم في رأس كل عمود، فتظهر علامة ✓ مع رقم اللجنة أمام كل معلم لاحظ في ذلك اليوم. المجموع يُحسب من الأيام الظاهرة.</div>' +
+      '<div class="hq-scroll"><table class="pp-tbl" style="min-width:' + (360 + cols.length * 100) + 'px;"><thead><tr><th style="width:32px;">م</th><th style="min-width:130px;">المعلم</th>' + head + '<th style="width:64px;">المجموع</th><th style="min-width:130px;">الملاحظات</th></tr></thead><tbody>' +
+      R.map((x, i) => "<tr><td><b>" + (i + 1) + '</b></td><td style="text-align:right; font-weight:700; white-space:nowrap;">' + acEsc(x.w) + "</td>" + x.marks.map(m => '<td style="' + (m ? "background:#e8f6ee; color:#146c3a; font-weight:800;" : "") + '">' + (m ? "✓ " + (m === "✓" ? "" : acEsc(m)) : "") + "</td>").join("") +
+        '<td style="font-weight:800; color:#174a59; font-size:15px;">' + x.tot + '</td><td><input type="text" data-stn="' + acEsc(x.w) + '" value="' + acEsc(x.note) + '" maxlength="60" placeholder="—"></td></tr>').join("") +
+      "</tbody></table></div>" +
+      '<div class="vp-btns" style="margin-top:8px;"><button type="button" class="export-btn" id="ppStAdd">➕ إضافة عمود يوم</button><button type="button" class="export-btn" id="ppStAll">📅 كل الأيام المحفوظة</button><button type="button" class="export-btn" id="ppStPrint" style="background:#174a59; color:#fff;">🖨️ طباعة الإحصائية</button><button type="button" class="export-btn" id="ppStPdf">📄 PDF</button></div></div>';
+  }
+  function ppStatBind(P) {
+    const box = document.getElementById("ppBox"), k = ppStKey(P); if (!document.getElementById("ppStPrint")) return;
+    const C = () => data.ppStatCols[k];
+    box.querySelectorAll("[data-stc]").forEach(el => el.onchange = () => { C()[+el.dataset.stc] = el.value; saveData(); ppRender(); });
+    box.querySelectorAll("[data-stx]").forEach(b => b.onclick = () => { C().splice(+b.dataset.stx, 1); saveData(); ppRender(); });
+    box.querySelectorAll("[data-stn]").forEach(el => el.oninput = () => { data.ppStatNotes = data.ppStatNotes || {}; (data.ppStatNotes[k] = data.ppStatNotes[k] || {})[el.dataset.stn] = el.value; clearTimeout(ppStatBind._t); ppStatBind._t = setTimeout(saveData, 500); });
+    document.getElementById("ppStAdd").onclick = () => { C().push(""); saveData(); ppRender(); };
+    document.getElementById("ppStAll").onclick = () => { data.ppStatCols[k] = ppStPlans(P).map(x => x.id); saveData(); ppRender(); };
+    const page = () => { const { cols, R } = ppStData(P), PL = ppPlans(), n = R.length, nc = cols.length, fs = n > 32 ? 10.5 : n > 24 ? 11.5 : 12.5, pd = n > 32 ? 2 : n > 24 ? 3 : 4;
+      const th = "border:1px solid #174a59; padding:" + (pd + 2) + "px 2px; background:#174a59 !important; color:#fff !important; font-weight:800; font-size:" + (fs - (nc > 8 ? 1.5 : 0.5)) + "px; -webkit-print-color-adjust:exact; print-color-adjust:exact;", td = "border:1px solid #174a59; padding:" + pd + "px 3px; text-align:center; font-size:" + fs + "px;";
+      const hd = cols.map(id => { const x = PL.find(y => y.id === id); return '<th style="' + th + '">' + (x ? wpEsc(ppStLbl(x)) : "—") + "</th>"; }).join("");
+      const body = R.map((x, i) => '<tr style="break-inside:avoid;"><td style="' + td + '">' + (i + 1) + '</td><td style="' + td + 'text-align:right; font-weight:700; white-space:nowrap;">' + wpEsc(x.w) + "</td>" + x.marks.map(m => '<td style="' + td + (m ? "font-weight:800;" : "") + '">' + (m ? "✓" + (m === "✓" ? "" : " " + wpEsc(m)) : "") + "</td>").join("") + '<td style="' + td + 'font-weight:800;">' + x.tot + '</td><td style="' + td + '">' + wpEsc(x.note) + "</td></tr>").join("");
+      const info = '<div style="text-align:center; font-weight:700; font-size:14px; margin:0 0 8px;">العام الدراسي: ' + wpEsc(P.year ? P.year + " هـ" : "") + " — الفصل الدراسي: " + wpEsc(P.term || "") + " — الدور: " + wpEsc(P.round || "") + "</div>";
+      return { html: wpGenericPage("إحصائية الملاحظين", info + '<table style="width:100%; border-collapse:collapse;"><thead><tr><th style="' + th + 'width:4%;">م</th><th style="' + th + 'width:18%;">المعلم</th>' + hd + '<th style="' + th + 'width:7%;">المجموع</th><th style="' + th + 'width:14%;">الملاحظات</th></tr></thead><tbody>' + body + "</tbody></table>" + hqSigs(), false), wide: false }; };
+    document.getElementById("ppStPrint").onclick = () => { const x = page(); wpOpenDoc(wpShellDoc("إحصائية الملاحظين", x.html, { fitSafe: true, landscape: x.wide }), "إحصائية_الملاحظين"); };
+    document.getElementById("ppStPdf").onclick = () => { const x = page(); erExport("pdf", "إحصائية الملاحظين", x.html, x.wide); };
+  }
+
+  /* ----- 📊 إحصائية الملاحظين (أيقونة مستقلة) ----- */
+  let pstF = null;
+  function pstRender() {
+    if (!pstF) { const last = ppPlans().slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]; pstF = last ? { year: last.year, term: last.term, round: last.round } : { year: String(+exHijriYear() || 1448), term: "الأول", round: "الأساسي" }; }
+    const cy = +exHijriYear() || 1448, yl = [...new Set([String(cy - 1), String(cy), String(cy + 1), pstF.year].concat(ppPlans().map(x => x.year)).filter(Boolean))].sort();
+    const sel = (id, opts, v, suf) => '<select id="' + id + '" class="select-styled">' + opts.map(o => '<option value="' + acEsc(o) + '"' + (o === v ? " selected" : "") + ">" + acEsc(o + (suf || "")) + "</option>").join("") + "</select>";
+    document.getElementById("ppBox").innerHTML = '<div class="pp-sec"><h3>📋 اختر الاختبارات</h3><div class="sched-grid">' +
+      '<div class="field"><label>العام الدراسي</label>' + sel("pstY", yl, pstF.year, " هـ") + '</div><div class="field"><label>الفصل الدراسي</label>' + sel("pstT", ["الأول", "الثاني", "الثالث"], pstF.term) + '</div><div class="field"><label>الدور</label>' + sel("pstR", ["الأساسي", "الدور الثاني", "بديل الأساسي"], pstF.round) + "</div></div></div>" + ppStatBox(pstF);
+    ["pstY", "pstT", "pstR"].forEach((id, i) => document.getElementById(id).onchange = e => { pstF[["year", "term", "round"][i]] = e.target.value; pstRender(); });
+    ppStatBind(pstF);
+  }
+  /* ===================== 📥 تسليم أسئلة الاختبارات ===================== */
+  const QD_GR = ["الأول المتوسط", "الثاني المتوسط", "الثالث المتوسط"];
+  const QD_SUB = ["الدين", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "الاجتماعيات", "الحاسب", "المهارات الحياتية", "التفكير الناقد"];
+  const QD_K = [["b", "أساسي"], ["r", "بديل"], ["d", "دور ثاني"], ["t", "جدول المواصفات"]];
+  let qdF = null;
+  const QCF = {
+    qdeliv: { store: "qDeliv", title: "تسليم أسئلة الاختبارات", icon: "📥", K: QD_K, gradeFirst: true, round: false, hint: "ضع ✓ عند استلام كل نموذج. التعديل يُحفظ تلقائيًا." },
+    qflow: { store: "qFlow", title: "متابعة سير أوراق الاختبار", icon: "📑", K: [["s", "سُلّمت"], ["p", "تم التصوير"], ["c", "تم التصحيح"], ["v", "تمت المراجعة"], ["a", "تم التدقيق"], ["r", "تم الرصد"]], gradeFirst: false, round: true, hint: "ضع ✓ عند إنجاز كل مرحلة من مراحل أوراق الاختبار. التعديل يُحفظ تلقائيًا." }
+  };
+  const qdC = () => QCF[tkType] || QCF.qdeliv;
+  let QD_KC = QD_K;
+  const qdKey = () => qdF.year + "|" + qdF.term + (qdC().round ? "|" + (qdF.round || "الأساسي") : "");
+  function qdRec() { const st = qdC().store; data[st] = data[st] || {}; const k = qdKey(); if (!data[st][k]) data[st][k] = { rows: QD_GR.flatMap(g => QD_SUB.map(su => ({ g, s: su, a: {} }))) }; return data[st][k]; }
+  const qdSorted = R => R.map((r, i) => [r, i]).sort((a, b) => QD_GR.indexOf(a[0].g) - QD_GR.indexOf(b[0].g) || a[1] - b[1]);
+  function qdRender() {
+    if (!qdF) qdF = { year: String(+exHijriYear() || 1448), term: "الأول", round: "الأساسي" };
+    const CF = qdC(), QD_K = CF.K; QD_KC = QD_K;
+    const cy = +exHijriYear() || 1448, yl = [...new Set([String(cy - 1), String(cy), String(cy + 1), qdF.year])].sort();
+    const sel = (id, opts, v, suf) => '<select id="' + id + '" class="select-styled">' + opts.map(o => '<option value="' + acEsc(o) + '"' + (o === v ? " selected" : "") + ">" + acEsc(o + (suf || "")) + "</option>").join("") + "</select>";
+    const D = qdRec(), S = qdSorted(D.rows), tot = D.rows.length;
+    const cnt = k => D.rows.filter(r => r.a && r.a[k]).length;
+    let n = 0;
+    const subjC = r => '<td><select data-qf="s"><option value="">اختر</option>' + [...new Set(QD_SUB.concat(r.s ? [r.s] : []))].map(su => '<option' + (su === r.s ? " selected" : "") + ">" + acEsc(su) + "</option>").join("") + "</select></td>", grC = g => '<td style="font-weight:700; white-space:nowrap;">' + acEsc(g) + "</td>";
+    const body = QD_GR.map(g => { const G = S.filter(([r]) => r.g === g); return '<tr><td colspan="' + (QD_K.length + 4) + '" style="background:#174a59; color:#fff; font-weight:800; text-align:right; padding:7px 10px;">📚 ' + g + ' <button type="button" class="svb-mini" data-qdadd="' + acEsc(g) + '" style="margin-right:8px;">➕ مادة</button></td></tr>' +
+      G.map(([r, i]) => { n++; return '<tr data-qi="' + i + '"><td><b>' + n + "</b></td>" + (CF.gradeFirst ? grC(g) + subjC(r) : subjC(r) + grC(g)) +
+        QD_K.map(([k]) => '<td style="' + (r.a && r.a[k] ? "background:#e8f6ee;" : "") + '"><input type="checkbox" data-qk="' + k + '"' + (r.a && r.a[k] ? " checked" : "") + ' style="width:22px; height:22px;"></td>').join("") + '<td><button type="button" class="pp-x" data-qdel="' + i + '">✕</button></td></tr>'; }).join(""); }).join("");
+    document.getElementById("ppBox").innerHTML = '<div class="pp-sec"><h3>📋 بيانات الاختبار</h3><div class="sched-grid"><div class="field"><label>العام الدراسي</label>' + sel("qdY", yl, qdF.year, " هـ") + '</div><div class="field"><label>الفصل الدراسي</label>' + sel("qdT", ["الأول", "الثاني", "الثالث"], qdF.term) + "</div>" + (CF.round ? '<div class="field"><label>الدور</label>' + sel("qdR", ["الأساسي", "الدور الثاني", "بديل الأساسي"], qdF.round || "الأساسي") + "</div>" : "") + "</div></div>" +
+      '<div class="pp-sec"><h3>' + CF.icon + " " + CF.title + " — الفصل الدراسي " + acEsc(qdF.term) + (CF.round ? " — " + acEsc(qdF.round || "الأساسي") : "") + "</h3>" +
+      '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">' + QD_K.map(([k, l]) => '<span class="rm-next" style="' + (cnt(k) === tot ? "background:#e8f6ee; color:#146c3a;" : "") + '">' + l + ": <b>" + cnt(k) + " / " + tot + "</b></span>").join("") + "</div>" +
+      '<div class="sched-hint" style="text-align:right; margin:0 0 6px;">' + CF.hint + "</div>" +
+      '<div class="hq-scroll"><table class="pp-tbl" style="min-width:' + (360 + QD_K.length * 80) + 'px;"><thead>' + (CF.gradeFirst ? '<tr><th rowspan="2" style="width:34px;">م</th><th rowspan="2" style="width:120px;">الصف</th><th rowspan="2">المادة</th><th colspan="' + QD_K.length + '">الفصل الدراسي ' + acEsc(qdF.term) + '</th><th rowspan="2" style="width:36px;"></th></tr><tr>' + QD_K.map(([, l]) => '<th style="width:78px;">' + l + "</th>").join("") + "</tr>"
+        : '<tr><th style="width:34px;">م</th><th>المادة</th><th style="width:120px;">الصف</th>' + QD_K.map(([, l]) => '<th style="width:80px;">' + l + "</th>").join("") + '<th style="width:36px;"></th></tr>') + "</thead><tbody>" + body + "</tbody></table></div>" +
+      '<div class="vp-btns" style="margin-top:8px;"><button type="button" class="export-btn" id="qdPrint" style="background:#174a59; color:#fff;">🖨️ طباعة</button><button type="button" class="export-btn" id="qdPdf">📄 PDF</button><button type="button" class="export-btn" id="qdReset">↺ إعادة الجدول الافتراضي</button></div></div>';
+    const box = document.getElementById("ppBox");
+    document.getElementById("qdY").onchange = e => { qdF.year = e.target.value; qdRender(); };
+    document.getElementById("qdT").onchange = e => { qdF.term = e.target.value; qdRender(); };
+    const qr = document.getElementById("qdR"); if (qr) qr.onchange = e => { qdF.round = e.target.value; qdRender(); };
+    box.querySelectorAll("[data-qk]").forEach(c => c.onchange = () => { const r = D.rows[+c.closest("[data-qi]").dataset.qi]; r.a = r.a || {}; if (c.checked) r.a[c.dataset.qk] = 1; else delete r.a[c.dataset.qk]; saveData(); qdRender(); });
+    box.querySelectorAll('[data-qf="s"]').forEach(c => c.onchange = () => { D.rows[+c.closest("[data-qi]").dataset.qi].s = c.value; saveData(); });
+    box.querySelectorAll("[data-qdel]").forEach(b => b.onclick = () => { if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "⚠️"; return; } D.rows.splice(+b.dataset.qdel, 1); saveData(); qdRender(); });
+    box.querySelectorAll("[data-qdadd]").forEach(b => b.onclick = () => { D.rows.push({ g: b.dataset.qdadd, s: "", a: {} }); saveData(); qdRender(); });
+    document.getElementById("qdReset").onclick = e => { const b = e.currentTarget; if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "⚠️ تأكيد — سيُمسح ما أُدخل"; return; } delete data[CF.store][qdKey()]; saveData(); qdRender(); };
+    document.getElementById("qdPrint").onclick = () => wpOpenDoc(wpShellDoc(CF.title, qdPage(), { fitSafe: true }), CF.title.replace(/ /g, "_") + "_" + qdF.term);
+    document.getElementById("qdPdf").onclick = () => erExport("pdf", CF.title, qdPage(), false);
+  }
+  function qdPage() {
+    const CF = qdC(), QD_K = CF.K;
+    const D = qdRec(), S = qdSorted(D.rows), N = S.length, fs = N > 30 ? 11 : N > 24 ? 12 : 13, pd = N > 30 ? 1 : N > 24 ? 1.5 : 3;
+    const th = "border:1px solid #174a59; padding:" + (pd + 2) + "px 3px; background:#174a59 !important; color:#fff !important; font-weight:800; font-size:" + (fs - (QD_K.length > 4 ? 1.5 : 0.5)) + "px; white-space:nowrap; -webkit-print-color-adjust:exact; print-color-adjust:exact;", td = "border:1px solid #174a59; padding:" + pd + "px 4px; text-align:center; font-size:" + fs + "px; line-height:1.35;";
+    let n = 0; const body = QD_GR.map(g => { const G = S.filter(([r]) => r.g === g); return G.map(([r], j) => { n++; const gc = j === 0 ? '<td rowspan="' + G.length + '" style="' + td + 'font-weight:800; background:#eef5f6 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;">' + wpEsc(g) + "</td>" : "", sc = '<td style="' + td + 'text-align:right; font-weight:700;">' + wpEsc(r.s || "") + "</td>"; return "<tr>" + '<td style="' + td + '">' + n + "</td>" + (CF.gradeFirst ? gc + sc : sc + gc) + QD_K.map(([k]) => '<td style="' + td + 'font-weight:800; font-size:' + (fs + 2) + 'px;">' + (r.a && r.a[k] ? "✓" : "") + "</td>").join("") + "</tr>"; }).join(""); }).join("");
+    const info = '<div style="text-align:center; font-weight:700; font-size:14px; margin:0 0 8px;">العام الدراسي: ' + wpEsc(qdF.year) + " هـ — الفصل الدراسي: " + wpEsc(qdF.term) + (CF.round ? " — الدور: " + wpEsc(qdF.round || "الأساسي") : "") + "</div>";
+    const tbl = '<table style="width:100%; border-collapse:collapse;"><thead>' + (CF.gradeFirst ? '<tr><th rowspan="2" style="' + th + 'width:6%;">م</th><th rowspan="2" style="' + th + 'width:17%;">الصف</th><th rowspan="2" style="' + th + '">المادة</th><th colspan="' + QD_K.length + '" style="' + th + '">الفصل الدراسي ' + wpEsc(qdF.term) + "</th></tr><tr>" + QD_K.map(([, l]) => '<th style="' + th + 'width:13%;">' + l + "</th>").join("") + "</tr>"
+      : '<tr><th style="' + th + 'width:5%;">م</th><th style="' + th + '">المادة</th><th style="' + th + 'width:14%;">الصف</th>' + QD_K.map(([, l]) => '<th style="' + th + 'width:10%;">' + l + "</th>").join("") + "</tr>") + "</thead><tbody>" + body + "</tbody></table>";
+    return wpGenericPage(CF.title, info + tbl + hqSigs().replace("margin-top:22px", "margin-top:10px"), false);
+  }
+
+  /* ===================== 🏷️ استيكرات مظاريف الاختبار ===================== */
+  let qsF = null;
+  const QS_CK = [["c", "صُحّحت"], ["v", "رُوجعت"], ["a", "دُقّقت"], ["r", "رُصدت"]];
+  const qsKey = () => qsF.year + "|" + qsF.term + "|" + qsF.round;
+  function qsRec() { data.qStick = data.qStick || {}; const k = qsKey(); if (!data.qStick[k]) data.qStick[k] = { per: 4, fromFlow: false, rows: QD_GR.flatMap(g => QD_SUB.map(su => ({ g, s: su, on: 1, t: "", pg: "", pr: "", ab: "" }))) }; return data.qStick[k]; }
+  const qsFlow = (g, su) => { const R = ((data.qFlow || {})[qsKey()] || {}).rows || []; const r = R.find(x => x.g === g && x.s === su); return (r && r.a) || {}; };
+  function qsRender() {
+    if (!qsF) qsF = { year: String(+exHijriYear() || 1448), term: "الأول", round: "الأساسي" };
+    const cy = +exHijriYear() || 1448, yl = [...new Set([String(cy - 1), String(cy), String(cy + 1), qsF.year])].sort();
+    const sel = (id, opts, v, suf) => '<select id="' + id + '" class="select-styled">' + opts.map(o => '<option value="' + acEsc(o) + '"' + (o === v ? " selected" : "") + ">" + acEsc(o + (suf || "")) + "</option>").join("") + "</select>";
+    const D = qsRec(), S = qdSorted(D.rows), T = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")), nOn = D.rows.filter(r => r.on).length;
+    let n = 0;
+    const body = QD_GR.map(g => '<tr><td colspan="8" style="background:#174a59; color:#fff; font-weight:800; text-align:right; padding:7px 10px;">📚 ' + g + ' <button type="button" class="svb-mini" data-qsadd="' + acEsc(g) + '" style="margin-right:8px;">➕ مادة</button></td></tr>' +
+      S.filter(([r]) => r.g === g).map(([r, i]) => { n++; return '<tr data-qi="' + i + '" style="' + (r.on ? "" : "opacity:.5;") + '"><td><input type="checkbox" data-qsf="on"' + (r.on ? " checked" : "") + ' style="width:20px; height:20px;" title="طباعة"></td><td><b>' + n + '</b></td><td><select data-qsf="s"><option value="">اختر</option>' + [...new Set(QD_SUB.concat(r.s ? [r.s] : []))].map(su => "<option" + (su === r.s ? " selected" : "") + ">" + acEsc(su) + "</option>").join("") + "</select></td>" +
+        '<td><select data-qsf="t"><option value="">اختر</option>' + T.map(t => '<option value="' + acEsc(t) + '"' + (t === r.t ? " selected" : "") + ">" + acEsc(t) + "</option>").join("") + "</select></td>" +
+        ["pg", "pr", "ab"].map(k => '<td><input type="text" inputmode="numeric" maxlength="4" data-qsf="' + k + '" value="' + acEsc(r[k] || "") + '" style="text-align:center;" placeholder="—"></td>').join("") + '<td><button type="button" class="pp-x" data-qsdel="' + i + '">✕</button></td></tr>'; }).join("")).join("");
+    document.getElementById("ppBox").innerHTML = '<div class="pp-sec"><h3>📋 بيانات الاختبار</h3><div class="sched-grid"><div class="field"><label>العام الدراسي</label>' + sel("qsY", yl, qsF.year, " هـ") + '</div><div class="field"><label>الفصل الدراسي</label>' + sel("qsT", ["الأول", "الثاني", "الثالث"], qsF.term) + '</div><div class="field"><label>الدور</label>' + sel("qsR", ["الأساسي", "الدور الثاني", "بديل الأساسي"], qsF.round) + "</div></div></div>" +
+      '<div class="pp-sec"><h3>🏷️ استيكرات مظاريف الاختبار</h3><div class="sched-hint" style="text-align:right; margin:0 0 6px;">حدّد المواد المطلوبة (☑ في أول السطر)، واختر معلم المادة، واكتب عدد الأوراق والحضور والغياب إن أردت. ما تتركه فارغًا يُطبع خطًّا للكتابة باليد.</div>' +
+      '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><span class="rm-next">المحدد للطباعة: <b>' + nOn + '</b></span><button type="button" class="svb-mini" id="qsAll">تحديد الكل</button><button type="button" class="svb-mini" id="qsNone">إلغاء الكل</button>' +
+        '<label style="font-size:13.5px; font-weight:700;">عدد الاستيكرات في الورقة <select id="qsPer" class="select-styled" style="width:auto; padding:5px 26px 5px 8px;">' + [1, 2, 3, 4, 6, 8].map(k => '<option value="' + k + '"' + (+D.per === k ? " selected" : "") + ">" + k + (k === 1 ? " (أفقي)" : "") + "</option>").join("") + "</select></label>" + (+D.per === 1 ? '<span style="font-size:12.5px; color:#8a5300; font-weight:700;">📄 الطباعة أفقية — إن ظهرت رأسية في الجوال فاختر «أفقي» من إعدادات الطباعة.</span>' : "") +
+        '<label style="font-size:13.5px; font-weight:700; display:inline-flex; gap:4px; align-items:center;"><input type="checkbox" id="qsFlow"' + (D.fromFlow ? " checked" : "") + "> وضع ✓ تلقائيًا من «متابعة سير أوراق الاختبار»</label></div>" +
+      '<div class="hq-scroll"><table class="pp-tbl" style="min-width:680px;"><thead><tr><th style="width:34px;">☑</th><th style="width:34px;">م</th><th>المادة</th><th>معلم المادة</th><th style="width:72px;">عدد الأوراق</th><th style="width:62px;">الحضور</th><th style="width:62px;">الغياب</th><th style="width:36px;"></th></tr></thead><tbody>' + body + "</tbody></table></div>" +
+      '<div class="vp-btns" style="margin-top:8px;"><button type="button" class="export-btn" id="qsPrint" style="background:#174a59; color:#fff;">🖨️ طباعة الاستيكرات</button><button type="button" class="export-btn" id="qsPdf">📄 PDF</button></div></div>';
+    const box = document.getElementById("ppBox"), g = id => document.getElementById(id);
+    g("qsY").onchange = e => { qsF.year = e.target.value; qsRender(); }; g("qsT").onchange = e => { qsF.term = e.target.value; qsRender(); }; g("qsR").onchange = e => { qsF.round = e.target.value; qsRender(); };
+    g("qsPer").onchange = e => { D.per = +e.target.value; saveData(); qsRender(); };
+    g("qsFlow").onchange = e => { D.fromFlow = e.target.checked; saveData(); };
+    g("qsAll").onclick = () => { D.rows.forEach(r => r.on = 1); saveData(); qsRender(); }; g("qsNone").onclick = () => { D.rows.forEach(r => r.on = 0); saveData(); qsRender(); };
+    box.querySelectorAll("[data-qsf]").forEach(el => el.addEventListener(el.type === "text" ? "input" : "change", () => { const r = D.rows[+el.closest("[data-qi]").dataset.qi], k = el.dataset.qsf; r[k] = k === "on" ? (el.checked ? 1 : 0) : el.value; clearTimeout(qsRender._t); qsRender._t = setTimeout(saveData, 400); if (k === "on") qsRender(); }));
+    box.querySelectorAll("[data-qsdel]").forEach(b => b.onclick = () => { if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "⚠️"; return; } D.rows.splice(+b.dataset.qsdel, 1); saveData(); qsRender(); });
+    box.querySelectorAll("[data-qsadd]").forEach(b => b.onclick = () => { D.rows.push({ g: b.dataset.qsadd, s: "", on: 1, t: "", pg: "", pr: "", ab: "" }); saveData(); qsRender(); });
+    const doc = () => { saveData(); const L = qdSorted(D.rows).map(([r]) => r).filter(r => r.on); if (!L.length) { showToast("حدّد مادة واحدة على الأقل"); return null; } return qsDoc(L, +D.per || 4, D.fromFlow); };
+    g("qsPrint").onclick = () => { const h = doc(); if (h) wpOpenDoc(h, "استيكرات_المظاريف"); };
+    g("qsPdf").onclick = () => { const h = doc(); if (h) wpOpenDoc(h, "استيكرات_المظاريف"); };
+  }
+  function qsDoc(L, per, fromFlow) {
+    const land = per === 1, cols = per <= 3 ? 1 : 2, rows = Math.ceil(per / cols), Hmm = Math.floor(((land ? 194 : 281) - (rows - 1) * 4) / rows);
+    const fs = land ? 26 : per === 2 ? 19 : per === 3 ? 15 : per <= 4 ? 14.5 : per <= 6 ? 12.5 : 10.5, pv = land ? 12 : per === 2 ? 9 : per === 3 ? 5 : per <= 4 ? 7 : per <= 6 ? 4 : 2;
+    const line = v => v ? '<b style="font-size:' + (fs + 1) + 'px;">' + wpEsc(v) + "</b>" : '<span style="display:block; flex:1; border-bottom:1.3px dotted #333; height:' + Math.round(fs * 0.9) + 'px;"></span>';
+    const fld = (l, v) => '<div style="display:flex; gap:5px; align-items:flex-end; min-width:0;"><span style="color:#174a59; font-weight:800; white-space:nowrap;">' + l + ":</span>" + (v ? '<span style="flex:1; min-width:0;">' + line(v) + "</span>" : line("")) + "</div>";
+    const rowG = (n, arr) => '<div style="display:grid; grid-template-columns:repeat(' + n + ', 1fr); gap:10px; padding:' + pv + 'px 0; border-bottom:1px solid #e3eaea;">' + arr.join("") + "</div>";
+    const box = ok => '<span style="display:inline-flex; width:' + Math.round(fs * 1.35) + "px; height:" + Math.round(fs * 1.35) + 'px; border:2px solid #174a59; border-radius:4px; align-items:center; justify-content:center; font-weight:900; font-size:' + (fs + 2) + 'px; color:#146c3a; flex:none;">' + (ok ? "✓" : "") + "</span>";
+    const card = r => { const F = fromFlow ? qsFlow(r.g, r.s) : {};
+      return '<div style="border:2px dashed #174a59; border-radius:12px; padding:' + (per <= 4 ? "10px 14px" : "5px 9px") + "; height:" + Hmm + 'mm; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; font-size:' + fs + 'px; line-height:1.3; overflow:hidden;">' +
+        '<div style="text-align:center; border-bottom:2px solid #174a59; padding-bottom:' + Math.max(2, pv - 2) + 'px;"><div style="font-weight:800; font-size:' + (fs - 2) + 'px;">مدرسة عطاء بن أبي رباح المتوسطة</div><div style="font-weight:900; font-size:' + (fs + 3) + 'px; color:#174a59;">مظروف أوراق اختبار</div></div>' +
+        rowG(1, [fld("المادة", r.s)]) + rowG(2, [fld("الصف", r.g), fld(per <= 2 ? "العام الدراسي" : "العام", qsF.year + " هـ")]) + rowG(2, [fld(per <= 2 ? "الفصل الدراسي" : "الفصل", qsF.term), fld("الدور", qsF.round)]) +
+        rowG(3, [fld(per <= 2 ? "عدد الأوراق" : "الأوراق", r.pg), fld("الحضور", r.pr), fld("الغياب", r.ab)]) + rowG(1, [fld("معلم المادة", r.t)]) +
+        '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-top:' + pv + 'px;">' + QS_CK.map(([k, l]) => '<div style="display:flex; align-items:center; justify-content:center; gap:5px; border:1px solid #9fb8bd; border-radius:8px; padding:' + Math.max(2, pv - 1) + 'px 2px; font-weight:800;">' + l + " " + box(F[k]) + "</div>").join("") + "</div></div>"; };
+    const pages = []; for (let i = 0; i < L.length; i += per) pages.push('<section class="page gen" style="padding-top:0;"><div style="display:grid; grid-template-columns:repeat(' + cols + ', 1fr); gap:4mm;">' + L.slice(i, i + per).map(card).join("") + "</div></section>");
+    return wpShellDoc("استيكرات المظاريف", pages.join(""), { noBand: true, landscape: land });
+  }
   function ppPage(P) {
     const R = P.rows.filter(r => r.t || r.no);
     const PR = R.filter(r => (r.role || "p") === "p").sort((a, b) => ppNoSort(a.no || 1e9, b.no || 1e9) || String(a.t).localeCompare(String(b.t), "ar"));
     const OT = k => R.filter(r => r.t && (r.role || "p") === k).sort((a, b) => String(a.t).localeCompare(String(b.t), "ar"));
     const M = OT("m"), S = OT("s"), W = OT("w"), sideN = M.length + S.length + W.length + (M.length ? 2 : 0) + (S.length ? 2 : 0) + (W.length ? 2 : 0);
     const n = Math.max(PR.length, sideN), fs = n > 34 ? 11 : n > 27 ? 12 : n > 20 ? 13 : 14, pd = n > 34 ? 3 : n > 27 ? 4 : n > 20 ? 5 : 6;
-    const thS = bg => "border:1px solid #174a59; padding:" + (pd + 1) + "px 4px; background:" + bg + " !important; color:#fff !important; font-weight:800; font-size:" + fs + "px; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
+    const thS = bg => "border:1px solid #174a59; padding:" + (pd + 1) + "px 4px; background:" + bg + " !important; color:#fff !important; font-weight:800; font-size:" + (fs - 1) + "px; white-space:nowrap; overflow:hidden; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
     const td = "border:1px solid #174a59; padding:" + pd + "px 4px; text-align:center; font-size:" + fs + "px;";
     const p = P.date ? wpDateParts(P.date) : {};
     const info = '<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px 18px; font-weight:700; font-size:14px; margin:0 0 10px; border:1.5px solid #174a59; border-radius:10px; padding:8px 10px;">' +
@@ -15479,21 +15661,22 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       "<span>الفترة: " + wpEsc(P.shift || "") + "</span>" + (P.subject ? "<span>المادة: " + wpEsc(P.subject) + "</span>" : "") + "</div>";
     const cap = (t, bg) => '<div style="background:' + bg + ' !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:800; text-align:center; padding:5px; border-radius:8px 8px 0 0; font-size:' + (fs + 1) + 'px;">' + t + "</div>";
     const sigH = Math.max(16, fs + 8), sigC = r => r.sig && r.sig.startsWith("data:") ? '<img src="' + r.sig + '" style="height:' + sigH + 'px; max-width:100%; vertical-align:middle;">' : r.sig ? "✓" : "";
+    const nmFs = t => { const L = String(t || "").length; return L > 22 ? " font-size:" + (fs - 2.5) + "px;" : L > 17 ? " font-size:" + (fs - 1.5) + "px;" : ""; };
     const noteC = r => wpEsc([r.note, r.tnote].filter(Boolean).join(" — "));
-    const main = cap("👁️ الملاحظون (" + PR.length + ")", "#174a59") + '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + thS("#2a6f7f") + 'width:8%;">م</th><th style="' + thS("#2a6f7f") + '">الاسم</th><th style="' + thS("#2a6f7f") + 'width:14%;">اللجنة</th><th style="' + thS("#2a6f7f") + 'width:18%;">القاعة</th><th style="' + thS("#2a6f7f") + 'width:18%;">الملاحظات</th><th style="' + thS("#2a6f7f") + 'width:17%;">التوقيع</th></tr></thead><tbody>' +
-      (PR.length ? PR.map((r, i) => "<tr><td style=\"" + td + "\">" + (i + 1) + "</td><td style=\"" + td + "text-align:right; font-weight:700;\">" + wpEsc(r.t || "") + "</td><td style=\"" + td + "font-weight:800;\">" + wpEsc(r.no ? "لجنة " + r.no : "") + "</td><td style=\"" + td + "\">" + wpEsc(ppHallOf(r.no)) + "</td><td style=\"" + td + "\">" + noteC(r) + "</td><td style=\"" + td + "padding-top:1px; padding-bottom:1px;\">" + sigC(r) + "</td></tr>").join("") : '<tr><td colspan="6" style="' + td + '">—</td></tr>') + "</tbody></table>";
-    const side = (t, L, bg) => !L.length ? "" : '<div style="margin-bottom:10px;">' + cap(t + " (" + L.length + ")", bg) + '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + thS(bg) + 'width:12%;">م</th><th style="' + thS(bg) + '">الاسم</th><th style="' + thS(bg) + 'width:27%;">الملاحظات</th><th style="' + thS(bg) + 'width:27%;">التوقيع</th></tr></thead><tbody>' +
-      L.map((r, i) => "<tr><td style=\"" + td + "\">" + (i + 1) + "</td><td style=\"" + td + "text-align:right; font-weight:700;\">" + wpEsc(r.t) + "</td><td style=\"" + td + "\">" + noteC(r) + "</td><td style=\"" + td + "padding-top:1px; padding-bottom:1px;\">" + sigC(r) + "</td></tr>").join("") + "</tbody></table></div>";
+    const main = cap("👁️ الملاحظون (" + PR.length + ")", "#174a59") + '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + thS("#2a6f7f") + 'width:6%;">م</th><th style="' + thS("#2a6f7f") + '">الاسم</th><th style="' + thS("#2a6f7f") + 'width:12%;">اللجنة</th><th style="' + thS("#2a6f7f") + 'width:14%;">القاعة</th><th style="' + thS("#2a6f7f") + 'width:14%;">التوقيع</th><th style="' + thS("#2a6f7f") + 'width:16%;">الملاحظات</th></tr></thead><tbody>' +
+      (PR.length ? PR.map((r, i) => "<tr><td style=\"" + td + "\">" + (i + 1) + "</td><td style=\"" + td + "text-align:right; font-weight:700; white-space:nowrap; overflow:hidden;" + nmFs(r.t) + "\">" + wpEsc(r.t || "") + "</td><td style=\"" + td + "font-weight:800;\">" + wpEsc(r.no ? "لجنة " + r.no : "") + "</td><td style=\"" + td + "\">" + wpEsc(ppHallOf(r.no)) + "</td><td style=\"" + td + "padding-top:1px; padding-bottom:1px;\">" + sigC(r) + "</td><td style=\"" + td + "\">" + noteC(r) + "</td></tr>").join("") : '<tr><td colspan="6" style="' + td + '">—</td></tr>') + "</tbody></table>";
+    const side = (t, L, bg) => !L.length ? "" : '<div style="margin-bottom:10px;">' + cap(t + " (" + L.length + ")", bg) + '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + thS(bg) + 'width:9%;">م</th><th style="' + thS(bg) + '">الاسم</th><th style="' + thS(bg) + 'width:22%;">التوقيع</th><th style="' + thS(bg) + 'width:24%;">الملاحظات</th></tr></thead><tbody>' +
+      L.map((r, i) => "<tr><td style=\"" + td + "\">" + (i + 1) + "</td><td style=\"" + td + "text-align:right; font-weight:700; white-space:nowrap; overflow:hidden;" + nmFs(r.t) + "\">" + wpEsc(r.t) + "</td><td style=\"" + td + "padding-top:1px; padding-bottom:1px;\">" + sigC(r) + "</td><td style=\"" + td + "\">" + noteC(r) + "</td></tr>").join("") + "</tbody></table></div>";
     const sideHTML = side("🧭 المراقبون", M, "#1f5f8b") + side("📘 معلمو المواد", S, "#9a6a12") + side("⏳ المنتظرون", W, "#6a4f9a");
-    const inner = info + '<div style="display:flex; gap:10px; align-items:flex-start;"><div style="flex:' + (sideHTML ? "1.55" : "1") + '; min-width:0;">' + main + "</div>" + (sideHTML ? '<div style="flex:1; min-width:0;">' + sideHTML + "</div>" : "") + "</div>" + hqSigs();
-    return wpGenericPage("توزيع الملاحظين ومهام الاختبارات", inner, P.date);
+    const inner = info + '<div style="display:flex; gap:10px; align-items:flex-start;"><div style="flex:' + (sideHTML ? "1.45" : "1") + '; min-width:0;">' + main + "</div>" + (sideHTML ? '<div style="flex:1; min-width:0;">' + sideHTML + "</div>" : "") + "</div>" + hqSigs();
+    return wpGenericPage("توزيع الملاحظين", inner, false);
   }
   function tkSetType(t) {
     const prev = tkType;
-    tkType = t === "exam" || t === "pplan" || isFT(t) ? t : "general";
+    tkType = t === "exam" || ["pplan", "pstat", "qdeliv", "qflow", "qstick"].includes(t) || isFT(t) ? t : "general";
     ppVis();
-    if (tkType === "pplan") { document.getElementById("tkTypeSel").value = "pplan"; document.getElementById("tkHeadTitle").textContent = "إعداد الملاحظين"; return; }
-    document.getElementById("tkTypeSel").value = tkType;
+    if (["pplan", "pstat", "qdeliv", "qflow", "qstick"].includes(tkType)) { tkTypeUi(tkType); document.getElementById("tkHeadTitle").textContent = { pplan: "إعداد الملاحظين", pstat: "إحصائية الملاحظين", qdeliv: "تسليم أسئلة الاختبارات", qflow: "متابعة سير أوراق الاختبار", qstick: "استيكرات المظاريف" }[tkType]; return; }
+    tkTypeUi(tkType);
     const ex = tkType === "exam", ft = FT[tkType], subj = document.getElementById("tkSubject");
     document.getElementById("tkExamBox").style.display = ex ? "" : "none";
     document.getElementById("tfBox").style.display = ft ? "" : "none";
@@ -15553,7 +15736,14 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       ${sigBlock}`;
     return wpGenericPage("", p1, r.date) + wpGenericPage("", p2, r.date);
   }
-  document.getElementById("tkTypeSel").addEventListener("change", e => { e.stopPropagation(); const v = e.target.value; if (v === tkType) return; if (tkCur()) tkCurId = ""; tkSetType(v); if (v !== "pplan") tkRender(); ppVis(); });
+  function tkExfList() { return ["exam", "complete", "qdeliv", "proctor", "pplan", "pstat", "correct", "review", "qflow", "qstick"]; }
+  const TK_EXF = tkExfList();
+  function tkTypeUi(t) { const ex = tkExfList().includes(t); document.getElementById("tkTypeSel").value = ex ? "__exf" : t; document.getElementById("tkExfWrap").style.display = ex ? "" : "none"; document.getElementById("tkExfSel").value = ex ? t : ""; }
+  const tkTypePick = v => { if (v === tkType) return; if (tkCur()) tkCurId = ""; tkSetType(v); if (!["pplan", "pstat", "qdeliv", "qflow", "qstick"].includes(v)) tkRender(); ppVis(); tkTypeUi(tkType); };
+  document.getElementById("tkTypeSel").addEventListener("change", e => { e.stopPropagation(); const v = e.target.value;
+    if (v === "__exf") { document.getElementById("tkExfWrap").style.display = ""; if (TK_EXF.includes(tkType)) { document.getElementById("tkExfSel").value = tkType; return; } tkTypePick("exam"); return; }
+    tkTypePick(v); });
+  document.getElementById("tkExfSel").addEventListener("change", e => { e.stopPropagation(); const v = e.target.value; if (!v) { e.target.value = TK_EXF.includes(tkType) ? tkType : ""; return; } tkTypePick(v); });
   document.getElementById("exRound").addEventListener("change", () => document.querySelectorAll("#exRows .ex-rnd input").forEach(c => { c.checked = c.value === exCurRound(); c.parentNode.classList.toggle("on", c.checked); }));
   document.getElementById("exRows").addEventListener("change", e => { const c = e.target.closest(".ex-rnd input"); if (!c) return; const box = c.closest(".ex-rnd"); if (!box.querySelector("input:checked")) { c.checked = true; showToast("اختر دورًا واحدًا على الأقل"); } c.parentNode.classList.toggle("on", c.checked); });
   document.getElementById("exAddRow").addEventListener("click", () => { const rows = exReadRows(); if (rows.length >= 12) { showToast("الحد الأعلى 12 مادة"); return; } rows.push({ subject: "", grade: "" }); exRowsRender(rows); const l = document.querySelectorAll("#exRows .ex-subj"); l[l.length - 1].focus(); });
@@ -17759,7 +17949,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-27-09";
+window.APP_BUILD = "2026-12-28-02";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
