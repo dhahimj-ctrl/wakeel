@@ -15124,7 +15124,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
   // إقرار المعلم بإنهاء المقررات الدراسية في وقتها المحدد
   const CP_OPTS = ["أنهيت تدريس كامل المقررات الدراسية في الوقت المحدد.", "لم أُنهِ تدريس كامل المقرر الدراسي للمادة للأسباب التالية:"];
-  FT.complete = { title: "إقرار المعلم بإنهاء المقررات الدراسية في وقتها المحدد", short: "إقرار المعلم بإنهاء المقررات", icon: "☑️", sec: null, area: "exam", round: true, custom: "complete", mgrOnly: true, rowsHead: "المواد والصفوف", min: 1,
+  FT.complete = { title: "إقرار المعلم بإنهاء المقررات الدراسية في وقتها المحدد", short: "إقرار المعلم بإنهاء المقررات", icon: "☑️", sec: null, area: "exam", round: false, custom: "complete", mgrOnly: true, rowsHead: "المواد والصفوف", min: 1,
     cols: [{ k: "subject", l: "المادة", t: "sel", o: TF_SUBJ }, { k: "grade", l: "الصف", t: "sel", o: () => TF_GRADES() }, { k: "note", l: "ملاحظات", t: "text" }],
     req: "subject", intro: E => "", lead: "", items: [] };
   // اختيار المعلم من ردّه عبر الرابط: 0 أنهيت، 1 لم أنهِ (+ الأسباب)
@@ -15138,7 +15138,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const rows = (E.rows || []).filter(x => x.subject || x.grade); while (rows.length < 3) rows.push({});
     const box = i => '<span style="display:inline-block; width:18px; height:18px; border:1.8px solid #222; text-align:center; line-height:15px; font-size:15px; font-weight:900; vertical-align:middle; margin-left:6px;">' + (P.i === i ? "✓" : "") + "</span>";
     const lines = P.i === 1 && P.why ? '<div style="border-bottom:1px solid #999; min-height:30px; padding:4px 6px; font-size:15px;">' + wpEsc(P.why) + "</div>" : "";
-    const inner = `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; border:1.5px solid #174a59; border-radius:10px; padding:5px 12px; margin:8px 2px; font-size:14.5px;"><span><b style="color:#174a59;">الاختبارات — العام الدراسي:</b> ${wpEsc(E.year)}هـ</span><span><b style="color:#174a59;">الفصل الدراسي:</b> ${wpEsc(E.term)}</span><span><b style="color:#174a59;">الدور:</b> ${wpEsc(E.round)}</span></div>
+    const inner = `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; border:1.5px solid #174a59; border-radius:10px; padding:5px 12px; margin:8px 2px; font-size:14.5px;"><span><b style="color:#174a59;">الاختبارات — العام الدراسي:</b> ${wpEsc(E.year)}هـ</span><span><b style="color:#174a59;">الفصل الدراسي:</b> ${wpEsc(E.term)}</span></div>
       <div style="width:76%; margin:10px auto 12px; border:2px solid #222; box-shadow:5px 5px 0 #999; padding:10px; text-align:center; font-size:19px; font-weight:800;">${wpEsc(FT.complete.title)}</div>
       <table style="width:100%; border-collapse:collapse; margin:4px 0 10px;"><thead><tr><th style="${th}width:8%;">م</th><th style="${th}width:40%;">المادة</th><th style="${th}width:22%;">الصف</th><th style="${th}">ملاحظات</th></tr></thead><tbody>${rows.map((x, i) => `<tr><td style="${td}">${x.subject ? i + 1 : ""}</td><td style="${td}">${wpEsc(x.subject || "")}</td><td style="${td}">${wpEsc(x.grade || "")}</td><td style="${td}">${wpEsc(x.note || "")}</td></tr>`).join("")}</tbody></table>
       <div style="border:1.5px solid #555; padding:10px 14px; font-size:16px; line-height:1.9;">
@@ -15157,7 +15157,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     r = withFull(r); const E = Object.assign({ year: exHijriYear(), term: "الأول", round: "الأساسي", rows: [] }, r.form || {});
     const mp = (data.adminStaff || []).find(x => x.role === "مدير المدرسة");
     return [{ title: FT.complete.title, dateIso: r.date, blocks: [
-      { t: "text", text: "الاختبارات — العام الدراسي: " + E.year + "هـ   —   الفصل الدراسي: " + E.term + "   —   الدور: " + E.round, align: "center", font: "700 27px " },
+      { t: "text", text: "الاختبارات — العام الدراسي: " + E.year + "هـ   —   الفصل الدراسي: " + E.term, align: "center", font: "700 27px " },
       { t: "gridw", widths: [0.8, 4, 2.6, 3], headers: ["م", "المادة", "الصف", "ملاحظات"], rows: (E.rows || []).map((x, i) => [String(i + 1), x.subject || "", x.grade || "", x.note || ""]) },
       { t: "text", text: "أقرّ أنا المعلم: " + (r.teacher || "") + " بأنني:", font: "700 30px " },
       { t: "text", text: "☐ " + CP_OPTS[0] }, { t: "text", text: "☐ " + CP_OPTS[1] },
@@ -15598,9 +15598,11 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   /* ===================== 🏷️ استيكرات مظاريف الاختبار ===================== */
   let qsF = null;
   const QS_CK = [["c", "صُحّحت"], ["v", "رُوجعت"], ["a", "دُقّقت"], ["r", "رُصدت"]];
-  const qsKey = () => qsF.year + "|" + qsF.term + "|" + qsF.round;
+  const QS_RND = ["الأساسي", "بديل الأساسي", "الدور الثاني"], QS_CNT = ["الأصل", "نموذج الإجابة", "جدول المواصفات"];
+  const qsKey = () => qsF.year + "|" + qsF.term + "|*";
+  const qsRounds = D => (Array.isArray(D.rounds) && D.rounds.length ? D.rounds : ["الأساسي"]);
   function qsRec() { data.qStick = data.qStick || {}; const k = qsKey(); if (!data.qStick[k]) data.qStick[k] = { per: 4, fromFlow: false, rows: QD_GR.flatMap(g => QD_SUB.map(su => ({ g, s: su, on: 1, t: "", pg: "", pr: "", ab: "" }))) }; return data.qStick[k]; }
-  const qsFlow = (g, su) => { const R = ((data.qFlow || {})[qsKey()] || {}).rows || []; const r = R.find(x => x.g === g && x.s === su); return (r && r.a) || {}; };
+  const qsFlow = (g, su) => { const R = ((data.qFlow || {})[qsF.year + "|" + qsF.term + "|" + (qsRounds(qsRec()).find(x => QS_RND.includes(x)) || "الأساسي")] || {}).rows || []; const r = R.find(x => x.g === g && x.s === su); return (r && r.a) || {}; };
   function qsRender() {
     if (!qsF) qsF = { year: String(+exHijriYear() || 1448), term: "الأول", round: "الأساسي" };
     const cy = +exHijriYear() || 1448, yl = [...new Set([String(cy - 1), String(cy), String(cy + 1), qsF.year])].sort();
@@ -15611,7 +15613,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       S.filter(([r]) => r.g === g).map(([r, i]) => { n++; return '<tr data-qi="' + i + '" style="' + (r.on ? "" : "opacity:.5;") + '"><td><input type="checkbox" data-qsf="on"' + (r.on ? " checked" : "") + ' style="width:20px; height:20px;" title="طباعة"></td><td><b>' + n + '</b></td><td><select data-qsf="s"><option value="">اختر</option>' + [...new Set(QD_SUB.concat(r.s ? [r.s] : []))].map(su => "<option" + (su === r.s ? " selected" : "") + ">" + acEsc(su) + "</option>").join("") + "</select></td>" +
         '<td><select data-qsf="t"><option value="">اختر</option>' + T.map(t => '<option value="' + acEsc(t) + '"' + (t === r.t ? " selected" : "") + ">" + acEsc(t) + "</option>").join("") + "</select></td>" +
         ["pg", "pr", "ab"].map(k => '<td><input type="text" inputmode="numeric" maxlength="4" data-qsf="' + k + '" value="' + acEsc(r[k] || "") + '" style="text-align:center;" placeholder="—"></td>').join("") + '<td><button type="button" class="pp-x" data-qsdel="' + i + '">✕</button></td></tr>'; }).join("")).join("");
-    document.getElementById("ppBox").innerHTML = '<div class="pp-sec"><h3>📋 بيانات الاختبار</h3><div class="sched-grid"><div class="field"><label>العام الدراسي</label>' + sel("qsY", yl, qsF.year, " هـ") + '</div><div class="field"><label>الفصل الدراسي</label>' + sel("qsT", ["الأول", "الثاني", "الثالث"], qsF.term) + '</div><div class="field"><label>الدور</label>' + sel("qsR", ["الأساسي", "الدور الثاني", "بديل الأساسي"], qsF.round) + "</div></div></div>" +
+    document.getElementById("ppBox").innerHTML = '<div class="pp-sec"><h3>📋 بيانات الاختبار</h3><div class="sched-grid"><div class="field"><label>العام الدراسي</label>' + sel("qsY", yl, qsF.year, " هـ") + '</div><div class="field"><label>الفصل الدراسي</label>' + sel("qsT", ["الأول", "الثاني", "الثالث"], qsF.term) + '</div></div>' +
+        '<div style="margin-top:8px;"><div style="font-weight:800; color:#174a59; margin-bottom:4px;">الدور ومحتوى المظروف <small style="color:#667; font-weight:600;">(يمكن اختيار أكثر من خيار)</small></div><div style="display:flex; flex-wrap:wrap; gap:6px;">' +
+        QS_RND.concat(QS_CNT).map(o => { const on = qsRounds(D).includes(o); return '<button type="button" class="export-btn" data-qsrnd="' + acEsc(o) + '" style="width:auto; flex:none; padding:6px 12px;' + (on ? " background:#174a59; color:#fff;" : "") + '">' + (on ? "✓ " : "") + acEsc(o) + "</button>"; }).join("") + "</div></div></div>" +
       '<div class="pp-sec"><h3>🏷️ استيكرات مظاريف الاختبار</h3><div class="sched-hint" style="text-align:right; margin:0 0 6px;">حدّد المواد المطلوبة (☑ في أول السطر)، واختر معلم المادة، واكتب عدد الأوراق والحضور والغياب إن أردت. ما تتركه فارغًا يُطبع خطًّا للكتابة باليد.</div>' +
       '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><span class="rm-next">المحدد للطباعة: <b>' + nOn + '</b></span><button type="button" class="svb-mini" id="qsAll">تحديد الكل</button><button type="button" class="svb-mini" id="qsNone">إلغاء الكل</button>' +
         '<label style="font-size:13.5px; font-weight:700;">عدد الاستيكرات في الورقة <select id="qsPer" class="select-styled" style="width:auto; padding:5px 26px 5px 8px;">' + [1, 2, 3, 4, 6, 8].map(k => '<option value="' + k + '"' + (+D.per === k ? " selected" : "") + ">" + k + (k === 1 ? " (أفقي)" : "") + "</option>").join("") + "</select></label>" + (+D.per === 1 ? '<span style="font-size:12.5px; color:#8a5300; font-weight:700;">📄 الطباعة أفقية — إن ظهرت رأسية في الجوال فاختر «أفقي» من إعدادات الطباعة.</span>' : "") +
@@ -15619,7 +15623,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       '<div class="hq-scroll"><table class="pp-tbl" style="min-width:680px;"><thead><tr><th style="width:34px;">☑</th><th style="width:34px;">م</th><th>المادة</th><th>معلم المادة</th><th style="width:72px;">عدد الأوراق</th><th style="width:62px;">الحضور</th><th style="width:62px;">الغياب</th><th style="width:36px;"></th></tr></thead><tbody>' + body + "</tbody></table></div>" +
       '<div class="vp-btns" style="margin-top:8px;"><button type="button" class="export-btn" id="qsPrint" style="background:#174a59; color:#fff;">🖨️ طباعة الاستيكرات</button><button type="button" class="export-btn" id="qsPdf">📄 PDF</button></div></div>';
     const box = document.getElementById("ppBox"), g = id => document.getElementById(id);
-    g("qsY").onchange = e => { qsF.year = e.target.value; qsRender(); }; g("qsT").onchange = e => { qsF.term = e.target.value; qsRender(); }; g("qsR").onchange = e => { qsF.round = e.target.value; qsRender(); };
+    g("qsY").onchange = e => { qsF.year = e.target.value; qsRender(); }; g("qsT").onchange = e => { qsF.term = e.target.value; qsRender(); };
+    box.querySelectorAll("[data-qsrnd]").forEach(b => b.onclick = () => { const o = b.dataset.qsrnd, L = qsRounds(D).slice(), i = L.indexOf(o); if (i >= 0) { if (L.length === 1) { showToast("اختر خيارًا واحدًا على الأقل"); return; } L.splice(i, 1); } else L.push(o); D.rounds = QS_RND.concat(QS_CNT).filter(x => L.includes(x)); saveData(); qsRender(); });
     g("qsPer").onchange = e => { D.per = +e.target.value; saveData(); qsRender(); };
     g("qsFlow").onchange = e => { D.fromFlow = e.target.checked; saveData(); };
     g("qsAll").onclick = () => { D.rows.forEach(r => r.on = 1); saveData(); qsRender(); }; g("qsNone").onclick = () => { D.rows.forEach(r => r.on = 0); saveData(); qsRender(); };
@@ -15635,12 +15640,12 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const fs = land ? 26 : per === 2 ? 19 : per === 3 ? 15 : per <= 4 ? 14.5 : per <= 6 ? 12.5 : 10.5, pv = land ? 12 : per === 2 ? 9 : per === 3 ? 5 : per <= 4 ? 7 : per <= 6 ? 4 : 2;
     const line = v => v ? '<b style="font-size:' + (fs + 1) + 'px;">' + wpEsc(v) + "</b>" : '<span style="display:block; flex:1; border-bottom:1.3px dotted #333; height:' + Math.round(fs * 0.9) + 'px;"></span>';
     const fld = (l, v) => '<div style="display:flex; gap:5px; align-items:flex-end; min-width:0;"><span style="color:#174a59; font-weight:800; white-space:nowrap;">' + l + ":</span>" + (v ? '<span style="flex:1; min-width:0;">' + line(v) + "</span>" : line("")) + "</div>";
-    const rowG = (n, arr) => '<div style="display:grid; grid-template-columns:repeat(' + n + ', 1fr); gap:10px; padding:' + pv + 'px 0; border-bottom:1px solid #e3eaea;">' + arr.join("") + "</div>";
+    const rowG = (n, arr) => '<div style="display:grid; grid-template-columns:' + (typeof n === "string" ? n : "repeat(" + n + ", 1fr)") + '; gap:10px; padding:' + pv + 'px 0; border-bottom:1px solid #e3eaea;">' + arr.join("") + "</div>";
     const box = ok => '<span style="display:inline-flex; width:' + Math.round(fs * 1.35) + "px; height:" + Math.round(fs * 1.35) + 'px; border:2px solid #174a59; border-radius:4px; align-items:center; justify-content:center; font-weight:900; font-size:' + (fs + 2) + 'px; color:#146c3a; flex:none;">' + (ok ? "✓" : "") + "</span>";
     const card = r => { const F = fromFlow ? qsFlow(r.g, r.s) : {};
       return '<div style="border:2px dashed #174a59; border-radius:12px; padding:' + (per <= 4 ? "10px 14px" : "5px 9px") + "; height:" + Hmm + 'mm; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; font-size:' + fs + 'px; line-height:1.3; overflow:hidden;">' +
         '<div style="text-align:center; border-bottom:2px solid #174a59; padding-bottom:' + Math.max(2, pv - 2) + 'px;"><div style="font-weight:800; font-size:' + (fs - 2) + 'px;">مدرسة عطاء بن أبي رباح المتوسطة</div><div style="font-weight:900; font-size:' + (fs + 3) + 'px; color:#174a59;">مظروف أوراق اختبار</div></div>' +
-        rowG(1, [fld("المادة", r.s)]) + rowG(2, [fld("الصف", r.g), fld(per <= 2 ? "العام الدراسي" : "العام", qsF.year + " هـ")]) + rowG(2, [fld(per <= 2 ? "الفصل الدراسي" : "الفصل", qsF.term), fld("الدور", qsF.round)]) +
+        rowG(1, [fld("المادة", r.s)]) + rowG(2, [fld("الصف", r.g), fld(per <= 2 ? "العام الدراسي" : "العام", qsF.year + " هـ")]) + rowG("auto 1fr", [fld(per <= 2 ? "الفصل الدراسي" : "الفصل", qsF.term), fld("الدور", qsRounds(qsRec()).filter(x => QS_RND.includes(x)).join("، ") || "—")]) + (qsRounds(qsRec()).some(x => QS_CNT.includes(x)) ? rowG(1, [fld("المحتوى", qsRounds(qsRec()).filter(x => QS_CNT.includes(x)).join("، "))]) : "") +
         rowG(3, [fld(per <= 2 ? "عدد الأوراق" : "الأوراق", r.pg), fld("الحضور", r.pr), fld("الغياب", r.ab)]) + rowG(1, [fld("معلم المادة", r.t)]) +
         '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-top:' + pv + 'px;">' + QS_CK.map(([k, l]) => '<div style="display:flex; align-items:center; justify-content:center; gap:5px; border:1px solid #9fb8bd; border-radius:8px; padding:' + Math.max(2, pv - 1) + 'px 2px; font-weight:800;">' + l + " " + box(F[k]) + "</div>").join("") + "</div></div>"; };
     const pages = []; for (let i = 0; i < L.length; i += per) pages.push('<section class="page gen" style="padding-top:0;"><div style="display:grid; grid-template-columns:repeat(' + cols + ', 1fr); gap:4mm;">' + L.slice(i, i + per).map(card).join("") + "</div></section>");
@@ -17949,7 +17954,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-28-02";
+window.APP_BUILD = "2026-12-28-04";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
