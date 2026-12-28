@@ -15272,8 +15272,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       const ex = tkType === "exam", ft = FT[tkType];
       document.getElementById("tkExamBox").style.display = ex ? "" : "none"; document.getElementById("tfBox").style.display = ft ? "" : "none"; document.getElementById("tkBodyField").style.display = ex || ft ? "none" : ""; }
   }
-  const PP_ROLES = [["p", "ملاحظ"], ["m", "مراقب"], ["s", "معلم المادة"], ["w", "منتظر"]];
-  const PP_RN = Object.fromEntries(PP_ROLES), PP_RORD = { p: 0, m: 1, s: 2, w: 3 };
+  const PP_ROLES = [["p", "ملاحظ"], ["m", "مراقب"], ["w", "منتظر"], ["g", "الموجه الطلابي"], ["c", "عضو الكنترول"], ["s", "معلم المادة"]];
+  const PP_RN = Object.fromEntries(PP_ROLES), PP_RORD = { p: 0, m: 1, w: 2, g: 3, c: 4, s: 5 };
   const ppStaff = () => { const T = data.teachers.slice().sort((a, b) => a.localeCompare(b, "ar")).map(t => ({ who: t, kind: "t" }));
     const A = (data.adminStaff || []).filter(x => x.name && !data.teachers.includes(x.name)).map(x => ({ who: x.name, kind: "a", role: x.role })); return T.concat(A); };
   // المفتاح: رقم اللجنة (لا يتكرر الملاحظ في نفس اللجنة طوال أيام الاختبارات)
@@ -15289,6 +15289,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const ppHallOf = no => { const h = ppHalls().find(x => String(x.no) === String(no)); return h ? h.hall : ""; };
   const ppNoSort = (a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || String(a).localeCompare(String(b), "ar");
   const PP_BOX_T = ["pplan", "pstat", "qdeliv", "qflow", "qstick"];
+  const box0 = () => document.getElementById("ppBox");
   function ppRender() {
     if (tkType === "pstat") return pstRender();
     if (tkType === "qdeliv" || tkType === "qflow") return qdRender();
@@ -15297,8 +15298,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const cy = +exHijriYear() || 1448, yl = [cy - 1, cy, cy + 1].map(String); if (P.year && !yl.includes(String(P.year))) yl.unshift(String(P.year)); if (!P.year) P.year = String(cy);
     const yOpts = yl.map(y => '<option value="' + y + '">' + y + " هـ</option>").join("");
     const people = ppStaff().map(x => x.who); P.roles = P.roles || {}; P.perC = P.perC || "auto";
+    if (!P._gInit) { P._gInit = 1; (data.adminStaff || []).forEach(x => { if (x.name && /موجه/.test(x.role || "") && !P.roles[x.name]) P.roles[x.name] = "g"; }); }
     const RL = P.roles, roleCnt = k => Object.values(RL).filter(v => v === k).length;
-    const pickRole = (w, k) => '<select data-role="' + acEsc(w) + '" style="font-size:13px; padding:5px 4px;' + (RL[w] ? " background:" + ({ p: "#e8f4f1", m: "#eef6fb", s: "#fff4e0", w: "#f3eefb" })[RL[w]] + "; font-weight:700;" : "") + '"><option value="">اختر</option>' + PP_ROLES.map(([v, l]) => '<option value="' + v + '"' + (RL[w] === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select>";
+    const pickRole = (w, k) => '<select data-role="' + acEsc(w) + '" style="font-size:13px; padding:5px 4px;' + (RL[w] ? " background:" + ({ p: "#e8f4f1", m: "#eef6fb", s: "#fff4e0", w: "#f3eefb", g: "#eaf7ef", c: "#fdeef0" })[RL[w]] + "; font-weight:700;" : "") + '"><option value="">اختر</option>' + PP_ROLES.map(([v, l]) => '<option value="' + v + '"' + (RL[w] === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select>";
     const cnt = {}; P.rows.forEach(r => { if (r.t) cnt[r.t] = (cnt[r.t] || 0) + 1; });
     const HIST = ppHist(P), repOf = r => r.t && r.no && (r.role || "p") === "p" && HIST[r.t] && HIST[r.t][ppRoomKey(r.no)];
     const covered = new Set(P.rows.filter(r => r.t && r.no && (r.role || "p") === "p").map(r => String(r.no))), empty = H.filter(h => !covered.has(String(h.no)));
@@ -15315,6 +15317,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         '<div class="field"><label>تاريخ الاختبار</label><input type="date" id="ppDate" value="' + acEsc(P.date) + '"><div id="ppDateH" style="font-size:12.5px; color:#174a59; font-weight:700; margin-top:3px;">' + acEsc(P.date ? atWhen(P.date) : "") + "</div></div>" +
         '<div class="field"><label>الفترة</label>' + sel("ppShift", ["الأولى", "الثانية", "الثالثة"], P.shift) + "</div>" +
         '<div class="field"><label>المادة (اختياري)</label><input type="text" id="ppSubj" maxlength="60" value="' + acEsc(P.subject) + '" placeholder="مثال: الرياضيات"></div>' +
+        '<div class="field"><label>الصفوف</label><div style="display:flex; gap:6px; flex-wrap:wrap;">' + ["الأول", "الثاني", "الثالث"].map(g => { const on = (P.grades || []).includes(g); return '<button type="button" class="export-btn" data-ppg="' + g + '" style="width:auto; flex:none; padding:6px 12px;' + (on ? " background:#174a59; color:#fff;" : "") + '">' + (on ? "✓ " : "") + g + "</button>"; }).join("") + "</div></div>" +
       "</div></div>" +
       (() => { const ed = ppHallEdit || !H.length;
         return '<div class="pp-sec" style="' + (ed ? "border-color:#c9a227; box-shadow:inset 0 0 0 1px #c9a227;" : "") + '"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;"><h3 style="margin:0;">🏫 اللجان والقاعات (' + H.length + ")" + (ed ? ' <small style="color:#8a5300;">— وضع التعديل</small>' : ' <small style="color:#146c3a;">🔒 ثابتة</small>') + "</h3>" +
@@ -15326,10 +15329,14 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
               '<td><select data-hi="' + hi + '" data-hf="hall"><option value="">اختر</option>' + roomList.map(r => '<option value="' + acEsc(r) + '"' + (h.hall === r ? " selected" : "") + ">" + acEsc(r) + "</option>").join("") + '<option value="__add">➕ إضافة قاعة…</option></select></td><td><button type="button" class="pp-x" data-hdel="' + hi + '">🗑️</button></td></tr>'
             : '<tr><td><b>لجنة ' + acEsc(h.no) + '</b></td><td class="pp-hall">' + (acEsc(h.hall) || '<span style="color:#b42318;">— لم تُحدد —</span>') + "</td></tr>").join("") : '<tr><td colspan="3" style="color:#667; padding:10px;">لا توجد لجان — أضف اللجان أولاً.</td></tr>') +
           "</tbody></table></div>" + (ed ? '<div class="vp-btns" style="margin-top:6px;"><button type="button" class="export-btn" id="ppAddHall">➕ إضافة لجنة</button><button type="button" class="export-btn" id="ppAddHalls">➕ إضافة لجان متتالية</button></div>' : "") + "</div>"; })() +
-      '<div class="pp-sec"><h3>👥 مهام اليوم — المعلمون والإداريون</h3><div class="sched-hint" style="text-align:right; margin:0 0 6px;">حدّد لكل شخص مهمته في هذا اليوم: ملاحظ، مراقب، معلم المادة، منتظر (أو اتركه «اختر» إن لم يكن مشاركًا)، ثم اضغط «⚡ توزيع تلقائي».</div>' +
+      '<div class="pp-sec"><h3>👥 مهام اليوم</h3><div class="sched-hint" style="text-align:right; margin:0 0 6px;">لكل جدول قائمة مستقلة فيها جميع المعلمين والإداريين: اختر منها الأسماء فتُضاف إلى الجدول (ومن اختير في جدول آخر يُنقل إليه). ثم اضغط «⚡ توزيع تلقائي».</div>' +
         '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">' + PP_ROLES.map(([k, l]) => '<span class="rm-next">' + l + ": <b>" + roleCnt(k) + "</b></span>").join("") + '<span class="rm-next" style="' + (roleCnt("p") < H.length ? "background:#fdecea; color:#b42318;" : "background:#e8f6ee; color:#146c3a;") + '">اللجان: <b>' + H.length + "</b></span></div>" +
-        '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; align-items:center;"><span style="font-size:13px; font-weight:700;">تحديد الكل كـ:</span>' + PP_ROLES.map(([k, l]) => '<button type="button" class="svb-mini" data-rall="' + k + '">' + l + "</button>").join("") + '<button type="button" class="svb-mini" data-rall="">مسح</button></div>' +
-        [["t", "👨‍🏫 المعلمون"], ["a", "🏢 الإداريون"]].map(([kd, hd]) => { const L = ppStaff().filter(x => x.kind === kd); return L.length ? '<div style="font-weight:800; color:#174a59; margin:8px 0 4px;">' + hd + " (" + L.length + ')</div><div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px;">' + L.map(x => '<div style="display:flex; align-items:center; gap:6px; border:1px solid #dbe6e4; border-radius:10px; padding:5px 8px; background:#fff;"><span style="flex:1; min-width:0; font-weight:700; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + acEsc(ppFull(x.who)) + '">' + acEsc(x.who) + "</span>" + pickRole(x.who, kd) + "</div>").join("") + "</div>" : ""; }).join("") +
+        '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px;">' + PP_ROLES.map(([k, l]) => { const bg = ({ p: "#174a59", m: "#1f5f8b", w: "#6a4f9a", g: "#2f7d4f", c: "#9b3b4a", s: "#9a6a12" })[k], mine = ppStaff().filter(x => RL[x.who] === k);
+          return '<div style="border:2px solid ' + bg + '; border-radius:12px; overflow:hidden; background:#fff;"><div style="background:' + bg + '; color:#fff; font-weight:800; padding:7px 10px; display:flex; justify-content:space-between; align-items:center;"><span>' + ({ p: "👁️ الملاحظون", m: "🧭 المراقبون", w: "⏳ المنتظرون", g: "🧑‍🏫 الموجه الطلابي", c: "🗂️ أعضاء الكنترول", s: "📘 معلمو مادة الاختبار" })[k] + " (" + mine.length + ')</span>' + (k === "p" ? '<button type="button" class="svb-mini" data-rrest="p" style="font-size:11.5px;">➕ كل غير المختارين</button>' : "") + "</div>" +
+            '<div style="padding:8px;"><select data-radd="' + k + '" style="width:100%; font:inherit; font-size:14px; padding:7px; border:1.5px solid #c9d8d5; border-radius:9px;"><option value="">➕ اختر اسمًا لإضافته</option>' +
+            [["t", "المعلمون"], ["a", "الإداريون"]].map(([kd, hd]) => { const P2 = ppStaff().filter(x => x.kind === kd && RL[x.who] !== k); return P2.length ? '<optgroup label="' + hd + '">' + P2.map(x => '<option value="' + acEsc(x.who) + '">' + acEsc(x.who) + (RL[x.who] ? " — (" + PP_RN[RL[x.who]] + ")" : "") + "</option>").join("") + "</optgroup>" : ""; }).join("") + "</select>" +
+            '<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;">' + (mine.length ? mine.map(x => '<span style="display:inline-flex; align-items:center; gap:4px; background:#f3f7f7; border:1px solid #d6e2df; border-radius:16px; padding:3px 4px 3px 9px; font-size:13px; font-weight:700;">' + acEsc(x.who) + '<button type="button" data-rdelp="' + acEsc(x.who) + '" style="border:0; background:#fdecea; color:#b42318; border-radius:50%; width:20px; height:20px; cursor:pointer; font-size:12px; line-height:1;">✕</button></span>').join("") : '<span style="color:#99a; font-size:12.5px;">لا أحد بعد</span>') + "</div></div></div>"; }).join("") + "</div>" +
+
         '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px;"><label style="font-size:13.5px; font-weight:700;">عدد الملاحظين في كل لجنة <select id="ppPerC" class="select-styled" style="width:auto; padding:5px 26px 5px 8px;"><option value="auto"' + (P.perC === "auto" ? " selected" : "") + ">توزيع متساوٍ تلقائي</option>" + [1, 2, 3].map(n => '<option value="' + n + '"' + (String(P.perC) === String(n) ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" +
         '<button type="button" class="export-btn" id="ppAutoAll" style="width:auto; flex:none; background:#174a59; color:#fff;">⚡ توزيع تلقائي</button><button type="button" class="export-btn" id="ppShuffle" style="width:auto; flex:none;">🔀 إعادة التوزيع عشوائيًا</button></div></div>' +
       '<div class="pp-sec"><h3>👁️ جدول التوزيع (' + P.rows.filter(r => r.t).length + ')</h3>' +
@@ -15350,6 +15357,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const g = id => document.getElementById(id);
     if (P.year) g("ppYear").value = P.year; else P.year = g("ppYear").value;
     const bindV = (id, k, ev) => g(id).addEventListener(ev || "change", e => { P[k] = e.target.value; if (k === "date") g("ppDateH").textContent = P.date ? atWhen(P.date) : ""; });
+    box0().querySelectorAll("[data-ppg]").forEach(b => b.onclick = () => { const g0 = b.dataset.ppg, L = (P.grades || []).slice(), i = L.indexOf(g0); if (i >= 0) L.splice(i, 1); else L.push(g0); P.grades = ["الأول", "الثاني", "الثالث"].filter(x => L.includes(x)); ppRender(); });
     bindV("ppYear", "year"); bindV("ppTerm", "term"); bindV("ppRound", "round"); bindV("ppDate", "date"); bindV("ppShift", "shift"); bindV("ppSubj", "subject", "input");
     // اللجان
     const box = g("ppBox");
@@ -15372,6 +15380,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     g("ppAddRow").onclick = () => { P.rows.push({ t: "", no: "", note: "" }); ppRender(); };
     g("ppRowEach").onclick = () => { if (!H.length) { showToast("أضف اللجان أولاً"); return; } const have = new Set(P.rows.map(r => String(r.no))); P.rows = P.rows.filter(r => r.t || r.no); H.forEach(h => { if (!have.has(String(h.no))) P.rows.push({ t: "", no: String(h.no), note: "" }); }); P.rows.sort((a, b) => ppNoSort(a.no || 1e9, b.no || 1e9)); if (!P.rows.length) P.rows.push({ t: "", no: "", note: "" }); ppRender(); };
     box.querySelectorAll("[data-role]").forEach(el => el.addEventListener("change", () => { if (el.value) RL[el.dataset.role] = el.value; else delete RL[el.dataset.role]; ppRender(); }));
+    box.querySelectorAll("[data-radd]").forEach(el => el.onchange = () => { if (el.value) { RL[el.value] = el.dataset.radd; ppRender(); } });
+    box.querySelectorAll("[data-rdelp]").forEach(b => b.onclick = () => { delete RL[b.dataset.rdelp]; ppRender(); });
+    box.querySelectorAll("[data-rrest]").forEach(b => b.onclick = () => { ppStaff().forEach(x => { if (!RL[x.who] && x.kind === "t") RL[x.who] = "p"; }); ppRender(); });
     box.querySelectorAll("[data-rall]").forEach(b => b.onclick = () => { const v = b.dataset.rall; ppStaff().forEach(x => { if (v) RL[x.who] = v; else delete RL[x.who]; }); ppRender(); });
     g("ppPerC").onchange = e => { P.perC = e.target.value; };
     const autoAll = shuffle => {
@@ -15394,7 +15405,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       pr.forEach((t, u) => { if (asg[u] != null) rows.push({ t, role: "p", no: use[asg[u]], note: "" }); else rows.push({ t, role: "w", no: "", note: "ملاحظ احتياطي" }); });
       P._rep = rep;
       rows.sort((a, b) => ppNoSort(a.no || 1e9, b.no || 1e9));
-      ["m", "s", "w"].forEach(k => st.filter(x => RL[x.who] === k).forEach(x => rows.push({ t: x.who, role: k, no: "", note: "" })));
+      ["m", "w", "g", "c", "s"].forEach(k => st.filter(x => RL[x.who] === k).forEach(x => rows.push({ t: x.who, role: k, no: "", note: "" })));
       rows.forEach(r => { if (notes[r.t] && !r.note) r.note = notes[r.t]; });
       P.rows = rows; ppRender();
       const covered = new Set(rows.filter(r => r.role === "p").map(r => r.no)), miss = HS.filter(h => !covered.has(String(h.no)));
@@ -15655,26 +15666,28 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const R = P.rows.filter(r => r.t || r.no);
     const PR = R.filter(r => (r.role || "p") === "p").sort((a, b) => ppNoSort(a.no || 1e9, b.no || 1e9) || String(a.t).localeCompare(String(b.t), "ar"));
     const OT = k => R.filter(r => r.t && (r.role || "p") === k).sort((a, b) => String(a.t).localeCompare(String(b.t), "ar"));
-    const M = OT("m"), S = OT("s"), W = OT("w"), sideN = M.length + S.length + W.length + (M.length ? 2 : 0) + (S.length ? 2 : 0) + (W.length ? 2 : 0);
-    const n = Math.max(PR.length, sideN), fs = n > 34 ? 11 : n > 27 ? 12 : n > 20 ? 13 : 14, pd = n > 34 ? 3 : n > 27 ? 4 : n > 20 ? 5 : 6;
-    const thS = bg => "border:1px solid #174a59; padding:" + (pd + 1) + "px 4px; background:" + bg + " !important; color:#fff !important; font-weight:800; font-size:" + (fs - 1) + "px; white-space:nowrap; overflow:hidden; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
-    const td = "border:1px solid #174a59; padding:" + pd + "px 4px; text-align:center; font-size:" + fs + "px;";
-    const p = P.date ? wpDateParts(P.date) : {};
-    const info = '<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px 18px; font-weight:700; font-size:14px; margin:0 0 10px; border:1.5px solid #174a59; border-radius:10px; padding:8px 10px;">' +
-      "<span>العام الدراسي: " + wpEsc(P.year ? P.year + " هـ" : "") + "</span><span>الفصل الدراسي: " + wpEsc(P.term || "") + "</span><span>الدور: " + wpEsc(P.round || "") + "</span>" +
-      (P.date ? "<span>اليوم: " + wpEsc(p.dayName || "") + "</span><span>التاريخ: " + wpEsc(p.hijri || "") + "</span><span>الموافق: " + wpEsc(P.date.split("-").reverse().join("/")) + " م</span>" : "") +
-      "<span>الفترة: " + wpEsc(P.shift || "") + "</span>" + (P.subject ? "<span>المادة: " + wpEsc(P.subject) + "</span>" : "") + "</div>";
-    const cap = (t, bg) => '<div style="background:' + bg + ' !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:800; text-align:center; padding:5px; border-radius:8px 8px 0 0; font-size:' + (fs + 1) + 'px;">' + t + "</div>";
-    const sigH = Math.max(16, fs + 8), sigC = r => r.sig && r.sig.startsWith("data:") ? '<img src="' + r.sig + '" style="height:' + sigH + 'px; max-width:100%; vertical-align:middle;">' : r.sig ? "✓" : "";
+    const SIDE = [["m", "المراقبون", "#1f5f8b"], ["w", "المنتظرون", "#6a4f9a"], ["g", "الموجه الطلابي", "#2f7d4f"], ["c", "أعضاء الكنترول", "#9b3b4a"]].map(([k, t, bg]) => ({ k, t, bg, L: OT(k) })).filter(x => x.L.length), S = OT("s");
+    const sideN = SIDE.reduce((a, x) => a + x.L.length + 2, 0), n = Math.max(PR.length + (S.length ? S.length + 3 : 0), sideN);
+    const fs = n > 36 ? 11 : n > 30 ? 12 : n > 22 ? 13 : 14, pd = n > 30 ? 1 : n > 22 ? 2 : 4;
+    const anyNote = R.some(r => r.note || r.tnote);
+    const thS = bg => "border:1px solid #174a59; padding:" + (pd + 1) + "px 3px; background:" + bg + " !important; color:#fff !important; font-weight:800; font-size:" + (fs - 1) + "px; white-space:nowrap; overflow:hidden; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
+    const td = "border:1px solid #174a59; padding:" + pd + "px 4px; text-align:center; font-size:" + fs + "px; line-height:1.3;";
     const nmFs = t => { const L = String(t || "").length; return L > 22 ? " font-size:" + (fs - 2.5) + "px;" : L > 17 ? " font-size:" + (fs - 1.5) + "px;" : ""; };
+    const sigH = Math.max(14, fs + 4), sigC = r => r.sig && r.sig.startsWith("data:") ? '<img src="' + r.sig + '" style="height:' + sigH + 'px; max-width:100%; vertical-align:middle;">' : r.sig ? "✓" : "";
     const noteC = r => wpEsc([r.note, r.tnote].filter(Boolean).join(" — "));
-    const main = cap("👁️ الملاحظون (" + PR.length + ")", "#174a59") + '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + thS("#2a6f7f") + 'width:6%;">م</th><th style="' + thS("#2a6f7f") + '">الاسم</th><th style="' + thS("#2a6f7f") + 'width:12%;">اللجنة</th><th style="' + thS("#2a6f7f") + 'width:14%;">القاعة</th><th style="' + thS("#2a6f7f") + 'width:14%;">التوقيع</th><th style="' + thS("#2a6f7f") + 'width:16%;">الملاحظات</th></tr></thead><tbody>' +
-      (PR.length ? PR.map((r, i) => "<tr><td style=\"" + td + "\">" + (i + 1) + "</td><td style=\"" + td + "text-align:right; font-weight:700; white-space:nowrap; overflow:hidden;" + nmFs(r.t) + "\">" + wpEsc(r.t || "") + "</td><td style=\"" + td + "font-weight:800;\">" + wpEsc(r.no ? "لجنة " + r.no : "") + "</td><td style=\"" + td + "\">" + wpEsc(ppHallOf(r.no)) + "</td><td style=\"" + td + "padding-top:1px; padding-bottom:1px;\">" + sigC(r) + "</td><td style=\"" + td + "\">" + noteC(r) + "</td></tr>").join("") : '<tr><td colspan="6" style="' + td + '">—</td></tr>') + "</tbody></table>";
-    const side = (t, L, bg) => !L.length ? "" : '<div style="margin-bottom:10px;">' + cap(t + " (" + L.length + ")", bg) + '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + thS(bg) + 'width:9%;">م</th><th style="' + thS(bg) + '">الاسم</th><th style="' + thS(bg) + 'width:22%;">التوقيع</th><th style="' + thS(bg) + 'width:24%;">الملاحظات</th></tr></thead><tbody>' +
-      L.map((r, i) => "<tr><td style=\"" + td + "\">" + (i + 1) + "</td><td style=\"" + td + "text-align:right; font-weight:700; white-space:nowrap; overflow:hidden;" + nmFs(r.t) + "\">" + wpEsc(r.t) + "</td><td style=\"" + td + "padding-top:1px; padding-bottom:1px;\">" + sigC(r) + "</td><td style=\"" + td + "\">" + noteC(r) + "</td></tr>").join("") + "</tbody></table></div>";
-    const sideHTML = side("🧭 المراقبون", M, "#1f5f8b") + side("📘 معلمو المواد", S, "#9a6a12") + side("⏳ المنتظرون", W, "#6a4f9a");
-    const inner = info + '<div style="display:flex; gap:10px; align-items:flex-start;"><div style="flex:' + (sideHTML ? "1.45" : "1") + '; min-width:0;">' + main + "</div>" + (sideHTML ? '<div style="flex:1; min-width:0;">' + sideHTML + "</div>" : "") + "</div>" + hqSigs();
-    return wpGenericPage("توزيع الملاحظين", inner, false);
+    const nameTd = t => '<td style="' + td + 'text-align:right; font-weight:700; white-space:nowrap; overflow:hidden;' + nmFs(t) + '">' + wpEsc(t || "") + "</td>";
+    const sigTd = r => '<td style="' + td + 'padding-top:1px; padding-bottom:1px;">' + sigC(r) + "</td>";
+    const p = P.date ? wpDateParts(P.date) : {}, grades = (P.grades || []).join(" / ");
+    const title = '<div style="text-align:center; font-weight:900; font-size:16px; color:#174a59; margin:0 0 6px;">كشف ملاحظي الاختبارات للفصل الدراسي ' + wpEsc(P.term || "") + " من العام " + wpEsc(P.year || "") + "هـ" + (P.round && P.round !== "الأساسي" ? " — " + wpEsc(P.round) : "") + "</div>";
+    const band = '<table style="width:100%; border-collapse:collapse; margin:0 0 8px;"><tr><td style="' + td + 'font-weight:800; width:22%; font-size:' + (fs + 1) + 'px;">الفترة ' + wpEsc(P.shift || "") + '</td><td style="' + td + 'font-weight:800; font-size:' + (fs + 1) + 'px;">' + wpEsc(P.subject || "") + (grades ? " (" + wpEsc(grades) + ")" : "") + '</td><td style="' + td + 'font-weight:700; width:34%;">' + wpEsc((p.dayName || "") + " " + (p.hijri || "")) + (P.date ? " — " + wpEsc(P.date.split("-").reverse().join("/")) + " م" : "") + "</td></tr></table>";
+    const main = '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + thS("#174a59") + 'width:11%;">اللجنة</th><th style="' + thS("#174a59") + 'width:17%;">مقرها</th><th style="' + thS("#174a59") + '">اسم الملاحظ</th><th style="' + thS("#174a59") + 'width:18%;">التوقيع</th>' + (anyNote ? '<th style="' + thS("#174a59") + 'width:15%;">ملاحظات</th>' : "") + "</tr></thead><tbody>" +
+      (PR.length ? PR.map(r => '<tr><td style="' + td + 'font-weight:800;">' + wpEsc(r.no || "") + '</td><td style="' + td + '">' + wpEsc(ppHallOf(r.no)) + "</td>" + nameTd(r.t) + sigTd(r) + (anyNote ? '<td style="' + td + '">' + noteC(r) + "</td>" : "") + "</tr>").join("") : '<tr><td colspan="5" style="' + td + '">—</td></tr>') + "</tbody></table>";
+    const sTbl = (t, L, bg, mt) => '<table style="width:100%; border-collapse:collapse; table-layout:fixed; margin-top:' + mt + 'px;"><thead><tr><th style="' + thS(bg) + '">' + t + '</th><th style="' + thS(bg) + 'width:36%;">التوقيع</th>' + (anyNote ? '<th style="' + thS(bg) + 'width:22%;">ملاحظات</th>' : "") + "</tr></thead><tbody>" +
+      L.map(r => "<tr>" + nameTd(r.t) + sigTd(r) + (anyNote ? '<td style="' + td + '">' + noteC(r) + "</td>" : "") + "</tr>").join("") + "</tbody></table>";
+    const subjT = S.length ? '<div style="text-align:center; font-weight:800; border:1px solid #174a59; border-bottom:0; padding:' + (pd + 1) + 'px; margin-top:10px; background:#fff8e8 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-size:' + fs + 'px;">معلمو مادة الاختبار</div>' + sTbl("المعلم", S, "#9a6a12", 0) : "";
+    const sideHTML = SIDE.map((x, i) => sTbl(x.t, x.L, x.bg, i ? 10 : 0)).join("");
+    const inner = title + band + '<div style="display:flex; gap:10px; align-items:flex-start;"><div style="flex:' + (sideHTML ? "1.45" : "1") + '; min-width:0;">' + main + subjT + "</div>" + (sideHTML ? '<div style="flex:1; min-width:0;">' + sideHTML + "</div>" : "") + "</div>" + hqSigs();
+    return wpGenericPage("", inner, false);
   }
   function tkSetType(t) {
     const prev = tkType;
@@ -17954,7 +17967,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-28-04";
+window.APP_BUILD = "2026-12-28-06";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
