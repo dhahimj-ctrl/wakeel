@@ -1737,6 +1737,14 @@
       <span class="backup-action-chevron"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
     </button>
 
+    <button class="backup-action-btn restore" id="lcRecoverBtn" hidden>
+      <div class="backup-action-icon" style="font-size:22px;">🛟</div>
+      <div class="backup-action-text">
+        <h4>استرجاع ما لم يصل للسحابة</h4>
+        <p id="lcRecoverTxt">يضيف ما حُفظ على هذا الجهاز ولم يصل للسحابة دون حذف أو تغيير أي شيء موجود</p>
+      </div>
+    </button>
+
     <input type="file" id="restoreJsonFile" accept=".json" style="display:none">
     <div id="restoreConfirmWrap"></div>
   </div>
@@ -4206,7 +4214,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function saveData() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); if (window.__cloudPush) window.__cloudPush(); }
-    catch (e) { console.error("تعذر حفظ البيانات", e); }
+    catch (e) { console.error("تعذر حفظ البيانات", e); try { if (!saveData._w || Date.now() - saveData._w > 20000) { saveData._w = Date.now(); setTimeout(() => showToast("⚠️ لم يُحفظ التعديل: ذاكرة المتصفح ممتلئة — احفظ نسخة احتياطية وراجعني"), 50); } } catch (x) {} }
   }
 
   function showToast(msg) {
@@ -15312,7 +15320,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const noList = [...new Set(Array.from({ length: 21 }, (_, i) => String(i + 1)).concat(data.examNos || [], ppHalls().map(h => String(h.no)).filter(Boolean)))].sort(ppNoSort);
     const roomOpts = [...new Set((data.classes || []).map(c => "فصل " + c).concat(["المصلى", "مصادر التعلم", "معمل الحاسب", "معمل العلوم", "الصالة الرياضية"]))];
     const sel = (id, opts, v) => '<select id="' + id + '" class="select-styled">' + opts.map(o => '<option' + (o === v ? " selected" : "") + ">" + acEsc(o) + "</option>").join("") + "</select>";
-    const saved = ppPlans().slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0));
+    const saved = ppPlans().slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0)), lcM = typeof lcMissing === "function" ? lcMissing() : null;
     document.getElementById("ppBox").innerHTML =
       '<div class="pp-sec"><h3>📋 بيانات الاختبار</h3><div class="sched-grid">' +
         '<div class="field"><label>العام الدراسي</label><select id="ppYear" class="select-styled">' + yOpts + "</select></div>" +
@@ -15358,6 +15366,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       '<div class="vp-btns"><button type="button" class="export-btn" id="ppSave" style="background:#174a59; color:#fff;">💾 ' + (P.id ? "حفظ التعديلات" : "حفظ التوزيع") + '</button><button type="button" class="export-btn" id="ppPrint">🖨️ طباعة</button><button type="button" class="export-btn" id="ppPdf">📄 PDF</button><button type="button" class="export-btn" id="ppWord">📝 Word</button><button type="button" class="export-btn" id="ppNew">➕ توزيع جديد</button></div>' +
       '<div class="vp-btns" style="margin-top:4px;"><span style="font-weight:800; color:#174a59; align-self:center;">📄 استمارة فارغة:</span><button type="button" class="export-btn" id="ppBPrint">🖨️ طباعة</button><button type="button" class="export-btn" id="ppBPdf">📄 PDF</button><button type="button" class="export-btn" id="ppBWord">📝 Word</button></div>' +
       '<div class="detail-header" style="margin-top:16px;"><h2 style="font-size:17px;">📁 المحفوظ: توزيع الملاحظين</h2><span class="count-pill">' + saved.length + "</span></div>" +
+      (lcM && lcM.pp ? '<div style="background:#fff4e0; border:1px solid #f0c27a; border-radius:12px; padding:9px 11px; margin:6px 0; font-size:13.5px; color:#6b4a00;">🛟 يوجد على هذا الجهاز ' + lcM.pp + ' توزيع ملاحظين محفوظ لم يصل للسحابة. <button type="button" class="export-btn" id="ppLcRec" style="width:auto; padding:6px 12px; margin-top:6px;">🛟 استرجاعه</button></div>' : "") +
       (saved.length ? saved.map(x => '<div class="tk-item" style="display:flex; gap:6px; align-items:center; border:1px solid #d6e2df; border-radius:12px; padding:8px 10px; margin:6px 0; background:' + (x.id === P.id ? "#eef6f4" : "#fff") + ';"><div style="flex:1; min-width:0;"><b>🏫 ' + acEsc(atWhen(x.date)) + "</b><div style=\"font-size:12.5px; color:#556;\">الفترة " + acEsc(x.shift) + (x.subject ? " — " + acEsc(x.subject) : "") + " — " + x.rows.filter(r => r.t && (r.role || "p") === "p").length + " ملاحظ، " + x.rows.filter(r => r.t && (r.role || "p") !== "p").length + ' آخرون</div></div><button type="button" class="export-btn" data-ppo="' + x.id + '" style="width:auto; flex:none;">✏️ فتح</button><button type="button" class="export-btn" data-ppp="' + x.id + '" style="width:auto; flex:none;">🖨️</button><button type="button" class="export-btn" data-ppd="' + x.id + '" style="width:auto; flex:none; color:#b42318;">🗑️</button></div>').join("") : '<div class="sched-hint">لا يوجد توزيع محفوظ بعد.</div>');
     const g = id => document.getElementById(id);
     if (P.year) g("ppYear").value = P.year; else P.year = g("ppYear").value;
@@ -15427,7 +15436,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       ppFixedSave(rec);
       if (!rec.id) { rec.id = "pp" + Date.now().toString(36); rec.createdAt = Date.now(); ppPlans().push(rec); } else { const i = ppPlans().findIndex(x => x.id === rec.id); if (i >= 0) ppPlans()[i] = rec; else ppPlans().push(rec); }
       ppCur = JSON.parse(JSON.stringify(rec)); saveData(); ppRender(); showToast("💾 حُفظ توزيع الملاحظين");
-      if (rec.links && (rec.links.groupId || Object.keys(rec.links.ids || {}).length)) ppLinksMake(rec, null, true); };
+      if (rec.links && (rec.links.groupId || Object.keys(rec.links.ids || {}).length)) ppLinksMake(rec, null, true).then(ok => showToast(ok ? "💾 حُفظ وحُدّثت الروابط المرسلة بالمهام الجديدة" : "⚠️ حُفظ، لكن تعذّر تحديث الروابط — تحقق من الاتصال ثم احفظ مرة أخرى")); };
     ppLinksBind(P);
     g("ppPrint").onclick = () => wpOpenDoc(wpShellDoc("توزيع الملاحظين", ppPage(P), { fillPage: true }), "توزيع_الملاحظين_" + P.date);
     g("ppPdf").onclick = () => erExport("pdf", "توزيع الملاحظين " + (P.date || ""), ppPage(P), false);
@@ -15436,6 +15445,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     g("ppBPdf").onclick = () => erExport("pdf", "استمارة توزيع الملاحظين فارغة", ppPage(P, { blank: true }), false);
     g("ppBWord").onclick = () => erExport("word", "استمارة توزيع الملاحظين فارغة", ppWordHTML(P, true), false);
     g("ppNew").onclick = () => { ppCur = ppBlank(); ppRender(); };
+    { const lr = document.getElementById("ppLcRec"); if (lr) lr.onclick = () => { lcRecover(); ppRender(); }; }
     box.querySelectorAll("[data-ppo]").forEach(b => b.onclick = () => { const x = ppPlans().find(y => y.id === b.dataset.ppo); if (x) { ppCur = JSON.parse(JSON.stringify(x)); if (!ppCur.rows.length) ppCur.rows.push({ t: "", no: "", note: "" }); ppRender(); window.scrollTo({ top: 0, behavior: "smooth" }); if (x.links) ppSync(x, true).then(() => { if (ppCur && ppCur.id === x.id) { const y = ppPlans().find(z => z.id === x.id); if (y) { ppCur.rows.forEach(r => { const q = y.rows.find(k => k.t === r.t); if (q) { r.sig = q.sig; r.tnote = q.tnote; r.sigAt = q.sigAt; } }); ppRender(); } } }); } });
     box.querySelectorAll("[data-ppp]").forEach(b => b.onclick = () => { const x = ppPlans().find(y => y.id === b.dataset.ppp); if (x) wpOpenDoc(wpShellDoc("توزيع الملاحظين", ppPage(x), { fillPage: true }), "توزيع_الملاحظين_" + x.date); });
     box.querySelectorAll("[data-ppd]").forEach(b => b.onclick = () => { if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "⚠️ تأكيد"; return; } data.proctorPlans = ppPlans().filter(y => y.id !== b.dataset.ppd); if (ppCur && ppCur.id === b.dataset.ppd) ppCur = ppBlank(); saveData(); ppRender(); showToast("🗑️ حُذف التوزيع"); });
@@ -15461,7 +15471,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
   async function ppLinksMake(P, kind, quiet) {
     const m = document.getElementById("ppLinkMsg"), say = (t, bad) => { if (m) { m.style.color = bad ? "#b3261e" : "#174a59"; m.textContent = t; } };
-    if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { if (!quiet) say("⚠️ إنشاء الروابط يحتاج الاتصال بالسحابة وتسجيل الدخول", true); return; }
+    if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { if (!quiet) say("⚠️ إنشاء الروابط يحتاج الاتصال بالسحابة وتسجيل الدخول", true); return false; }
     const rec = ppPlans().find(x => x.id === P.id) || P; rec.links = rec.links || {}; const L = rec.links;
     const ppl = ppPeople(rec), ok = ppl.filter(w => /^\d{10}$/.test(ppCivil(w))); L.skipped = ppl.filter(w => !ok.includes(w)); L.hmap = L.hmap || {};
     const title = "توزيع الملاحظين", body = ppInfoTxt(rec), dt = rec.date ? atWhen(rec.date) : "";
@@ -15472,7 +15482,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
         await Promise.all(ok.map(async w => { const id = L.ids[w] || Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 4); L.ids[w] = id; await window.__fbdb.collection("notices").doc(id).set(await mkDoc(id, [w])); })); }
       if (ppCur && ppCur.id === rec.id) ppCur.links = JSON.parse(JSON.stringify(L));
       saveData(); ppRender(); if (!quiet) showToast(kind ? "تم إنشاء الرابط" + (L.skipped.length ? " — " + L.skipped.length + " بلا سجل مدني" : "") : "حُدّثت بيانات الروابط");
-    } catch (e) { console.error(e); say("⚠️ تعذر إنشاء الرابط — تحقق من الاتصال", true); }
+      return true;
+    } catch (e) { console.error(e); say("⚠️ تعذر إنشاء الرابط — تحقق من الاتصال", true); return false; }
   }
   async function ppSync(P, quiet) {
     if (!(window.__fbdb && window.__fbauth && window.__fbauth.currentUser)) { if (!quiet) showToast("تحديث التواقيع يحتاج الاتصال بالسحابة"); return; }
@@ -15491,14 +15502,21 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const u = ppUrl(L.ids[w]), ph = ppPhone(w), t = "السلام عليكم ورحمة الله وبركاته\nالمكرم / " + ppFull(w) + "\n\n🏫 مهمتك في الاختبارات\n" + info + "\n\nنأمل الاطلاع على مهمتك والتوقيع عليها عبر الرابط:\n" + u + "\n\nشاكرين تعاونكم — إدارة المدرسة";
     openExternalLink(ph ? "https://wa.me/" + nfWaPhone(ph) + "?text=" + encodeURIComponent(t) : "https://wa.me/?text=" + encodeURIComponent(t));
   }
+  // هل في الشاشة تعديلات لم تُحفظ؟ (الرابط يعرض المحفوظ فقط)
+  function ppDirty(P) {
+    const rec = ppPlans().find(x => x.id === P.id); if (!rec) return false;
+    const pr = X => JSON.stringify({ d: X.date, s: X.shift, u: X.subject, y: X.year, t: X.term, r: X.round, rows: (X.rows || []).filter(r => r.t || r.no).map(r => [r.t, r.role || "p", (r.role || "p") === "p" ? String(r.no || "") : "", (r.note || "").trim()]) });
+    return pr(P) !== pr(rec);
+  }
+  function ppSaveIfDirty(P) { if (P.id && ppDirty(P)) { const b = document.getElementById("ppSave"); if (b) { b.click(); return true; } } return false; }
   function ppLinksBind(P) {
     const g = id => document.getElementById(id); if (!P.id) return;
     const mg = g("ppMkG"); if (mg) mg.onclick = () => ppLinksMake(P, "g");
     const me = g("ppMkE"); if (me) me.onclick = () => ppLinksMake(P, "e");
-    const wg = g("ppWaG"); if (wg) wg.onclick = () => ppWa(P, null);
-    const cg = g("ppCopyG"); if (cg) cg.onclick = () => { const u = ppUrl(P.links.groupId); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); };
+    const wg = g("ppWaG"); if (wg) wg.onclick = () => { ppSaveIfDirty(P); ppWa(ppCur && ppCur.id === P.id ? ppCur : P, null); };
+    const cg = g("ppCopyG"); if (cg) cg.onclick = () => { ppSaveIfDirty(P); const u = ppUrl(P.links.groupId); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); };
     const sy = g("ppSync"); if (sy) sy.onclick = () => ppSync(P);
-    document.querySelectorAll("[data-ppwa]").forEach(b => b.onclick = () => ppWa(P, b.dataset.ppwa));
+    document.querySelectorAll("[data-ppwa]").forEach(b => b.onclick = () => { ppSaveIfDirty(P); ppWa(ppCur && ppCur.id === P.id ? ppCur : P, b.dataset.ppwa); });
   }
 
   /* ----- 📊 إحصائية الملاحظين ----- */
@@ -16480,6 +16498,27 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("exportFullBackup").addEventListener("click", exportFullBackup);
   document.getElementById("shareFullBackup").addEventListener("click", shareFullBackup);
   document.getElementById("backupJsonBtn").addEventListener("click", backupDataAsJSON);
+  // ===== استرجاع ما حُفظ على هذا الجهاز ولم يصل للسحابة (نسخة الجهاز السابقة) — إضافة فقط، لا حذف ولا تعديل =====
+  const LC_KEY = STORE_KEY + "_local_copy";
+  function lcMissing() {
+    let old = null; try { old = JSON.parse(localStorage.getItem(LC_KEY) || "null"); } catch (e) {} if (!old || typeof old !== "object") return null;
+    const add = {}; let n = 0;
+    Object.keys(old).forEach(k => { const o = old[k], c = data[k];
+      if (Array.isArray(o) && o.every(x => x && typeof x === "object" && x.id != null)) { const have = new Set((Array.isArray(c) ? c : []).map(x => x && String(x.id))); const miss = o.filter(x => !have.has(String(x.id))); if (miss.length) { add[k] = miss; n += miss.length; } }
+      else if (c === undefined && o != null) { add[k] = o; n++; } });
+    return { add, n, pp: (add.proctorPlans || []).length };
+  }
+  function lcRecoverUi() {
+    const b = document.getElementById("lcRecoverBtn"); if (!b) return; const M = lcMissing();
+    b.hidden = !(M && M.n); if (M && M.n) document.getElementById("lcRecoverTxt").textContent = "وُجد " + M.n + " عنصرًا محفوظًا على هذا الجهاز وغير موجود في البيانات الحالية" + (M.pp ? " (منها " + M.pp + " توزيع ملاحظين)" : "") + " — يُضاف دون حذف أو تغيير أي شيء";
+  }
+  function lcRecover() {
+    const M = lcMissing(); if (!M || !M.n) { showToast("لا يوجد ما يُسترجع"); lcRecoverUi(); return; }
+    Object.keys(M.add).forEach(k => { if (Array.isArray(M.add[k])) data[k] = (Array.isArray(data[k]) ? data[k] : []).concat(M.add[k]); else data[k] = M.add[k]; });
+    saveData(); refreshAllAfterRestore(); lcRecoverUi(); showToast("🛟 استُرجع " + M.n + " عنصرًا");
+  }
+  document.getElementById("lcRecoverBtn").addEventListener("click", lcRecover);
+  setTimeout(lcRecoverUi, 2500);
   document.getElementById("restoreJsonBtn").addEventListener("click", () => {
     document.getElementById("restoreJsonFile").click();
   });
@@ -17791,7 +17830,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const old = localStorage.getItem(PUSH_KEY), dev = (/android/i.test(navigator.userAgent) ? "أندرويد" : /iphone|ipad/i.test(navigator.userAgent) ? "آيفون" : "كمبيوتر") + " — " + new Date().toLocaleDateString("ar-SA");
     data.pushTokens = (data.pushTokens || []).filter(x => x && x.t !== token && x.t !== old).concat([{ t: token, dev, at: Date.now() }]).slice(-6);
     localStorage.setItem(PUSH_KEY, token);
-    const c = rmCfg(); c.on = true; localStorage.setItem(RM_KEY, JSON.stringify(c)); pushSyncCfg(c); saveData();
+    const c = rmCfg(); c.on = true; localStorage.setItem(RM_KEY, JSON.stringify(c)); pushSyncCfg(c); saveData(); setTimeout(() => pushPlanSync(true), 1500);
   }
   function pushDisable() { const t = localStorage.getItem(PUSH_KEY); data.pushTokens = (data.pushTokens || []).filter(x => x && x.t !== t); localStorage.removeItem(PUSH_KEY); saveData(); try { firebase.messaging && firebase.messaging().deleteToken().catch(() => {}); } catch (e) {} }
   function rmFired() { try { return JSON.parse(localStorage.getItem(RM_FIRED) || "{}"); } catch (e) { return {}; } }
@@ -17840,8 +17879,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const rmHM = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
   const rmFmt = m => { const h = Math.floor(m / 60), mm = m % 60, h12 = ((h + 11) % 12) + 1; return h12 + ":" + String(mm).padStart(2, "0") + (h < 12 ? " ص" : " م"); };
   const rmMinTxt = n => n === 1 ? "دقيقة" : n === 2 ? "دقيقتين" : n <= 10 ? n + " دقائق" : n + " دقيقة";
-  function rmTodayEvents() {
-    const c = rmCfg(), date = todayISODate(); if (!dayNameFromDate(date)) return [];
+  function rmTodayEvents(dIn, cIn) {
+    const c = cIn || rmCfg(), date = dIn || todayISODate(); if (!dayNameFromDate(date)) return [];
     const PT = (periodTimesFor(date) || []).map(x => ({ s: rmHM(x.start), e: rmHM(x.end) })).filter(x => x.s != null && x.e != null);
     if (!PT.length && !(data.dutyTimes && (data.dutyTimes.recessStart || data.dutyTimes.endDuty))) return [];
     const dB = k => Math.max(0, Number(c[k] != null ? c[k] : c.dutyBefore) || 0), RB = dB("recessBefore"), EB = dB("endBefore"), preN = n => n ? "بعد " + rmMinTxt(n) + " " : "الآن ", day = dayNameFromDate(date);
@@ -17862,6 +17901,36 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     if (c.endDuty && E0 != null) ev.push({ k: "end", duty: true, at: E0 - EB, t: preN(EB) + "تبدأ مناوبة نهاية الدوام — " + dutyTxt("endOfDay"), b: "المناوبة الساعة " + rmFmt(E0) });
     return ev.map(x => Object.assign(x, { key: date + ":" + x.k }));
   }
+
+  // ===== تصدير التذكيرات إلى تقويم الجوال (ملف ics) — يصل التنبيه من الجوال نفسه والمنصة مغلقة =====
+  function rmIcsEsc(v) { return String(v || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function rmIcsFold(l) { const o = []; let x = l; while (x.length > 60) { let n = 60; const cc = x.charCodeAt(n - 1); if (cc >= 0xD800 && cc <= 0xDBFF) n--; o.push(x.slice(0, n)); x = " " + x.slice(n); } o.push(x); return o.join("\r\n"); }
+  function rmIcsBuild(from, to) {
+    const pad = n => String(n).padStart(2, "0"), iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    const dt = (ds, m) => ds.replace(/-/g, "") + "T" + pad(Math.floor(m / 60)) + pad(m % 60) + "00";
+    const hs = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+    const G = {}, order = [];
+    for (let d = new Date(from + "T00:00:00"), i = 0; i < 400; d.setDate(d.getDate() + 1), i++) {
+      const ds = iso(d); if (ds > to) break; if (typeof isHoliday === "function" && isHoliday(ds)) continue;
+      rmTodayEvents(ds).forEach(x => { if (x.at == null || !(x.at >= 0)) return; const sg = d.getDay() + "|" + x.k + "|" + x.at + "|" + x.t + "|" + x.b; if (!G[sg]) { G[sg] = { x, ds: [] }; order.push(sg); } G[sg].ds.push(ds); });
+    }
+    const now = new Date(), stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "T" + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + "00Z";
+    const ev = [], vev = (uid, ds, m, title, desc, count) => { ev.push(["BEGIN:VEVENT", "UID:" + uid + "@wakeel", "DTSTAMP:" + stamp, "DTSTART;TZID=Asia/Riyadh:" + dt(ds, m), "DURATION:PT5M", count > 1 ? "RRULE:FREQ=WEEKLY;COUNT=" + count : "", "SUMMARY:" + rmIcsEsc(title), desc ? "DESCRIPTION:" + rmIcsEsc(desc) : "", "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + rmIcsEsc(title), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"].filter(Boolean).map(rmIcsFold).join("\r\n")); };
+    let n = 0;
+    order.forEach(sg => { const g = G[sg], L = g.ds; let st = 0; for (let i = 1; i <= L.length; i++) { const brk = i === L.length || (new Date(L[i] + "T00:00:00") - new Date(L[i - 1] + "T00:00:00")) / 864e5 !== 7; if (brk) { vev("r" + hs(sg) + "-" + L[st].replace(/-/g, ""), L[st], g.x.at, g.x.t, g.x.b, i - st); n += i - st; st = i; } } });
+    const c = rmCfg();
+    if (c.custom) (data.reminders || []).forEach(r => { if (r.done || !r.date || !r.time || r.date < from) return; const m = rmHM(r.time); if (m == null) return; vev("c" + hs(String(r.id)), r.date, m, "تذكير: " + r.text, "", 1); n++; });
+    const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//wakeel//reminders//AR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + rmIcsEsc("تذكيرات المدرسة"), "X-WR-TIMEZONE:Asia/Riyadh",
+      "BEGIN:VTIMEZONE", "TZID:Asia/Riyadh", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0300", "TZOFFSETTO:+0300", "TZNAME:+03", "END:STANDARD", "END:VTIMEZONE"].concat(ev, ["END:VCALENDAR"]).join("\r\n") + "\r\n";
+    return { body, n, files: ev.length };
+  }
+  function rmIcsDownload() {
+    const f = (document.getElementById("rmIcsFrom") || {}).value || todayISODate(), t = (document.getElementById("rmIcsTo") || {}).value || f;
+    if (t < f) { showToast("تاريخ النهاية قبل البداية"); return; }
+    const R = rmIcsBuild(f, t); if (!R.n) { showToast("لا توجد مواعيد في هذه الفترة — تأكد من أوقات الحصص والخيارات المفعّلة"); return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([R.body], { type: "text/calendar;charset=utf-8" })); a.download = "school-reminders.ics"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+    showToast("تم تجهيز " + R.n + " تنبيهًا — افتح الملف لإضافته إلى التقويم");
+  }
   function rmTick() {
     const c = rmCfg(); if (!c.on) return;
     const now = new Date(), nm = now.getHours() * 60 + now.getMinutes(), f = rmFired();
@@ -17872,6 +17941,37 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     });
   }
   // ردود الروابط الجديدة
+
+  // خطة الإشعارات للخادم: تُحسب هنا (بنفس منطق التذكيرات) وتُكتب في school/push، والخادم يرسل ما حان وقته
+  const PUSH_PLAN_DAYS = 21, PUSH_PLAN_H = "wakeel_push_plan_h";
+  function pushPlanBuild() {
+    const c = Object.assign({}, RM_DEF, data.pushCfg || {}), out = [], pad = n => String(n).padStart(2, "0"), now = Date.now();
+    if (!c.on) return out;
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    for (let i = 0; i < PUSH_PLAN_DAYS; i++, d.setDate(d.getDate() + 1)) {
+      const ds = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); if (typeof isHoliday === "function" && isHoliday(ds)) continue;
+      const t0 = Date.parse(ds + "T00:00:00+03:00");
+      rmTodayEvents(ds, c).forEach(x => { if (x.at == null || !(x.at >= 0)) return; const a = t0 + x.at * 6e4; if (a > now - 5 * 6e4) out.push({ a, k: ds + ":" + x.k, t: x.t, b: x.b || "" }); });
+    }
+    if (c.custom) (data.reminders || []).forEach(r => { if (r.done || !r.date || !r.time) return; const a = Date.parse(r.date + "T" + r.time + ":00+03:00"); if (a > now - 5 * 6e4 && a < now + 60 * 864e5) out.push({ a, k: "c:" + r.id + ":" + a, t: "تذكير: " + r.text, b: "" }); });
+    return out.sort((x, y) => x.a - y.a);
+  }
+  let pushPlanBusy = false;
+  async function pushPlanSync(force) {
+    const db = window.__fbdb, au = window.__fbauth; if (pushPlanBusy || !db || !(au && au.currentUser)) return;
+    const toks = (data.pushTokens || []).map(x => x && x.t).filter(Boolean); if (!toks.length) return;
+    const c = Object.assign({}, RM_DEF, data.pushCfg || {}), plan = pushPlanBuild(), doc = { tokens: toks, on: !!c.on, replies: !!(c.on && c.replies), plan, test: data.pushTest || null };
+    const h = JSON.stringify(doc) + "|" + todayISODate(); let old = ""; try { old = localStorage.getItem(PUSH_PLAN_H) || ""; } catch (e) {}
+    if (!force && h === old) return;
+    pushPlanBusy = true;
+    try { await db.collection("school").doc("push").set(Object.assign(doc, { updatedAt: new Date().toISOString(), by: (au.currentUser.email || "") })); try { localStorage.setItem(PUSH_PLAN_H, h); } catch (e) {} window.__pushPlanErr = ""; }
+    catch (e) { window.__pushPlanErr = (e && (e.code || e.message)) || String(e); }
+    pushPlanBusy = false;
+  }
+  async function pushServerState() {
+    const db = window.__fbdb; if (!db) return null;
+    try { const s = await db.collection("school").doc("pushState").get(); return s.exists ? s.data() : {}; } catch (e) { return null; }
+  }
   function rmReplySig() {
     const out = {}, add = (r, lbl) => { if (!r || !r.id) return; const s = [r.replyAt || "", r.apprAt || "", r.mgrAt || ""].join("|"); if (s !== "||") out[r.id] = { s, lbl }; };
     (data.officialInq || []).forEach(r => add(r, "مساءلة " + (r.teacher || ""))); (data.officialAlerts || []).forEach(r => add(r, "تنبيه " + (r.teacher || "")));
@@ -17893,6 +17993,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.addEventListener("visibilitychange", rmWake); setTimeout(rmWake, 2000);
   setInterval(rmTick, 20000); setTimeout(rmTick, 3000);
   setInterval(rmPoll, 180000); setTimeout(rmPoll, 15000);
+  setInterval(() => pushPlanSync(), 60000); setTimeout(() => pushPlanSync(), 8000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { rmTick(); } });
   // نافذة الإعدادات
   const rmM = (() => { const m = document.createElement("div"); m.className = "wem"; m.id = "rmModal"; m.hidden = true; document.body.appendChild(m);
@@ -17908,7 +18009,17 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       '<div class="rm-sec">🔔 إشعارات تصل والمنصة مغلقة (من الخادم)</div>' +
       (pushOn() ? '<div class="rm-next" style="background:#e8f6ee; color:#146c3a;">✅ مفعّلة على هذا الجهاز — تصل التذكيرات وردود الروابط حتى لو أُغلقت المنصة.</div><div class="vp-btns"><button type="button" class="export-btn" id="pushTest">📨 إرسال إشعار تجريبي من الخادم</button><button type="button" class="export-btn" id="pushOff">إيقاف على هذا الجهاز</button></div>'
         : '<label class="rm-num" style="display:block;">مفتاح Web Push (من Firebase ← إعدادات المشروع ← Cloud Messaging)<input type="text" id="pushVapid" dir="ltr" style="width:100%; font-size:12px;" placeholder="BEl..." value="' + acEsc(data.pushVapid || "") + '"></label><button type="button" class="export-btn" id="pushOnBtn">🔔 تفعيل الإشعارات على هذا الجهاز</button>') +
+      '<div id="pushSrv" style="font-size:12px; margin-top:4px; color:#556;"></div>' +
       '<div id="pushMsg" style="font-size:12px; color:#556; margin-top:4px;">' + ((data.pushTokens || []).length ? "الأجهزة المسجلة: " + data.pushTokens.map(x => acEsc(x.dev || "جهاز")).join("، ") : "") + "</div>" +
+      (() => { const t0 = todayISODate(), e0 = new Date(t0 + "T00:00:00"); e0.setDate(e0.getDate() + 90); const pd = n => String(n).padStart(2, "0"), t1 = e0.getFullYear() + "-" + pd(e0.getMonth() + 1) + "-" + pd(e0.getDate());
+        return '<div class="rm-sec">📅 تقويم الجوال — يصل التنبيه والمنصة مغلقة</div><div class="rm-next" style="background:#eef3fb; color:#1d3d6b;">ينزّل ملفًا بمواعيد التذكير المفعّلة أدناه (الطابور، الحصص، المناوبات مع أسمائهم، تذكيراتي) لكل أيام الدوام في الفترة — بدون الإجازات وبأوقات كل فترة. يرن التنبيه من تقويم الجوال في وقته حتى بدون إنترنت.</div>' +
+        '<div class="rm-dt"><label>من<input type="date" id="rmIcsFrom" value="' + t0 + '"></label><label>إلى<input type="date" id="rmIcsTo" value="' + t1 + '"></label></div>' +
+        '<button type="button" class="export-btn" id="rmIcsBtn">📅 إضافة إلى تقويم الجوال</button>' +
+        '<details style="font-size:12.5px; color:#334; margin-top:6px; line-height:1.8;"><summary style="cursor:pointer; font-weight:700;">طريقة الإضافة في أندرويد</summary>' +
+        '<b>جوال سامسونج:</b> افتح الملف من التنزيلات ← اختر «تقويم Samsung» ← حفظ.<br>' +
+        '<b>تقويم Google:</b> تطبيقه لا يستورد الملفات، فافتح <span dir="ltr">calendar.google.com</span> في Chrome ← ⋮ ← «موقع سطح المكتب» ← ⚙️ الإعدادات ← «إنشاء تقويم جديد» باسم «تذكيرات المدرسة» ← «استيراد» ← اختر الملف وهذا التقويم ← استيراد.<br>' +
+        '<b>مهم:</b> في تطبيق تقويم Google ← الإعدادات ← «تذكيرات المدرسة» ← الإشعار الافتراضي ← «عند بدء الحدث» (موعد كل حدث هو وقت التنبيه نفسه).<br>' +
+        '<b>عند تغيّر الجدول أو المناوبين:</b> احذف تقويم «تذكيرات المدرسة» وأعد التنزيل والاستيراد.</details>'; })() +
       ck("wake", "🔆 إبقاء الشاشة تعمل والمنصة مفتوحة (حتى لا يوقفها الجوال)") + '<div class="rm-next" style="background:#eef6f4; color:#174a59;">في الجوال: التذكير يصل في وقته فقط والمنصة ظاهرة على الشاشة. إن كانت في الخلفية أو الشاشة مقفلة يوقفها الجوال، ويصل التذكير «فائتًا» عند فتحها (خلال 15 دقيقة). على الكمبيوتر يكفي أن تبقى الصفحة مفتوحة.</div>' +
       '<div class="rm-sec">الصوت</div>' + ck("sound", "🔔 نغمة تنبيه") + ck("voice", "🗣️ صوت منطوق بالعربي") +
       '<div class="rm-voice"><label>نوع الصوت<select id="rmMale" class="select-styled"><option value="1"' + (c.male ? " selected" : "") + '>👨 رجل</option><option value="0"' + (!c.male ? " selected" : "") + '>👩 امرأة</option></select></label>' +
@@ -17949,7 +18060,11 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const pon = document.getElementById("pushOnBtn"); if (pon) pon.onclick = async () => { const m = document.getElementById("pushMsg"); if (pvk) data.pushVapid = pvk.value.trim(); pon.disabled = true; m.textContent = "جارٍ التفعيل…";
       try { await pushEnable(); showToast("تم تفعيل الإشعارات على هذا الجهاز"); rmRender(); } catch (e) { pon.disabled = false; m.style.color = "#b3261e"; m.textContent = "⚠️ " + ((e && e.message) || e); } };
     const pof = document.getElementById("pushOff"); if (pof) pof.onclick = () => { pushDisable(); showToast("أُوقفت إشعارات الخادم على هذا الجهاز"); rmRender(); };
-    const pts = document.getElementById("pushTest"); if (pts) pts.onclick = () => { data.pushTest = { id: Date.now().toString(36), at: Date.now() }; saveData(); showToast("سيصل الإشعار التجريبي خلال دقيقة — جرّب إغلاق المنصة الآن"); };
+    const icb = document.getElementById("rmIcsBtn"); if (icb) icb.onclick = rmIcsDownload;
+    const psv = document.getElementById("pushSrv"); if (psv && (data.pushTokens || []).length) { psv.textContent = "جارٍ فحص الخادم…"; pushServerState().then(st => { if (!psv.isConnected) return; const m = st && st.lastRun ? Math.round((Date.now() - Date.parse(st.lastRun)) / 6e4) : null;
+      psv.innerHTML = m != null && m <= 5 ? '<span style="color:#146c3a;">🟢 الخادم يعمل — آخر فحص قبل ' + (m < 1 ? "أقل من دقيقة" : rmMinTxt(m)) + (st.lastSent ? " · آخر إشعار أُرسل: " + acEsc(new Date(st.lastSent).toLocaleString("ar-SA-u-ca-gregory", { hour: "numeric", minute: "2-digit", day: "numeric", month: "numeric" })) : "") + "</span>"
+        : '<span style="color:#b3261e;">🔴 الخادم لا يعمل' + (m != null ? " — آخر تشغيل قبل " + rmMinTxt(m) : " — لم يُركَّب برنامج الإرسال بعد") + "</span>" + (window.__pushPlanErr ? " · خطأ المزامنة: " + acEsc(window.__pushPlanErr) : ""); }); }
+    const pts = document.getElementById("pushTest"); if (pts) pts.onclick = () => { data.pushTest = { id: Date.now().toString(36), at: Date.now() }; saveData(); pushPlanSync(true).then(() => showToast(window.__pushPlanErr ? "⚠️ تعذّر الوصول للخادم: " + window.__pushPlanErr : "سيصل الإشعار التجريبي خلال دقيقة — جرّب إغلاق المنصة الآن")); };
     document.getElementById("rmTest").onclick = () => { rmAudio(); rmNotify("تجربة: بعد 5 دقائق تبدأ الحصة الثالثة", "هكذا سيظهر التذكير ويُسمع", { test: true, tag: "test" }); };
     document.getElementById("rmAdd").onclick = () => {
       const text = document.getElementById("rmText").value.trim(), date = document.getElementById("rmDate").value, time = document.getElementById("rmTime").value;
@@ -18008,7 +18123,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-28-10";
+window.APP_BUILD = "2026-12-29-2";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
@@ -18091,6 +18206,32 @@ const EMBED_FIREBASE_CONFIG = {
 
   function getSync() { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "{}"); } catch (e) { return {}; } }
   function setSync(o) { try { localStorage.setItem(SYNC_KEY, JSON.stringify(Object.assign(getSync(), o))); } catch (e) {} }
+  /* ---- دمج ثلاثي عند تعارض جهازين: آخر نسخة متزامنة (الأساس) + السحابة + هذا الجهاز — حتى لا يمحو جهازٌ ما حفظه جهاز آخر ---- */
+  const mjEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const mjPlain = o => !!o && typeof o === "object" && !Array.isArray(o);
+  const mjIdArr = a => Array.isArray(a) && a.every(x => mjPlain(x) && x.id != null);
+  function merge3(b, c, m) {
+    if (mjEq(m, b)) return c;
+    if (mjEq(c, b) || mjEq(m, c)) return m;
+    if (Array.isArray(c) && Array.isArray(m) && mjIdArr(c) && mjIdArr(m) && (c.length || m.length)) {
+      const B = new Map((mjIdArr(b) ? b : []).map(x => [String(x.id), x])), M = new Map(m.map(x => [String(x.id), x])), seen = new Set(), out = [];
+      c.forEach(x => { const k = String(x.id); seen.add(k); const mx = M.get(k), bx = B.get(k);
+        if (mx === undefined) { if (bx === undefined || !mjEq(x, bx)) out.push(x); return; }   // حُذف هنا ولم يتغير هناك ← يبقى محذوفًا
+        out.push(merge3(bx, x, mx)); });
+      m.forEach(x => { const k = String(x.id); if (seen.has(k)) return; const bx = B.get(k); if (bx === undefined || !mjEq(x, bx)) out.push(x); }); // جديد هنا ← يُضاف
+      return out;
+    }
+    if (mjPlain(c) && mjPlain(m)) { const bb = mjPlain(b) ? b : {}, out = {}; new Set(Object.keys(c).concat(Object.keys(m))).forEach(k => { const r = merge3(bb[k], c[k], m[k]); if (r !== undefined) out[k] = r; }); return out; }
+    return m;
+  }
+  function idbKV() { return new Promise((res, rej) => { const r = indexedDB.open("wakeel_sync", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+  async function baseGet() { try { const d = await idbKV(); return await new Promise(res => { const q = d.transaction("kv").objectStore("kv").get("base"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+  async function baseSet(v, t) { try { const d = await idbKV(); d.transaction("kv", "readwrite").objectStore("kv").put({ v, t }, "base"); } catch (e) {} }
+  async function mergeWithCloud(c, local, baseVer) {
+    const B = await baseGet(), base = B && B.v === baseVer ? B.t : null;
+    try { localStorage.setItem(STORE_KEY + "_local_copy", local); } catch (e) {}
+    return JSON.stringify(merge3(base ? JSON.parse(base) : null, JSON.parse(c.text), JSON.parse(local)));
+  }
   function show(id) { ["clLoading", "clSetup", "clLogin"].forEach(x => $(x).hidden = x !== id); $("clOverlay").hidden = false; }
   function status(text, cls) { $("clStatus").textContent = text; $("clDot").className = "cl-dot" + (cls ? " " + cls : ""); }
 
@@ -18149,9 +18290,14 @@ const EMBED_FIREBASE_CONFIG = {
     pushing = true;
     status("جارٍ الحفظ…", "busy");
     try {
-      const text = localStorage.getItem(STORE_KEY) || "{}";
+      let text = localStorage.getItem(STORE_KEY) || "{}";
+      const sv = getSync().version, meta = await db.collection("school").doc("meta").get();
+      if (meta.exists && meta.data().version !== sv) {   // جهاز آخر حفظ منذ آخر مزامنة ← ندمج بدل أن نمحو ما حفظه
+        const c = await readCloud();
+        if (c) { text = await mergeWithCloud(c, text, sv); localStorage.setItem(STORE_KEY, text); if (window.__reloadFromStorage) window.__reloadFromStorage(false); }
+      }
       const v = await writeCloud(text);
-      setSync({ version: v, pending: false });
+      setSync({ version: v, pending: false }); baseSet(v, text);
       status("محفوظ في السحابة");
     } catch (e) {
       console.error(e);
@@ -18180,7 +18326,7 @@ const EMBED_FIREBASE_CONFIG = {
         const c = await readCloud();
         if (!c) return;
         localStorage.setItem(STORE_KEY, c.text);
-        setSync({ version: c.version, pending: false });
+        setSync({ version: c.version, pending: false }); baseSet(c.version, c.text);
         if (window.__reloadFromStorage) window.__reloadFromStorage(true);
         status("محفوظ في السحابة");
       } catch (e) { console.error(e); }
@@ -18199,10 +18345,15 @@ const EMBED_FIREBASE_CONFIG = {
         if (local) await pushNow(); else status("محفوظ في السحابة");
       } else if (sync.pending && sync.version === c.version && local) {
         await pushNow(); // unsynced edits made on this device since the last sync
+      } else if (local && local !== c.text && sync.pending) {
+        // تعديلات على هذا الجهاز لم تصل للسحابة، وجهاز آخر حفظ في الأثناء ← دمج الاثنين
+        const merged = await mergeWithCloud(c, local, sync.version);
+        localStorage.setItem(STORE_KEY, merged);
+        setSync({ version: c.version, pending: true }); baseSet(c.version, c.text);
+        await pushNow();
       } else {
-        if (local && local !== c.text && sync.pending) localStorage.setItem(STORE_KEY + "_local_copy", local);
         localStorage.setItem(STORE_KEY, c.text);
-        setSync({ version: c.version, pending: false });
+        setSync({ version: c.version, pending: false }); baseSet(c.version, c.text);
         status("محفوظ في السحابة");
       }
       listen();
