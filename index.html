@@ -3497,9 +3497,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         msg("", true); document.getElementById("ppStep1").style.display = "none";
         const row = (k, v, big) => v ? '<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px dashed #cfe0e3;"><span style="color:#556; font-weight:700;">' + k + '</span><b style="' + (big ? "font-size:20px; color:#174a59;" : "") + '">' + esc(v) + "</b></div>" : "";
         document.getElementById("ppStep2").innerHTML = '<div style="border:2px solid #174a59; border-radius:14px; padding:10px 14px; margin:10px 0; background:#f6fbfa;"><div style="font-weight:800; font-size:17px; color:#174a59; margin-bottom:4px;">👤 ' + esc(A.n || hashes[h].stringValue || "") + "</div>" +
-          row("المهمة", A.r, true) + row("اللجنة", A.c ? "لجنة " + A.c : "", true) + row("القاعة", A.h, true) + "</div>" +
+          row("المادة", (f.subject || {}).stringValue || "", true) + row("المهمة", A.r, true) + row("اللجنة", A.c ? "لجنة " + A.c : "", true) + row("القاعة", A.h, true) + "</div>" +
+          '<button type="button" id="ppCardDl" style="display:block; width:100%; margin:0 0 12px; padding:11px; border-radius:12px; border:1.5px solid #174a59; background:#fff; color:#174a59; font-weight:800; font-size:15.5px; cursor:pointer;">📥 حفظ بطاقة مهمتي صورة في الجهاز</button>' +
           '<div class="ack-pad"><div class="ack-pad-h">✍️ وقّع بإصبعك داخل المربع</div><canvas id="ppPad"></canvas><button type="button" id="ppPadClr" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' +
           '<div class="ack-form"><label for="ppNote">🗒️ ملاحظاتك (اختياري)</label><textarea id="ppNote" rows="3" maxlength="200" placeholder="اكتب ملاحظتك هنا…"></textarea><button id="ppSend">✅ تأكيد واستلام المهمة</button></div>';
+        document.getElementById("ppCardDl").onclick = () => {
+          const subj = (f.subject || {}).stringValue || "", W = 1080, M = 60, fam = getComputedStyle(document.body).fontFamily || "sans-serif";
+          const R = [["المادة", subj], ["المهمة", A.r], ["اللجنة", A.c ? "لجنة " + A.c : ""], ["القاعة", A.h]].filter(r => r[1]);
+          const c = document.createElement("canvas"), x = c.getContext("2d"); x.font = "500 34px " + fam;
+          const wrap = (t, mw) => { const out = []; String(t).split("\n").forEach(par => { let ln = ""; par.split(" ").forEach(w => { const tt = ln ? ln + " " + w : w; if (x.measureText(tt).width > mw && ln) { out.push(ln); ln = w; } else ln = tt; }); if (ln) out.push(ln); }); return out; };
+          const lines = wrap(body + (date ? "\n" + date : ""), W - 2 * M - 40), cardH = 130 + R.length * 112, H = 250 + lines.length * 50 + 40 + cardH + 90;
+          c.width = W; c.height = H; x.direction = "rtl";
+          x.fillStyle = "#f6f1e7"; x.fillRect(0, 0, W, H); x.fillStyle = "#174a59"; x.fillRect(0, 0, W, 16);
+          x.textAlign = "center"; x.fillStyle = "#174a59"; x.font = "700 40px " + fam; x.fillText("مدرسة عطاء بن أبي رباح المتوسطة", W / 2, 95);
+          x.fillStyle = "#1d2b2f"; x.font = "800 56px " + fam; x.fillText(title, W / 2, 175);
+          x.fillStyle = "#334"; x.font = "500 34px " + fam; let y = 245; lines.forEach(l => { x.fillText(l, W / 2, y); y += 50; });
+          const cy = y + 10, rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+          rr(M, cy, W - 2 * M, cardH, 30); x.fillStyle = "#f6fbfa"; x.fill(); x.lineWidth = 5; x.strokeStyle = "#174a59"; x.stroke();
+          x.textAlign = "right"; x.fillStyle = "#174a59"; x.font = "800 48px " + fam; x.fillText("👤 " + (A.n || hashes[h].stringValue || ""), W - M - 40, cy + 82);
+          let ry = cy + 115; R.forEach(([k, v]) => { x.textAlign = "right"; x.fillStyle = "#556"; x.font = "700 38px " + fam; x.fillText(k, W - M - 40, ry + 62); x.textAlign = "left"; x.fillStyle = "#174a59"; x.font = "800 54px " + fam; x.fillText(v, M + 40, ry + 66);
+            x.setLineDash([12, 9]); x.strokeStyle = "#cfe0e3"; x.lineWidth = 2; x.beginPath(); x.moveTo(M + 30, ry + 98); x.lineTo(W - M - 30, ry + 98); x.stroke(); x.setLineDash([]); ry += 112; });
+          c.toBlob(bl => { if (!bl) return; const u = URL.createObjectURL(bl), a = document.createElement("a"); a.href = u; a.download = "my-task-" + (subj ? subj.replace(/\s+/g, "-") + "-" : "") + Date.now().toString(36) + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000); msg("✅ حُفظت الصورة في التنزيلات — تجدها في معرض الصور أو الملفات", true); }, "image/png");
+        };
         const cv = document.getElementById("ppPad"); let drawn = false, last = null, ctx;
         const setup = () => { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = 2.6; ctx.strokeStyle = "#0b2a6b"; drawn = false; };
         setup(); const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -15475,7 +15494,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const rec = ppPlans().find(x => x.id === P.id) || P; rec.links = rec.links || {}; const L = rec.links;
     const ppl = ppPeople(rec), ok = ppl.filter(w => /^\d{10}$/.test(ppCivil(w))); L.skipped = ppl.filter(w => !ok.includes(w)); L.hmap = L.hmap || {};
     const title = "توزيع الملاحظين", body = ppInfoTxt(rec), dt = rec.date ? atWhen(rec.date) : "";
-    const mkDoc = async (id, who) => { const H = {}, AS = {}; for (const w of who) { const hh = await ackHash(ppCivil(w), id); H[hh] = w; AS[hh] = ppAssignOf(rec, w); L.hmap[id + "|" + hh] = w; } return { title, body, dateText: dt, hashes: H, assign: AS, createdAt: new Date().toISOString(), mode: "pplan" }; };
+    const mkDoc = async (id, who) => { const H = {}, AS = {}; for (const w of who) { const hh = await ackHash(ppCivil(w), id); H[hh] = w; AS[hh] = ppAssignOf(rec, w); L.hmap[id + "|" + hh] = w; } return { title, body, dateText: dt, subject: String(rec.subject || "").trim(), hashes: H, assign: AS, createdAt: new Date().toISOString(), mode: "pplan" }; };
     try {
       if (kind === "g" || (!kind && L.groupId)) { if (!L.groupId) L.groupId = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6); say("جارٍ تجهيز رابط القروب…"); await window.__fbdb.collection("notices").doc(L.groupId).set(await mkDoc(L.groupId, ok)); }
       if (kind === "e" || (!kind && Object.keys(L.ids || {}).length)) { L.ids = L.ids || {}; say("جارٍ تجهيز الروابط الخاصة…");
@@ -15511,9 +15530,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   function ppSaveIfDirty(P) { if (P.id && ppDirty(P)) { const b = document.getElementById("ppSave"); if (b) { b.click(); return true; } } return false; }
   function ppLinksBind(P) {
     const g = id => document.getElementById(id); if (!P.id) return;
-    const mg = g("ppMkG"); if (mg) mg.onclick = () => ppLinksMake(P, "g");
+    const subjWarn = () => { if (!String((ppCur || P).subject || "").trim()) showToast("ℹ️ لم تُكتب المادة — لن تظهر في الرابط. اكتبها في خانة «المادة» ثم احفظ"); };
+    const mg = g("ppMkG"); if (mg) mg.onclick = () => { subjWarn(); ppLinksMake(P, "g"); };
     const me = g("ppMkE"); if (me) me.onclick = () => ppLinksMake(P, "e");
-    const wg = g("ppWaG"); if (wg) wg.onclick = () => { ppSaveIfDirty(P); ppWa(ppCur && ppCur.id === P.id ? ppCur : P, null); };
+    const wg = g("ppWaG"); if (wg) wg.onclick = () => { subjWarn(); ppSaveIfDirty(P); ppWa(ppCur && ppCur.id === P.id ? ppCur : P, null); };
     const cg = g("ppCopyG"); if (cg) cg.onclick = () => { ppSaveIfDirty(P); const u = ppUrl(P.links.groupId); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط"), () => prompt("انسخ الرابط", u)); };
     const sy = g("ppSync"); if (sy) sy.onclick = () => ppSync(P);
     document.querySelectorAll("[data-ppwa]").forEach(b => b.onclick = () => { ppSaveIfDirty(P); ppWa(ppCur && ppCur.id === P.id ? ppCur : P, b.dataset.ppwa); });
@@ -18123,7 +18143,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-29-2";
+window.APP_BUILD = "2026-12-30-2";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
