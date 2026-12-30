@@ -1322,6 +1322,51 @@
   .ts-wait small { display: block; font-weight: 400; font-size: 10px; opacity: .85; }
   td.ts-wait-cell { outline: 2px solid rgba(192,138,46,.55); outline-offset: -2px; }
 </style>
+<style id="ptCss">
+  .pt-top{background:#174a59;color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 14px #174a5933}
+  .pt-top h2{margin:0;font-size:19px;color:#fff}.pt-now{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13.5px}
+  .pt-chip{background:#ffffff22;border-radius:999px;padding:3px 11px;font-weight:700}
+  .pt-bar{height:6px;background:#ffffff33;border-radius:9px;margin-top:9px;overflow:hidden}.pt-bar i{display:block;height:100%;background:#f5c04a;border-radius:9px}
+  .pt-date{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line,#ddd3c4);border-radius:14px;padding:8px 10px;margin-top:10px}
+  .pt-date input{font:inherit;font-weight:800;color:#174a59;border:1.5px solid #c9d6d3;border-radius:10px;padding:5px 8px;background:#fbf8f2;max-width:160px}
+  .pt-date .hj{flex:1;font-size:12.5px;line-height:1.5}.pt-date .hj b{color:#174a59;font-size:14.5px}
+  .pt-date button{font:inherit;border:1.5px solid #c9d6d3;background:#fff;border-radius:10px;padding:5px 10px;font-weight:700;color:#174a59;cursor:pointer}
+  .pt-strip{display:flex;gap:5px;margin:10px 0 4px;overflow-x:auto;padding-bottom:2px}
+  .pt-pc{flex:1 0 42px;border:1.5px solid #c9d6d3;background:#fff;border-radius:12px;text-align:center;padding:5px 2px;font:inherit;font-size:10.5px;color:#556;cursor:pointer}
+  .pt-pc b{display:block;font-size:16px;color:#174a59}.pt-pc.done{opacity:.55}.pt-pc.on{background:#174a59;border-color:#174a59;color:#fff;opacity:1}.pt-pc.on b{color:#fff}
+  .pt-pc.rc{border-style:dashed;cursor:default;flex:0 0 46px}
+  .pt-leg{display:flex;gap:9px;flex-wrap:wrap;font-size:11.5px;color:#556;margin:8px 2px}
+  .pt-leg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:3px;background:var(--c)}
+  .pt-h{margin:12px 2px 6px;color:#174a59;font-size:15px}
+  .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+  .pt-t{background:#fff;border-radius:14px;padding:8px 5px 7px;text-align:center;border:2px solid var(--c);font:inherit;cursor:pointer;color:inherit}
+  .pt-t .cn{font-size:21px;font-weight:800;color:#174a59;line-height:1.15}.pt-t .tn{font-size:12.5px;font-weight:700;margin-top:3px}.pt-t .sb{font-size:10.5px;color:#667;margin-top:1px}
+  .pt-t .st{display:inline-block;margin-top:5px;font-size:11px;font-weight:800;color:#fff;background:var(--c);border-radius:999px;padding:1px 9px}
+  .pt-t .snt{display:block;margin:4px auto 0;width:max-content;font-size:10.5px;font-weight:800;color:#146c3a;background:#e3f4ea;border:1px solid #9fd3b3;border-radius:999px;padding:0 8px}
+  .pt-t.free{cursor:default;opacity:.8}
+  #ptSheet{position:fixed;inset:0;z-index:9000;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+  #ptSheet[hidden]{display:none}
+  .pt-sh{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px 18px}
+  .pt-sh .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.pt-sh h3{margin:0;font-size:18px;color:#174a59}
+  .pt-sh .x{font:inherit;font-size:20px;border:0;background:none;color:#778;cursor:pointer}
+  .pt-dh{background:#eef4f3;border-radius:11px;padding:6px 10px;font-size:13px;color:#174a59;font-weight:700;margin:8px 0}
+  .pt-inf{font-size:13px;color:#556;margin:0 0 10px}
+  .pt-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .pt-o{font:inherit;border:2px solid #dfe6e4;background:#fff;border-radius:13px;padding:9px 6px;font-weight:800;font-size:14px;color:#334;cursor:pointer}
+  .pt-o small{display:block;font-weight:500;font-size:10.5px;color:#778;margin-top:2px}
+  .pt-o.sel{border-color:var(--c);background:#fff;box-shadow:inset 0 0 0 40px color-mix(in srgb,var(--c) 10%,transparent);color:var(--c)}
+  .pt-tm{margin-top:10px;background:#fff6e6;border:1.5px solid #f0c27a;border-radius:13px;padding:9px 10px;font-size:13px}
+  .pt-tm .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pt-tm input{font:inherit;font-weight:800;border:1.5px solid #e0b25e;border-radius:9px;padding:4px 8px;background:#fff}
+  .pt-tm .mn{background:#d98300;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800}
+  .pt-ntf{margin-top:10px;border:1.5px solid #b8d7cf;border-radius:13px;padding:9px 10px;background:#f4fbf8}
+  .pt-ntf label{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#146c3a;font-size:14px;cursor:pointer}
+  .pt-ntf input{width:20px;height:20px}
+  .pt-msg{white-space:pre-line;background:#fff;border:1px solid #d6e2df;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:12.5px;line-height:1.75}
+  .pt-wa{font:inherit;width:100%;margin-top:8px;border:0;background:#1f9d55;color:#fff;border-radius:11px;padding:9px;font-weight:800;font-size:14px;cursor:pointer}
+  .pt-sv{font:inherit;width:100%;margin-top:12px;border:0;background:#174a59;color:#fff;border-radius:13px;padding:11px;font-weight:800;font-size:15px;cursor:pointer}
+  .pt-src{font-size:11.5px;color:#7a5200;margin-top:6px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1390,6 +1435,22 @@
         <div class="count" id="scheduleCount">0 حصة</div>
       </button>
 
+      <button class="tile reports" id="openPeriodsMgr">
+        <div class="tile-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>
+        </div>
+        <h2>إدارة الحصص</h2>
+        <div class="count">الأوقات وعدد الحصص</div>
+      </button>
+
+      <button class="tile monitoring" id="openPtrack">
+        <div class="tile-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M3 9h18"/><circle cx="12" cy="14" r="2.5"/></svg>
+        </div>
+        <h2>متابعة الحصص</h2>
+        <div class="count" id="ptCount">الفصول والحصة الآن</div>
+      </button>
+
       
 
       <button class="tile reports" id="openReportsHub">
@@ -1436,7 +1497,7 @@
       
     </div>
 
-    <div class="quick-card">
+    <div class="quick-card" style="display:none">
       <div class="quick-head">
         <div class="quick-icon">
           <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg>
@@ -1541,6 +1602,24 @@
       <button class="ts-save" id="saveTimeSettings">حفظ الأوقات</button>
       <button class="ts-save" id="tsDelRange" style="display:none; background:#fdecea; color:#b42318; margin-top:6px;">🗑️ حذف هذه الفترة</button>
     </div>
+  </div>
+
+  <!-- إدارة الحصص -->
+  <div class="detail" id="periodsView">
+    <div class="back-row">
+      <button class="back-btn" data-back><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>الرئيسية</button>
+    </div>
+    <div class="detail-header"><h2>⏰ إدارة الحصص</h2></div>
+    <div id="pmBody"></div>
+    <button class="export-btn" id="pmDuty" style="margin-top:10px; width:100%;">☕ أوقات الطابور والفسحة ونهاية الدوام</button>
+  </div>
+
+  <!-- متابعة الحصص -->
+  <div class="detail" id="ptrackView">
+    <div class="back-row">
+      <button class="back-btn" data-back><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>الرئيسية</button>
+    </div>
+    <div id="ptBody"></div>
   </div>
 
   <!-- Admin staff -->
@@ -3497,13 +3576,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         msg("", true); document.getElementById("ppStep1").style.display = "none";
         const row = (k, v, big) => v ? '<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px dashed #cfe0e3;"><span style="color:#556; font-weight:700;">' + k + '</span><b style="' + (big ? "font-size:20px; color:#174a59;" : "") + '">' + esc(v) + "</b></div>" : "";
         document.getElementById("ppStep2").innerHTML = '<div style="border:2px solid #174a59; border-radius:14px; padding:10px 14px; margin:10px 0; background:#f6fbfa;"><div style="font-weight:800; font-size:17px; color:#174a59; margin-bottom:4px;">👤 ' + esc(A.n || hashes[h].stringValue || "") + "</div>" +
-          row("المادة", (f.subject || {}).stringValue || "", true) + row("المهمة", A.r, true) + row("اللجنة", A.c ? "لجنة " + A.c : "", true) + row("القاعة", A.h, true) + "</div>" +
+          row("المادة", (f.subject || {}).stringValue || "", true) + row("المهمة", A.r, true) + row("اللجنة", A.c ? "لجنة " + A.c : "", true) + row("القاعة", A.h, true) + row("معك في اللجنة", A.w || "", true) + "</div>" +
           '<button type="button" id="ppCardDl" style="display:block; width:100%; margin:0 0 12px; padding:11px; border-radius:12px; border:1.5px solid #174a59; background:#fff; color:#174a59; font-weight:800; font-size:15.5px; cursor:pointer;">📥 حفظ بطاقة مهمتي صورة في الجهاز</button>' +
           '<div class="ack-pad"><div class="ack-pad-h">✍️ وقّع بإصبعك داخل المربع</div><canvas id="ppPad"></canvas><button type="button" id="ppPadClr" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' +
           '<div class="ack-form"><label for="ppNote">🗒️ ملاحظاتك (اختياري)</label><textarea id="ppNote" rows="3" maxlength="200" placeholder="اكتب ملاحظتك هنا…"></textarea><button id="ppSend">✅ تأكيد واستلام المهمة</button></div>';
         document.getElementById("ppCardDl").onclick = () => {
           const subj = (f.subject || {}).stringValue || "", W = 1080, M = 60, fam = getComputedStyle(document.body).fontFamily || "sans-serif";
-          const R = [["المادة", subj], ["المهمة", A.r], ["اللجنة", A.c ? "لجنة " + A.c : ""], ["القاعة", A.h]].filter(r => r[1]);
+          const R = [["المادة", subj], ["المهمة", A.r], ["اللجنة", A.c ? "لجنة " + A.c : ""], ["القاعة", A.h], ["معك في اللجنة", A.w || ""]].filter(r => r[1]);
           const c = document.createElement("canvas"), x = c.getContext("2d"); x.font = "500 34px " + fam;
           const wrap = (t, mw) => { const out = []; String(t).split("\n").forEach(par => { let ln = ""; par.split(" ").forEach(w => { const tt = ln ? ln + " " + w : w; if (x.measureText(tt).width > mw && ln) { out.push(ln); ln = w; } else ln = tt; }); if (ln) out.push(ln); }); return out; };
           const lines = wrap(body + (date ? "\n" + date : ""), W - 2 * M - 40), cardH = 130 + R.length * 112, H = 250 + lines.length * 50 + 40 + cardH + 90;
@@ -3515,7 +3594,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const cy = y + 10, rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
           rr(M, cy, W - 2 * M, cardH, 30); x.fillStyle = "#f6fbfa"; x.fill(); x.lineWidth = 5; x.strokeStyle = "#174a59"; x.stroke();
           x.textAlign = "right"; x.fillStyle = "#174a59"; x.font = "800 48px " + fam; x.fillText("👤 " + (A.n || hashes[h].stringValue || ""), W - M - 40, cy + 82);
-          let ry = cy + 115; R.forEach(([k, v]) => { x.textAlign = "right"; x.fillStyle = "#556"; x.font = "700 38px " + fam; x.fillText(k, W - M - 40, ry + 62); x.textAlign = "left"; x.fillStyle = "#174a59"; x.font = "800 54px " + fam; x.fillText(v, M + 40, ry + 66);
+          let ry = cy + 115; R.forEach(([k, v]) => { x.textAlign = "right"; x.fillStyle = "#556"; x.font = "700 38px " + fam; x.fillText(k, W - M - 40, ry + 62); x.textAlign = "left"; x.fillStyle = "#174a59"; let fz = 54; x.font = "800 54px " + fam; while (fz > 28 && x.measureText(v).width > W - 2 * M - 360) { fz -= 2; x.font = "800 " + fz + "px " + fam; } x.fillText(v, M + 40, ry + 66);
             x.setLineDash([12, 9]); x.strokeStyle = "#cfe0e3"; x.lineWidth = 2; x.beginPath(); x.moveTo(M + 30, ry + 98); x.lineTo(W - M - 30, ry + 98); x.stroke(); x.setLineDash([]); ry += 112; });
           c.toBlob(bl => { if (!bl) return; const u = URL.createObjectURL(bl), a = document.createElement("a"); a.href = u; a.download = "my-task-" + (subj ? subj.replace(/\s+/g, "-") + "-" : "") + Date.now().toString(36) + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000); msg("✅ حُفظت الصورة في التنزيلات — تجدها في معرض الصور أو الملفات", true); }, "image/png");
         };
@@ -4790,7 +4869,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   /* ===== حالة الحصة: حضر افتراضيًا — متأخر (وقت الدخول) — خروج مبكر (وقت الخروج) — غائب/مستأذن من متابعة الدوام أو يدويًا ===== */
-  const CLS_ST = [["present", "حضر"], ["late", "متأخر"], ["early_exit", "خروج مبكر"], ["absent", "غائب"], ["permission", "مستأذن"]];
+  const CLS_ST = [["present", "حضر"], ["late", "متأخر"], ["early_exit", "خروج مبكر"], ["noshow", "لم يحضر الحصة"], ["absent", "غائب"], ["permission", "مستأذن"]];
   const clsMin = (a, b) => { const p = x => { const [h, m] = String(x || "").split(":").map(Number); return isNaN(h) ? null : h * 60 + (m || 0); }; const A = p(a), B = p(b); return A == null || B == null ? 0 : Math.max(0, B - A); };
   function clsFind(date, e) { return data.attendance.find(a => a.date === date && a.day === e.day && a.period === e.period && a.teacher === e.teacher && a.className === e.className && !a.archived); }
   // الحالة الفعلية للحصة: اليدوية أولاً، ثم متابعة الدوام، ثم المسجلة، وإلا «حضر»
@@ -5718,8 +5797,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     if (v === "new") tsScopeFill(String(data.periodTimeRanges.length - 1)); else tsScopeFill(v);
     saveData();
-    document.getElementById("timeSettings").hidden = true;
-    updateQuickResult();
+    updateQuickResult(); try { if (document.getElementById("ptrackView").classList.contains("active")) ptRender(); } catch (e) {}
     showToast("تم حفظ أوقات الحصص");
   }
 
@@ -6078,9 +6156,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     html += "</tbody>";
 
     if (teacherFilter) {
-      const counts = { present: 0, absent: 0, late: 0, early_exit: 0, permission: 0 }; let lateM = 0, earlyM = 0;
+      const counts = { present: 0, absent: 0, late: 0, early_exit: 0, permission: 0, noshow: 0 }; let lateM = 0, earlyM = 0;
       records.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; if (r.status === "late") lateM += r.minutes || 0; if (r.status === "early_exit") earlyM += r.minutes || 0; });
-      html += `<tfoot><tr><td colspan="8">إجمالي ${teacherFilter}: حضور ${counts.present} — غياب ${counts.absent} — تأخر ${counts.late}${lateM ? " (" + lateM + " د)" : ""} — خروج مبكر ${counts.early_exit}${earlyM ? " (" + earlyM + " د)" : ""} — استئذان ${counts.permission}</td></tr></tfoot>`;
+      html += `<tfoot><tr><td colspan="8">إجمالي ${teacherFilter}: حضور ${counts.present} — غياب ${counts.absent} — تأخر ${counts.late}${lateM ? " (" + lateM + " د)" : ""} — خروج مبكر ${counts.early_exit}${earlyM ? " (" + earlyM + " د)" : ""} — استئذان ${counts.permission}${counts.noshow ? " — لم يحضر الحصة " + counts.noshow : ""}</td></tr></tfoot>`;
     }
 
     html += "</table></div></div>";
@@ -6775,7 +6853,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* ===== Monitoring reports (lineup, duties, work attendance) ===== */
   function statusLabel(status) {
-    const map = { present: "حاضر", absent: "غائب", late: "متأخر", unavailable: "غير متواجد", early_leave: "انصراف مبكر", early_exit: "خروج مبكر", permission: "مستأذن" };
+    const map = { present: "حاضر", absent: "غائب", late: "متأخر", unavailable: "غير متواجد", early_leave: "انصراف مبكر", early_exit: "خروج مبكر", permission: "مستأذن", noshow: "لم يحضر الحصة" };
     return map[status] || "—";
   }
 
@@ -6826,7 +6904,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const sel = document.getElementById("mrStatusSelect");
     const options = type === "work"
       ? [["", "الكل"], ["present", "حاضر"], ["absent", "غياب"], ["late", "متأخر"], ["early_leave", "انصراف مبكر"], ["permission", "مستأذن"]]
-      : [["", "الكل"], ["present", "حاضر"], ["absent", "غائب"], ["late", "متأخر"], ["early_exit", "خروج مبكر"], ["unavailable", "غير متواجد"], ["permission", "مستأذن"]];
+      : [["", "الكل"], ["present", "حاضر"], ["absent", "غائب"], ["late", "متأخر"], ["early_exit", "خروج مبكر"], ["noshow", "لم يحضر الحصة"], ["unavailable", "غير متواجد"], ["permission", "مستأذن"]];
     sel.innerHTML = options.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
   }
 
@@ -15474,7 +15552,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const ppCivil = w => data.teachers.includes(w) ? (data.teacherCivil || {})[w] || "" : (((data.adminStaff || []).find(x => x.name === w) || {}).civil || "");
   const ppPhone = w => data.teachers.includes(w) ? (data.teacherPhones || {})[w] || "" : (((data.adminStaff || []).find(x => x.name === w) || {}).phone || "");
   const ppPeople = P => [...new Set(P.rows.filter(r => r.t).map(r => r.t))];
-  const ppAssignOf = (P, w) => { const r = P.rows.find(x => x.t === w) || {}, k = r.role || "p"; return JSON.stringify({ n: w, r: PP_RN[k], c: k === "p" ? r.no || "" : "", h: k === "p" ? ppHallOf(r.no) : "" }); };
+  const ppAssignOf = (P, w) => { const r = P.rows.find(x => x.t === w) || {}, k = r.role || "p"; const wi = k === "p" && r.no ? P.rows.filter(x => x.t && x.t !== w && (x.role || "p") === "p" && String(x.no || "") === String(r.no)).map(x => x.t).join("، ") : ""; return JSON.stringify({ n: w, r: PP_RN[k], c: k === "p" ? r.no || "" : "", h: k === "p" ? ppHallOf(r.no) : "", w: wi }); };
   const ppInfoTxt = P => { const p = P.date ? wpDateParts(P.date) : {}; return "اختبارات الفصل الدراسي " + (P.term || "") + " — الدور " + (P.round || "") + "\n" + (p.dayName || "") + " " + (p.hijri || "") + " — الفترة " + (P.shift || "") + (P.subject ? "\nالمادة: " + P.subject : ""); };
   const ppUrl = id => ackBaseUrl() + "?ack=" + id + "&v=" + (window.APP_BUILD || "");
   function ppLinksBox(P) {
@@ -15757,7 +15835,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const title = '<div style="text-align:center; font-weight:900; font-size:16px; color:#174a59; margin:0 0 6px;">كشف ملاحظي الاختبارات للفصل الدراسي ' + wpEsc(P.term || "") + " من العام " + wpEsc(P.year || "") + "هـ" + (P.round && P.round !== "الأساسي" ? " — " + wpEsc(P.round) : "") + "</div>";
     const band = '<table style="width:100%; border-collapse:collapse; margin:0 0 8px;"><tr><td style="' + td + 'font-weight:800; width:22%; font-size:' + (fs + 1) + 'px;">الفترة ' + (BL ? dots : wpEsc(P.shift || "")) + '</td><td style="' + td + 'font-weight:800; font-size:' + (fs + 1) + 'px;">' + (BL ? "المادة: " + dots + " — الصف: " + dots : wpEsc(P.subject || "") + (grades ? " (" + wpEsc(grades) + ")" : "")) + '</td><td style="' + td + 'font-weight:700; width:36%; white-space:nowrap; font-size:' + (fs - 1) + 'px;">' + wpEsc((p.dayName || "") + " " + (p.hijri || "")) + (P.date ? " — " + wpEsc(P.date.split("-").reverse().join("/")) + " م" : "") + (BL ? "اليوم: " + dots + " التاريخ: " + dots : "") + "</td></tr></table>";
     const main = '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + thS("#174a59") + 'width:11%;">اللجنة</th><th style="' + thS("#174a59") + 'width:17%;">مقرها</th><th style="' + thS("#174a59") + '">اسم الملاحظ</th><th style="' + thS("#174a59") + 'width:18%;">التوقيع</th>' + (anyNote ? '<th style="' + thS("#174a59") + 'width:15%;">ملاحظات</th>' : "") + "</tr></thead><tbody>" +
-      (PR.length ? PR.map(r => '<tr class="ppf"><td style="' + td + 'font-weight:800;">' + wpEsc(r.no || "") + '</td><td style="' + td + '">' + wpEsc(ppHallOf(r.no)) + "</td>" + nameTd(r.t) + sigTd(r) + (anyNote ? '<td style="' + td + '">' + noteC(r) + "</td>" : "") + "</tr>").join("") : '<tr><td colspan="5" style="' + td + '">—</td></tr>') + "</tbody></table>";
+      (PR.length ? PR.map((r, i) => { const same = (a, b) => a && b && String(a.no || "") !== "" && String(a.no) === String(b.no); if (same(r, PR[i - 1])) return '<tr class="ppf">' + nameTd(r.t) + sigTd(r) + (anyNote ? '<td style="' + td + '">' + noteC(r) + "</td>" : "") + "</tr>"; let sp = 1; while (same(r, PR[i + sp])) sp++; const rsA = sp > 1 ? ' rowspan="' + sp + '"' : "";
+        return '<tr class="ppf"><td' + rsA + ' style="' + td + 'font-weight:800;' + (sp > 1 ? " background:#f3f8f9 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;" : "") + '">' + wpEsc(r.no || "") + '</td><td' + rsA + ' style="' + td + (sp > 1 ? " background:#f3f8f9 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;" : "") + '">' + wpEsc(ppHallOf(r.no)) + "</td>" + nameTd(r.t) + sigTd(r) + (anyNote ? '<td style="' + td + '">' + noteC(r) + "</td>" : "") + "</tr>"; }).join("") : '<tr><td colspan="5" style="' + td + '">—</td></tr>') + "</tbody></table>";
     const sTbl = (t, L, bg, mt) => '<table style="width:100%; border-collapse:collapse; table-layout:fixed; margin-top:' + mt + 'px;"><thead><tr><th style="' + thS(bg) + '">' + t + '</th><th style="' + thS(bg) + 'width:36%;">التوقيع</th>' + (anyNote ? '<th style="' + thS(bg) + 'width:22%;">ملاحظات</th>' : "") + "</tr></thead><tbody>" +
       L.map(r => '<tr class="ppf">' + nameTd(r.t) + sigTd(r) + (anyNote ? '<td style="' + td + '">' + noteC(r) + "</td>" : "") + "</tr>").join("") + "</tbody></table>";
     const subjT = S.length ? '<div style="text-align:center; font-weight:800; border:1px solid #174a59; border-bottom:0; padding:' + (pd + 1) + 'px; margin-top:10px; background:#fff8e8 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-size:' + fs + 'px;">معلمو مادة الاختبار</div>' + sTbl("المعلم", S, "#9a6a12", 0) : "";
@@ -16352,6 +16431,9 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     document.getElementById("alertView").classList.toggle("active", view === "alert");
     document.getElementById("linkAckView").classList.toggle("active", view === "linkAck");
     document.getElementById("teacherSchedView").classList.toggle("active", view === "teacherSched");
+    document.getElementById("periodsView").classList.toggle("active", view === "periods");
+    document.getElementById("ptrackView").classList.toggle("active", view === "ptrack");
+    if (view !== "ptrack") { const sh = document.getElementById("ptSheet"); if (sh) sh.hidden = true; }
     window.scrollTo(0, 0);
   }
 
@@ -17677,6 +17759,116 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       renderDutyManageList(dutyManageTab);
     }));
 
+  /* ===== 👁️ متابعة الحصص: أيقونات الفصول والمعلم في الحصة + تسجيل الحالة + إشعار المعلم ===== */
+  let ptDate = "", ptPer = 0, ptCls = "", ptTmp = null;
+  const PT_COL = { present: "#2e8b57", late: "#d98300", early_exit: "#b5651d", noshow: "#8b1a1a", absent: "#c62828", permission: "#7b4b94" };
+  const PT_OPT = [["present", "✅ حاضر", "الافتراضي"], ["absent", "⛔ غائب", "من متابعة الدوام"], ["noshow", "🚪 لم يحضر الحصة", ""], ["permission", "📝 مستأذن", "من متابعة الدوام"], ["late", "⏰ متأخر", "بالنسبة لبداية الحصة"], ["early_exit", "🏃 خروج مبكر", "بالنسبة لنهاية الحصة"]];
+  const ptHM = x => { const [h, m] = String(x || "").split(":").map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+  const ptFmt = x => { const v = ptHM(x); if (v == null) return ""; let h = Math.floor(v / 60); h = h > 12 ? h - 12 : h; return h + ":" + String(v % 60).padStart(2, "0"); };
+  const ptNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const ptMinTxt = m => m === 1 ? "دقيقة واحدة" : m === 2 ? "دقيقتان" : m >= 3 && m <= 10 ? m + " دقائق" : m + " دقيقة";
+  const ptGrade = c => { const m = String(c).match(/^\s*(\d)/); return m ? ({ 1: "الصف الأول المتوسط", 2: "الصف الثاني المتوسط", 3: "الصف الثالث المتوسط" }[m[1]] || "الصف " + m[1]) : "الفصول"; };
+  const ptGreg = d => d.split("-").reverse().join("/");
+  const ptN = date => { const day = dayNameFromDate(date); return day ? dayPCount(day) : 0; };
+  function ptAuto(date) {
+    const PT = periodTimesFor(date) || [], n = ptN(date); if (!n) return 0; if (date !== todayISODate()) return 1; const t = ptNow();
+    for (let i = 0; i < n; i++) { const a = ptHM((PT[i] || {}).start), b = ptHM((PT[i] || {}).end); if (a != null && b != null && t >= a && t < b) return i + 1; }
+    for (let i = 0; i < n; i++) { const a = ptHM((PT[i] || {}).start); if (a != null && t < a) return i + 1; } return n;
+  }
+  const ptEntry = (date, per, c) => { const day = dayNameFromDate(date); const s = data.schedule.find(x => x.day === day && x.period === per && x.className === c); return s ? { day, period: per, teacher: s.teacher, className: c } : null; };
+  function ptRender() {
+    const box = document.getElementById("ptBody"); if (!box) return;
+    if (!ptDate) ptDate = schoolDayISO();
+    const date = ptDate, day = dayNameFromDate(date), dp = wpDateParts(date) || {}, isToday = date === todayISODate(), PT = periodTimesFor(date) || [], n = ptN(date);
+    if (!ptPer || ptPer > n) ptPer = ptAuto(date);
+    const per = ptPer, pt = PT[per - 1] || {}, a = ptHM(pt.start), b = ptHM(pt.end), t = ptNow();
+    let rem = "", pct = 0;
+    if (isToday && a != null && b != null) { if (t >= a && t < b) { rem = "⏳ متبقي " + (b - t) + " د"; pct = Math.round((t - a) / (b - a) * 100); } else if (t < a) rem = "⏳ تبدأ بعد " + (a - t) + " د"; else { rem = "✔ انتهت"; pct = 100; } }
+    const rs = ptHM((data.dutyTimes || {}).recessStart);
+    let strip = "";
+    for (let i = 1; i <= n; i++) {
+      const p = PT[i - 1] || {}, done = isToday && ptHM(p.end) != null && t >= ptHM(p.end) && i !== per, liveNow = isToday && ptAuto(date) === i && t >= (ptHM(p.start) || 0);
+      strip += '<button type="button" class="pt-pc' + (i === per ? " on" : "") + (done ? " done" : "") + '" data-ptp="' + i + '"><b>' + i + "</b>" + (liveNow ? "الآن" : ptFmt(p.start) || PERIODS[i - 1]) + "</button>";
+      const nx = PT[i] || {}; if (rs != null && i < n && ptHM(p.end) != null && ptHM(p.end) <= rs && (ptHM(nx.start) == null || ptHM(nx.start) >= rs)) strip += '<span class="pt-pc rc"><b>☕</b>فسحة</span>';
+    }
+    let tiles = "";
+    if (!day) tiles = '<div class="qr-empty">هذا اليوم عطلة نهاية الأسبوع — لا توجد حصص</div>';
+    else if (!data.classes.length) tiles = '<div class="qr-empty">أضف الفصول أولاً من «إدارة الفصول»</div>';
+    else {
+      const G = {}; data.classes.slice().sort((x, y) => String(x).localeCompare(String(y), "ar", { numeric: true })).forEach(c => { (G[ptGrade(c)] = G[ptGrade(c)] || []).push(c); });
+      Object.keys(G).forEach(g => {
+        tiles += '<div class="pt-h">' + acEsc(g) + '</div><div class="pt-grid">' + G[g].map(c => {
+          const e = ptEntry(date, per, c);
+          if (!e) return '<div class="pt-t free" style="--c:#9aa7ab"><div class="cn">' + acEsc(c) + '</div><div class="tn">لا توجد حصة</div><div class="sb">—</div></div>';
+          const att = clsFind(date, e), st = clsStatusOf(date, e, att), m = att && att.minutes, away = st === "absent" || st === "permission" || st === "noshow", sub = away ? subFor(date, per, c, e.teacher) : null;
+          const lbl = statusLabel(st) + (m && (st === "late" || st === "early_exit") ? " " + m + " د" : "");
+          return '<button type="button" class="pt-t" data-ptc="' + acEsc(c) + '" style="--c:' + (PT_COL[st] || "#2e8b57") + '"><div class="cn">' + acEsc(c) + '</div><div class="tn">' + (sub ? "👥 " + acEsc(sub.subTeacher) : acEsc(e.teacher)) + '</div><div class="sb">' + (sub ? "بدل: " + acEsc(e.teacher) : away ? "لا يوجد بديل" : "&nbsp;") + '</div><span class="st">' + acEsc(lbl) + "</span>" + (att && att.notifSent ? '<span class="snt">✉️ تم الإرسال</span>' : "") + "</button>";
+        }).join("") + "</div>";
+      });
+    }
+    box.innerHTML = '<div class="pt-top"><h2>🏫 متابعة الحصص</h2><div class="pt-now"><span class="pt-chip">📘 الحصة ' + (PERIODS[per - 1] || "—") + (pt.start ? " · " + ptFmt(pt.start) + " – " + ptFmt(pt.end) : "") + "</span><span>" + rem + '</span></div><div class="pt-bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="pt-date"><input type="date" id="ptDateIn" value="' + date + '"><div class="hj"><b>' + acEsc(dp.dayName || day || "") + "</b><br>" + acEsc(dp.hijri || "") + "</div>" + (isToday ? "" : '<button type="button" id="ptToday">اليوم</button>') + "</div>" +
+      (n ? '<div class="pt-strip">' + strip + "</div>" : "") +
+      '<div class="pt-leg"><span style="--c:#2e8b57">حاضر</span><span style="--c:#d98300">متأخر</span><span style="--c:#b5651d">خروج مبكر</span><span style="--c:#c62828">غائب</span><span style="--c:#8b1a1a">لم يحضر الحصة</span><span style="--c:#7b4b94">مستأذن</span></div>' + tiles;
+    document.getElementById("ptDateIn").onchange = e => { if (!e.target.value) return; ptDate = e.target.value; ptPer = 0; ptRender(); };
+    const td = document.getElementById("ptToday"); if (td) td.onclick = () => { ptDate = todayISODate(); ptPer = 0; ptRender(); };
+    box.querySelectorAll("[data-ptp]").forEach(x => x.onclick = () => { ptPer = Number(x.dataset.ptp); ptRender(); });
+    box.querySelectorAll("[data-ptc]").forEach(x => x.onclick = () => ptOpen(x.dataset.ptc));
+  }
+  function ptMsg(e, st, m) {
+    const dp = wpDateParts(ptDate) || {}, pt = (periodTimesFor(ptDate) || [])[e.period - 1] || {};
+    const verb = { late: "تأخرك عن بداية الحصة", early_exit: "خروجك المبكر من الحصة", noshow: "عدم حضورك الحصة" }[st];
+    return ["أخي المعلم / " + (typeof tFull === "function" ? tFull(e.teacher) : e.teacher), "السلام عليكم ورحمة الله وبركاته", "لوحظ " + verb, "",
+      "📅 اليوم: " + (dp.dayName || "") + " " + (dp.hijri || "") + " (" + ptGreg(ptDate) + ")", "⏰ الحصة: " + PERIODS[e.period - 1] + (pt.start ? " (" + ptFmt(pt.start) + " – " + ptFmt(pt.end) + ")" : ""), "🏫 الفصل: " + e.className]
+      .concat(st === "late" ? ["⏱️ مقدار التأخير: " + ptMinTxt(m || 0)] : st === "early_exit" ? ["⏱️ مقدار الخروج المبكر: " + ptMinTxt(m || 0)] : [])
+      .concat(["", "نأمل الحرص على الالتزام"]).join("\n");
+  }
+  function ptOpen(c) {
+    const e = ptEntry(ptDate, ptPer, c); if (!e) return; ptCls = c;
+    const att = clsFind(ptDate, e); ptTmp = { st: clsStatusOf(ptDate, e, att), time: (att && att.time) || "", ntf: false };
+    let sh = document.getElementById("ptSheet"); if (!sh) { sh = document.createElement("div"); sh.id = "ptSheet"; document.body.appendChild(sh); sh.addEventListener("click", ev => { if (ev.target === sh) sh.hidden = true; }); }
+    sh.hidden = false; ptSheet();
+  }
+  function ptSheet() {
+    const sh = document.getElementById("ptSheet"), e = ptEntry(ptDate, ptPer, ptCls); if (!sh || !e) return;
+    const dp = wpDateParts(ptDate) || {}, pt = (periodTimesFor(ptDate) || [])[ptPer - 1] || {}, att = clsFind(ptDate, e), ov = workOverride(ptDate, e.teacher, ptPer);
+    const st = ptTmp.st, timed = st === "late" || st === "early_exit", m = timed && ptTmp.time ? clsMinutes(ptDate, ptPer, st, ptTmp.time) : 0, canN = st === "late" || st === "early_exit" || st === "noshow";
+    const away = st === "absent" || st === "permission" || st === "noshow", sub = away ? subFor(ptDate, ptPer, ptCls, e.teacher) : null;
+    sh.innerHTML = '<div class="pt-sh"><div class="hd"><h3>🏫 فصل ' + acEsc(ptCls) + " — الحصة " + PERIODS[ptPer - 1] + '</h3><button type="button" class="x" id="ptX">✕</button></div>' +
+      '<div class="pt-dh">📅 ' + acEsc((dp.dayName || "") + " " + (dp.hijri || "")) + " — " + ptGreg(ptDate) + "</div>" +
+      '<div class="pt-inf">👤 ' + acEsc(e.teacher) + (pt.start ? " · " + ptFmt(pt.start) + " – " + ptFmt(pt.end) : "") + "</div>" +
+      '<div class="pt-opts">' + PT_OPT.map(([k, l, h]) => '<button type="button" class="pt-o' + (k === st ? " sel" : "") + '" data-pto="' + k + '" style="--c:' + PT_COL[k] + '">' + l + (h ? "<small>" + h + "</small>" : "") + "</button>").join("") + "</div>" +
+      (ov && !(att && att.manual) ? '<div class="pt-src">ℹ️ مسجّل «' + statusLabel(ov) + '» من متابعة الدوام</div>' : "") +
+      (sub ? '<div class="pt-src">👥 البديل من جدول الانتظار: <b>' + acEsc(sub.subTeacher) + "</b></div>" : away ? '<div class="pt-src">👥 لا يوجد بديل مسجّل في جدول الانتظار لهذه الحصة</div>' : "") +
+      (timed ? '<div class="pt-tm"><div class="r">' + (st === "late" ? "وقت الدخول" : "وقت الخروج") + ' <input type="time" id="ptTime" value="' + acEsc(ptTmp.time) + '">' + (ptTmp.time ? '<span class="mn">' + m + " د</span>" : "") + "</div>" +
+        '<div style="margin-top:5px; color:#7a5200;">' + (ptTmp.time ? (st === "late" ? "متأخر " + ptMinTxt(m) + " عن بداية الحصة (" + ptFmt(pt.start) + ")" : "خرج قبل نهاية الحصة (" + ptFmt(pt.end) + ") بـ " + ptMinTxt(m)) : "اكتب الوقت لحساب الدقائق") + "</div></div>" : "") +
+      (canN ? '<div class="pt-ntf"><label>📲 إرسال إشعار للمعلم <input type="checkbox" id="ptN"' + (ptTmp.ntf ? " checked" : "") + "></label>" + (ptTmp.ntf ? '<div class="pt-msg">' + acEsc(ptMsg(e, st, m)) + '</div><button type="button" class="pt-wa" id="ptWa">🟢 حفظ وإرسال عبر واتساب</button>' : "") +
+        (att && att.notifSent ? '<div class="pt-src" style="color:#146c3a;">✉️ أُرسل إشعار ' + acEsc(statusLabel(att.notifSt || st)) + " — " + new Date(att.notifSent).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" }) + "</div>" : "") + "</div>" : "") +
+      '<button type="button" class="pt-sv" id="ptSv">💾 حفظ الحالة</button></div>';
+    const g = id => document.getElementById(id);
+    g("ptX").onclick = () => { sh.hidden = true; };
+    sh.querySelectorAll("[data-pto]").forEach(x => x.onclick = () => { ptTmp.st = x.dataset.pto; if (!(ptTmp.st === "late" || ptTmp.st === "early_exit")) ptTmp.time = ""; ptSheet(); });
+    const ti = g("ptTime"); if (ti) ti.onchange = () => { ptTmp.time = ti.value; ptSheet(); };
+    const nb = g("ptN"); if (nb) nb.onchange = () => { ptTmp.ntf = nb.checked; ptSheet(); };
+    const save = () => {
+      const before = clsFind(ptDate, e), bSt = clsStatusOf(ptDate, e, before), bT = (before && before.time) || "";
+      clsSet(ptDate, e, { status: ptTmp.st, time: ptTmp.time });
+      const now = clsFind(ptDate, e); if (now && (bSt !== ptTmp.st || bT !== ptTmp.time)) { delete now.notifSent; delete now.notifSt; saveData(); }
+      return now;
+    };
+    g("ptSv").onclick = () => { if ((ptTmp.st === "late" || ptTmp.st === "early_exit") && !ptTmp.time) { showToast("اكتب " + (ptTmp.st === "late" ? "وقت الدخول" : "وقت الخروج") + " أولاً"); return; } save(); sh.hidden = true; ptRender(); showToast("تم تسجيل حالة الحصة"); };
+    const wa = g("ptWa"); if (wa) wa.onclick = () => {
+      if ((ptTmp.st === "late" || ptTmp.st === "early_exit") && !ptTmp.time) { showToast("اكتب الوقت أولاً"); return; }
+      const rec = save(), mm = rec && rec.minutes, txt = ptMsg(e, ptTmp.st, mm), ph = (data.teacherPhones || {})[e.teacher];
+      openExternalLink(ph ? "https://wa.me/" + nfWaPhone(ph) + "?text=" + encodeURIComponent(txt) : "https://wa.me/?text=" + encodeURIComponent(txt));
+      if (rec) { rec.notifSent = new Date().toISOString(); rec.notifSt = ptTmp.st; saveData(); }
+      if (!ph) showToast("لا يوجد جوال مسجّل للمعلم — اختر المحادثة في واتساب");
+      sh.hidden = true; ptRender();
+    };
+  }
+  document.getElementById("openPtrack").addEventListener("click", () => { ptDate = schoolDayISO(); ptPer = 0; ptRender(); showView("ptrack"); });
+  setInterval(() => { const v = document.getElementById("ptrackView"), sh = document.getElementById("ptSheet"); if (v && v.classList.contains("active") && (!sh || sh.hidden)) ptRender(); }, 30000);
+
   document.querySelectorAll("[data-back]").forEach(btn =>
     btn.addEventListener("click", () => showView(btn.dataset.back || "home")));
 
@@ -17797,17 +17989,18 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   });
   // لوحة أوقات الحصص تظهر مباشرة تحت بطاقة «متابعة الحصص» ويُنتقل إليها تلقائياً
   (function () {
-    const panel = document.getElementById("timeSettings");
-    const card = document.getElementById("openTimeSettings").closest(".quick-card");
-    if (panel && card && card.parentNode) card.parentNode.insertBefore(panel, card.nextSibling);
+    const panel = document.getElementById("timeSettings"), body = document.getElementById("pmBody"), dp = document.getElementById("dpBox");
+    if (panel && body) { body.appendChild(panel); panel.hidden = false; const cb = document.getElementById("closeTimeSettings"); if (cb) cb.style.display = "none"; }
+    if (dp && body) { body.appendChild(dp); dp.style.marginTop = "12px"; }
   })();
   function openTimeSettingsPanel() {
-    showView("home");
     fillTimeSettingsRows();
-    const panel = document.getElementById("timeSettings");
-    panel.hidden = false;
-    setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    const panel = document.getElementById("timeSettings"); panel.hidden = false;
+    const dp = document.getElementById("dpBox"); if (dp) { dp.open = false; dp.open = true; }
+    showView("periods");
   }
+  document.getElementById("openPeriodsMgr").addEventListener("click", openTimeSettingsPanel);
+  document.getElementById("pmDuty").addEventListener("click", () => { const b = document.querySelector('button[data-go="remind"]'); if (b) b.click(); });
   document.getElementById("openTimeSettings").addEventListener("click", openTimeSettingsPanel);
   document.getElementById("openTimesFromWait").addEventListener("click", openTimeSettingsPanel);
   document.getElementById("openTimesFromSched").addEventListener("click", openTimeSettingsPanel);
@@ -18143,7 +18336,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-30-2";
+window.APP_BUILD = "2026-12-30-5";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
