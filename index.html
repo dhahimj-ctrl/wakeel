@@ -1816,6 +1816,7 @@
       <span class="backup-action-chevron"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
     </button>
 
+    <div id="stMeter" style="background:#f4f8f7; border:1.5px solid #d6e2df; border-radius:14px; padding:10px 12px; margin:6px 0 10px; font-size:13px;"></div>
     <button class="backup-action-btn restore" id="lcRecoverBtn" hidden>
       <div class="backup-action-icon" style="font-size:22px;">🛟</div>
       <div class="backup-action-text">
@@ -4316,9 +4317,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     } catch (e) { console.error("تعذر تحميل البيانات المحفوظة", e); }
   }
 
+  // ===== مساحة التخزين: تصغير صور التواقيع الكبيرة (تبقى واضحة للطباعة) =====
+  const SIG_MAX = 9000;
+  function sigSlim(u) { return new Promise(res => { const im = new Image(); im.onload = () => { try { const W = 420, H = 150, k = Math.min(1, W / im.width, H / im.height), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); const x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height), q = d.data; let r = 0, g = 0, b = 0, n = 0; const ink = i => q[i + 3] > 70 && q[i] + q[i + 1] + q[i + 2] < 600;
+      for (let i = 0; i < q.length; i += 4) if (ink(i)) { r += q[i]; g += q[i + 1]; b += q[i + 2]; n++; } if (!n) { res(u); return; } r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+      for (let i = 0; i < q.length; i += 4) { const k2 = ink(i); q[i] = r; q[i + 1] = g; q[i + 2] = b; q[i + 3] = k2 ? 255 : 0; } x.putImageData(d, 0, 0);
+      const o = c.toDataURL("image/png"); res(o.length < u.length * 0.9 ? o : u); } catch (e) { res(u); } }; im.onerror = () => res(u); im.src = u; }); }
+  async function dataSlim() {
+    const jobs = [], walk = (o, inSig) => { if (!o || typeof o !== "object") return; Object.keys(o).forEach(k => { const v = o[k], sg = inSig || /sig/i.test(k);
+      if (typeof v === "string") { if (sg && v.length > SIG_MAX && /^data:image\//.test(v)) jobs.push([o, k, v]); } else walk(v, sg && typeof v === "object" && !Array.isArray(v) ? true : sg); }); };
+    walk(data, false); let saved = 0;
+    for (const [o, k, v] of jobs) { const n = await sigSlim(v); if (n.length < v.length) { saved += v.length - n.length; o[k] = n; } }
+    return { n: jobs.length, saved };
+  }
+  const storeKB = () => { let t = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); t += (k.length + (localStorage.getItem(k) || "").length) * 2; } } catch (e) {} return Math.round(t / 1024); };
+  let saveSlimBusy = false;
   function saveData() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); if (window.__cloudPush) window.__cloudPush(); }
-    catch (e) { console.error("تعذر حفظ البيانات", e); try { if (!saveData._w || Date.now() - saveData._w > 20000) { saveData._w = Date.now(); setTimeout(() => showToast("⚠️ لم يُحفظ التعديل: ذاكرة المتصفح ممتلئة — احفظ نسخة احتياطية وراجعني"), 50); } } catch (x) {} }
+    catch (e) { console.error("تعذر حفظ البيانات", e);
+      try { localStorage.removeItem(STORE_KEY + "_local_copy"); localStorage.setItem(STORE_KEY, JSON.stringify(data)); if (window.__cloudPush) window.__cloudPush(); return; } catch (e2) {}
+      if (!saveSlimBusy) { saveSlimBusy = true; dataSlim().then(r => { saveSlimBusy = false; try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); if (window.__cloudPush) window.__cloudPush(); showToast("💾 حُفظ — قُلِّص حجم " + r.n + " توقيعًا لتوفير المساحة"); } catch (e3) { showToast("⚠️ لم يُحفظ التعديل: ذاكرة المتصفح ممتلئة — افتح «النسخ الاحتياطي» ← مساحة التخزين"); } }).catch(() => { saveSlimBusy = false; }); return; }
+      try { if (!saveData._w || Date.now() - saveData._w > 20000) { saveData._w = Date.now(); setTimeout(() => showToast("⚠️ لم يُحفظ التعديل: ذاكرة المتصفح ممتلئة — احفظ نسخة احتياطية وراجعني"), 50); } } catch (x) {} }
   }
 
   function showToast(msg) {
@@ -16846,8 +16866,10 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   document.getElementById("backupJsonBtn").addEventListener("click", backupDataAsJSON);
   // ===== استرجاع ما حُفظ على هذا الجهاز ولم يصل للسحابة (نسخة الجهاز السابقة) — إضافة فقط، لا حذف ولا تعديل =====
   const LC_KEY = STORE_KEY + "_local_copy";
+  let lcCache = null;
+  async function lcLoad() { let t = null; try { t = window.__kvGet ? await window.__kvGet("local_copy") : null; } catch (e) {} if (!t) try { t = localStorage.getItem(LC_KEY); } catch (e) {} try { lcCache = t ? JSON.parse(t) : null; } catch (e) { lcCache = null; } }
   function lcMissing() {
-    let old = null; try { old = JSON.parse(localStorage.getItem(LC_KEY) || "null"); } catch (e) {} if (!old || typeof old !== "object") return null;
+    const old = lcCache; if (!old || typeof old !== "object") return null;
     const add = {}; let n = 0;
     Object.keys(old).forEach(k => { const o = old[k], c = data[k];
       if (Array.isArray(o) && o.every(x => x && typeof x === "object" && x.id != null)) { const have = new Set((Array.isArray(c) ? c : []).map(x => x && String(x.id))); const miss = o.filter(x => !have.has(String(x.id))); if (miss.length) { add[k] = miss; n += miss.length; } }
@@ -16864,7 +16886,20 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     saveData(); refreshAllAfterRestore(); lcRecoverUi(); showToast("🛟 استُرجع " + M.n + " عنصرًا");
   }
   document.getElementById("lcRecoverBtn").addEventListener("click", lcRecover);
-  setTimeout(lcRecoverUi, 2500);
+  function stMeterUi() {
+    const box = document.getElementById("stMeter"); if (!box) return; const kb = storeKB(), cap = 5120, pct = Math.min(100, Math.round(kb / cap * 100));
+    const top = Object.keys(data).map(k => [k, JSON.stringify(data[k] || "").length]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const NM = { proctorPlans: "توزيع الملاحظين", taklifs: "التكليفات", attendance: "متابعة الحصص", teacherSigs: "تواقيع المعلمين", surveys: "الاستبيانات", workAttendance: "متابعة الدوام", coverageRecords: "الانتظار", notices: "الإشعارات", ctrlTasks: "مهام الكنترول", corrComms: "لجان التصحيح", adminStaff: "الهيئة الإدارية", schedule: "الجدول", meetings: "الاجتماعات" };
+    box.innerHTML = '<b style="color:#174a59;">💾 مساحة التخزين في المتصفح:</b> ' + (kb / 1024).toFixed(1) + " من نحو 5 ميجا (" + pct + "%)" +
+      '<div style="height:8px; background:#e3ebe9; border-radius:9px; margin:6px 0; overflow:hidden;"><i style="display:block; height:100%; width:' + pct + "%; background:" + (pct > 85 ? "#c62828" : pct > 65 ? "#e08a00" : "#2e8b57") + ';"></i></div>' +
+      '<div style="color:#556;">الأكبر: ' + top.map(([k, n]) => (NM[k] || k) + " " + Math.round(n / 1024) + " ك.ب").join(" · ") + "</div>" +
+      '<button type="button" class="export-btn" id="stSlim" style="margin-top:8px; width:100%;">🧹 تقليل حجم صور التواقيع (تبقى واضحة)</button>';
+    document.getElementById("stSlim").onclick = async e => { e.currentTarget.disabled = true; e.currentTarget.textContent = "⏳ جارٍ التقليل…"; const b4 = storeKB(); const r = await dataSlim(); try { localStorage.removeItem(LC_KEY); } catch (x) {} saveData(); showToast("🧹 قُلِّص " + r.n + " توقيعًا — وُفِّر " + Math.max(0, b4 - storeKB()) + " ك.ب"); stMeterUi(); };
+  }
+  setTimeout(stMeterUi, 2600);
+  setTimeout(() => { if (storeKB() > 3000) dataSlim().then(r => { if (r.saved > 0) { try { localStorage.removeItem(LC_KEY); } catch (x) {} saveData(); stMeterUi(); } }); }, 6000);
+  document.querySelectorAll('[data-go="backup"], #openBackup').forEach(b => b.addEventListener("click", () => setTimeout(stMeterUi, 50)));
+  setTimeout(() => lcLoad().then(lcRecoverUi), 2500);
   document.getElementById("restoreJsonBtn").addEventListener("click", () => {
     document.getElementById("restoreJsonFile").click();
   });
@@ -18580,7 +18615,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-30-11";
+window.APP_BUILD = "2026-12-30-12";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
@@ -18683,10 +18718,15 @@ const EMBED_FIREBASE_CONFIG = {
   }
   function idbKV() { return new Promise((res, rej) => { const r = indexedDB.open("wakeel_sync", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
   async function baseGet() { try { const d = await idbKV(); return await new Promise(res => { const q = d.transaction("kv").objectStore("kv").get("base"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+  async function kvPut(k, v) { try { const d = await idbKV(); d.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch (e) {} }
+  async function kvGet(k) { try { const d = await idbKV(); return await new Promise(res => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result == null ? null : q.result); q.onerror = () => res(null); }); } catch (e) { return null; } }
+  window.__kvGet = kvGet; window.__kvPut = kvPut;
+  // نقل النسخة الاحتياطية القديمة من ذاكرة المتصفح (تأخذ مساحة كبيرة) إلى IndexedDB
+  try { const old = localStorage.getItem(STORE_KEY + "_local_copy"); if (old) { kvPut("local_copy", old).then(() => { try { localStorage.removeItem(STORE_KEY + "_local_copy"); } catch (e) {} }); } } catch (e) {}
   async function baseSet(v, t) { try { const d = await idbKV(); d.transaction("kv", "readwrite").objectStore("kv").put({ v, t }, "base"); } catch (e) {} }
   async function mergeWithCloud(c, local, baseVer) {
     const B = await baseGet(), base = B && B.v === baseVer ? B.t : null;
-    try { localStorage.setItem(STORE_KEY + "_local_copy", local); } catch (e) {}
+    kvPut("local_copy", local);
     return JSON.stringify(merge3(base ? JSON.parse(base) : null, JSON.parse(c.text), JSON.parse(local)));
   }
   function show(id) { ["clLoading", "clSetup", "clLogin"].forEach(x => $(x).hidden = x !== id); $("clOverlay").hidden = false; }
