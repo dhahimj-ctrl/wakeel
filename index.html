@@ -2961,6 +2961,7 @@
             <option value="ctrl">🗂️ مهام لجنة الكنترول</option>
             <option value="correct">✅ تكليف بتصحيح أوراق اختبار نهائي</option>
             <option value="ccomm">🧮 لجنة تصحيح مادة</option>
+            <option value="ccstat">📊 إحصائية لجان التصحيح والرابط الموحد</option>
             <option value="review">🔍 تكليف بمراجعة أوراق اختبار نهائي</option>
             <option value="qflow">📑 متابعة سير أوراق الاختبار</option>
             <option value="qstick">🏷️ طباعة استيكرات المظاريف</option>
@@ -15971,6 +15972,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     assign: w => ({ r: "عضو لجنة التصحيح", x: [[ccGr(P).length > 1 ? "الصفوف" : "الصف", P.grade || ""]] }), rerender: ccRender }; }
   /* ----- 📊 إحصائية لجان التصحيح + 🔗 الرابط الموحد ----- */
   let ccTab = "edit", ccSK = "";
+  window.__ccTab = t => { ccTab = t; }; window.__ccTabNow = () => ccTab;
   const ccPer = X => X.year + "|" + X.term + "|" + X.round;
   const ccPerTxt = k => { const [y, t, r] = k.split("|"); return "الفصل " + t + " " + y + "هـ — " + r; };
   const ccGrShort = X => { const G = ccGr(X); return G.length === CC_GR.length ? "جميع الصفوف" : G.map(g => g.replace(" المتوسط", "")).join("، "); };
@@ -16012,7 +16014,7 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   const ccUniSoon = k => { const U = (data.ccUni || {})[k]; if (U && U.id) { clearTimeout(GR_T["ccu|" + k]); GR_T["ccu|" + k] = setTimeout(() => ccUniMake(k, true), 1200); } };
   const ccTabs = () => '<div class="pp-sec" style="padding-bottom:10px;"><h3>🧮 لجنة تصحيح مادة</h3><div style="display:flex; gap:6px; flex-wrap:wrap;">' +
     [["edit", "✏️ إنشاء لجنة"], ["stats", "📊 إحصائية اللجان"], ["uni", "🔗 الرابط الموحد"]].map(([k, t]) => { const on = k === "edit" ? ccTab === "edit" : ccTab === "stats" && (k === "stats"); return '<button type="button" class="export-btn" data-cctab="' + k + '" style="width:auto; flex:1; min-width:100px; ' + (on ? "background:#174a59; color:#fff; border-color:#174a59;" : "") + '">' + t + "</button>"; }).join("") + "</div></div>";
-  const ccTabBind = box => box.querySelectorAll("[data-cctab]").forEach(b => b.onclick = () => { const k = b.dataset.cctab; ccTab = k === "edit" ? "edit" : "stats"; ccRender(); if (k === "uni") setTimeout(() => { const u = document.getElementById("ccuBox"); if (u) u.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); else window.scrollTo({ top: 0, behavior: "smooth" }); });
+  const ccTabBind = box => box.querySelectorAll("[data-cctab]").forEach(b => b.onclick = () => { const k = b.dataset.cctab; ccTab = k === "edit" ? "edit" : "stats"; ccRender(); const es = document.getElementById("tkExfSel"); if (es) es.value = ccTab === "stats" ? "ccstat" : "ccomm"; if (k === "uni") setTimeout(() => { const u = document.getElementById("ccuBox"); if (u) u.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); else window.scrollTo({ top: 0, behavior: "smooth" }); });
   function ccStatPage(k) {
     const S = ccStat(k), th = "border:1px solid #174a59; padding:7px 4px; background:#174a59 !important; color:#fff !important; font-weight:800; font-size:13.5px; -webkit-print-color-adjust:exact; print-color-adjust:exact;", td = "border:1px solid #174a59; padding:6px 6px; font-size:13.5px; line-height:1.5;";
     const [y, t, r] = k.split("|");
@@ -16289,12 +16291,12 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   }
   function tkExfList() { return ["exam", "complete", "qdeliv", "proctor", "pplan", "pstat", "ctrl", "correct", "ccomm", "review", "qflow", "qstick"]; }
   const TK_EXF = tkExfList();
-  function tkTypeUi(t) { const ex = tkExfList().includes(t); document.getElementById("tkTypeSel").value = ex ? "__exf" : t; document.getElementById("tkExfWrap").style.display = ex ? "" : "none"; document.getElementById("tkExfSel").value = ex ? t : ""; }
+  function tkTypeUi(t) { const ex = tkExfList().includes(t); document.getElementById("tkTypeSel").value = ex ? "__exf" : t; document.getElementById("tkExfWrap").style.display = ex ? "" : "none"; document.getElementById("tkExfSel").value = ex ? (t === "ccomm" && window.__ccTabNow && window.__ccTabNow() === "stats" ? "ccstat" : t) : ""; }
   const tkTypePick = v => { if (v === tkType) return; if (tkCur()) tkCurId = ""; tkSetType(v); if (!["pplan", "pstat", "qdeliv", "qflow", "qstick", "ctrl", "ccomm"].includes(v)) tkRender(); ppVis(); tkTypeUi(tkType); };
   document.getElementById("tkTypeSel").addEventListener("change", e => { e.stopPropagation(); const v = e.target.value;
     if (v === "__exf") { document.getElementById("tkExfWrap").style.display = ""; if (TK_EXF.includes(tkType)) { document.getElementById("tkExfSel").value = tkType; return; } tkTypePick("exam"); return; }
     tkTypePick(v); });
-  document.getElementById("tkExfSel").addEventListener("change", e => { e.stopPropagation(); const v = e.target.value; if (!v) { e.target.value = TK_EXF.includes(tkType) ? tkType : ""; return; } tkTypePick(v); });
+  document.getElementById("tkExfSel").addEventListener("change", e => { e.stopPropagation(); const v = e.target.value; if (!v) { e.target.value = TK_EXF.includes(tkType) ? tkType : ""; return; } if (v === "ccstat" || v === "ccomm") { window.__ccTab(v === "ccstat" ? "stats" : "edit"); if (tkType === "ccomm") { ccRender(); e.target.value = v; return; } tkTypePick("ccomm"); e.target.value = v; return; } tkTypePick(v); });
   document.getElementById("exRound").addEventListener("change", () => document.querySelectorAll("#exRows .ex-rnd input").forEach(c => { c.checked = c.value === exCurRound(); c.parentNode.classList.toggle("on", c.checked); }));
   document.getElementById("exRows").addEventListener("change", e => { const c = e.target.closest(".ex-rnd input"); if (!c) return; const box = c.closest(".ex-rnd"); if (!box.querySelector("input:checked")) { c.checked = true; showToast("اختر دورًا واحدًا على الأقل"); } c.parentNode.classList.toggle("on", c.checked); });
   document.getElementById("exAddRow").addEventListener("click", () => { const rows = exReadRows(); if (rows.length >= 12) { showToast("الحد الأعلى 12 مادة"); return; } rows.push({ subject: "", grade: "" }); exRowsRender(rows); const l = document.querySelectorAll("#exRows .ex-subj"); l[l.length - 1].focus(); });
@@ -18726,7 +18728,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-31-1";
+window.APP_BUILD = "2026-12-31-2";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
