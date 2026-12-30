@@ -12782,6 +12782,20 @@ ${contentEl.innerHTML}
     if (window.html2pdf) return Promise.resolve();
     return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = ER_PDF_LIB; sc.onload = () => window.html2pdf ? res() : rej(); sc.onerror = rej; document.head.appendChild(sc); });
   }
+  // أداة PDF ترسم الكلمات العربية منفصلة فتضيع بعض المسافات؛ نثبّت أسطر كل نص كما رتّبها المتصفح (مسافات غير قابلة للكسر + فاصل سطر)
+  function pdfLock(root) {
+    const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && !/^(STYLE|SCRIPT)$/.test(n.parentElement.tagName) && /[\u0600-\u06FF]/.test(n.nodeValue) && /\S\s+\S/.test(n.nodeValue) ? 1 : 2 });
+    const L = []; while (W.nextNode()) L.push(W.currentNode);
+    const rg = document.createRange();
+    L.forEach(n => {
+      const t = n.nodeValue, lead = t.match(/^\s*/)[0], trail = t.match(/\s*$/)[0], words = t.trim().split(/\s+/); let pos = lead.length; const tops = [];
+      words.forEach(w => { const i = t.indexOf(w, pos); rg.setStart(n, i); rg.setEnd(n, i + w.length); const rc = rg.getClientRects(); tops.push(rc.length ? Math.round(rc[0].top) : null); pos = i + w.length; });
+      const lines = [[words[0]]]; for (let k = 1; k < words.length; k++) { if (tops[k] != null && tops[k - 1] != null && Math.abs(tops[k] - tops[k - 1]) > 3) lines.push([words[k]]); else lines[lines.length - 1].push(words[k]); }
+      const f = document.createDocumentFragment(); if (lead) f.append(lead);
+      lines.forEach((ln, k) => { if (k) f.append(document.createElement("br")); f.append(ln.join("\u00a0")); }); if (trail) f.append(trail);
+      n.replaceWith(f);
+    });
+  }
   async function erExport(kind, title, pages, landscape) {
     const fname = title.replace(/[\\/:*?"<>|]/g, "").replace(/ /g, "_");
     if (kind === "word") {
@@ -12804,11 +12818,13 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     }
     const host = document.createElement("div");
     host.style.cssText = "position:fixed; left:-10000px; top:0; width:" + (landscape ? "277mm" : "190mm") + "; background:#fff; direction:rtl;";
-    host.innerHTML = "<style>" + WP_CSS.replace("__ORIENT__", landscape ? "landscape" : "portrait") + " .pagefoot{display:none!important} .page{max-width:none!important}</style>" + pages;
-    document.body.appendChild(host);
+    host.innerHTML = '<div style="width:' + (landscape ? "277mm" : "190mm") + '; background:#fff; direction:rtl;"><style>' + WP_CSS.replace("__ORIENT__", landscape ? "landscape" : "portrait") + " .pagefoot{display:none!important} .page{max-width:none!important}</style>" + pages + "</div>";
+    document.body.appendChild(host); const src = host.firstElementChild; try { pdfLock(src); } catch (e) { console.warn("pdfLock", e); }
+    try { if (!landscape) { const PH = 279 * 96 / 25.4 - 4; src.querySelectorAll(".page").forEach(pg => { const R = [].slice.call(pg.querySelectorAll('[data-fillcol] tr.ppf')); if (!R.length) return; const h = pg.scrollHeight; if (h >= PH) return;
+      const ex = Math.min(16, (PH - h) / R.length / 2); R.forEach(r => [].forEach.call(r.cells, c => { const cs = getComputedStyle(c); c.style.paddingTop = (parseFloat(cs.paddingTop) + ex) + "px"; c.style.paddingBottom = (parseFloat(cs.paddingBottom) + ex) + "px"; })); }); } } catch (e) {}
     try {
       await window.html2pdf().set({ margin: [8, 10, 10, 10], filename: fname + ".pdf", image: { type: "jpeg", quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-        jsPDF: { unit: "mm", format: "a4", orientation: landscape ? "landscape" : "portrait" }, pagebreak: { mode: ["css", "avoid-all"], before: ".page + .page" } }).from(host).save();
+        jsPDF: { unit: "mm", format: "a4", orientation: landscape ? "landscape" : "portrait" }, pagebreak: { mode: ["css", "avoid-all"], before: ".page + .page" } }).from(src).save();
       showToast("✅ تم تصدير PDF");
     } catch (e) { console.error("pdf", e); showToast("تعذّر تصدير PDF"); }
     host.remove();
@@ -15882,20 +15898,20 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     g("ctTLs").onclick = () => { const L = [...new Set(g("ctTL").value.split("\n").map(x => x.trim()).filter(Boolean))]; data.ctrlTaskList = L; saveData(); ctRender(); showToast("حُفظت قائمة المهام (" + L.length + ")"); };
     g("ctTL0").onclick = () => { delete data.ctrlTaskList; saveData(); ctRender(); };
     const T = "مهام لجنة الكنترول";
-    g("ctPrint").onclick = () => wpOpenDoc(wpShellDoc(T, ctPage(), { fitOnePage: true, landscape: true }), "مهام_لجنة_الكنترول_" + ctF.term);
-    g("ctPdf").onclick = () => erExport("pdf", T, ctPage(), true);
-    g("ctWord").onclick = () => erExport("word", T, ctPage(), true);
+    g("ctPrint").onclick = () => wpOpenDoc(wpShellDoc(T, ctPage(), { fillPage: true }), "مهام_لجنة_الكنترول_" + ctF.term);
+    g("ctPdf").onclick = () => erExport("pdf", T, ctPage(), false);
+    g("ctWord").onclick = () => erExport("word", T, ctPage(), false);
   }
   function ctC() { const D = ctRec(); return { key: "ct|" + ctKey(), rec: D, title: "مهام لجنة الكنترول", body: "اختبارات الفصل الدراسي " + ctF.term + " — العام " + ctF.year + "هـ — الدور " + ctF.round, subject: "",
     assign: w => { const r = D.rows.find(x => x.t === w) || {}; return { r: r.task || "عضو لجنة الكنترول" }; }, rerender: ctRender }; }
   function ctPageFor(k) { const keep = ctF, [year, term, round] = String(k).split("|"); ctF = { year, term, round }; try { return ctPage(); } finally { ctF = keep; } }
   function ctPage() {
-    const D = ctRec(), R = D.rows.filter(r => r.t || r.task), N = R.length, fs = N > 22 ? 11 : N > 16 ? 12 : 13, pd = N > 22 ? 2 : N > 16 ? 3 : 4;
+    const D = ctRec(), R = D.rows.filter(r => r.t || r.task), N = R.length, fs = N > 22 ? 11 : N > 16 ? 12 : 13, pd = N > 22 ? 2 : 3;
     const th = "border:1px solid #174a59; padding:" + (pd + 1) + "px 4px; background:#174a59 !important; color:#fff !important; font-weight:800; font-size:" + fs + "px; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
     const td = "border:1px solid #174a59; padding:" + pd + "px 6px; font-size:" + fs + "px; line-height:1.45;";
     const info = '<div style="text-align:center; font-weight:700; font-size:14px; margin:0 0 8px;">الاختبارات — العام الدراسي: ' + wpEsc(ctF.year) + " هـ — الفصل الدراسي: " + wpEsc(ctF.term) + " — الدور: " + wpEsc(ctF.round) + "</div>";
-    const tbl = '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + th + 'width:5%;">م</th><th style="' + th + 'width:22%;">الاسم</th><th style="' + th + '">المهام</th><th style="' + th + 'width:13%;">التوقيع</th><th style="' + th + 'width:13%;">ملاحظات</th></tr></thead><tbody>' +
-      R.map((r, i) => '<tr><td style="' + td + 'text-align:center; font-weight:800;">' + (i + 1) + '</td><td style="' + td + 'font-weight:700;">' + wpEsc(r.t ? ppFull(r.t) : "") + '</td><td style="' + td + '">' + wpEsc(r.task || "") + "</td>" + grSigTd(r, td) + '<td style="' + td + 'text-align:center;">' + wpEsc([r.note, r.tnote].filter(Boolean).join(" — ")) + "</td></tr>").join("") + "</tbody></table>";
+    const tbl = '<div data-fillcol="a"><table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + th + 'width:6%;">م</th><th style="' + th + 'width:25%;">الاسم</th><th style="' + th + '">المهام</th><th style="' + th + 'width:14%;">التوقيع</th><th style="' + th + 'width:12%;">ملاحظات</th></tr></thead><tbody>' +
+      R.map((r, i) => '<tr class="ppf"><td style="' + td + 'text-align:center; font-weight:800;">' + (i + 1) + '</td><td style="' + td + 'font-weight:700;">' + wpEsc(r.t ? ppFull(r.t) : "") + '</td><td style="' + td + '">' + wpEsc(r.task || "") + "</td>" + grSigTd(r, td) + '<td style="' + td + 'text-align:center;">' + wpEsc([r.note, r.tnote].filter(Boolean).join(" — ")) + "</td></tr>").join("") + "</tbody></table></div>";
     return wpGenericPage("مهام لجنة الكنترول", info + tbl + hqSigs().replace("margin-top:22px", "margin-top:12px"), false);
   }
 
@@ -15941,12 +15957,12 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       if (R.links && (R.links.groupId || Object.keys(R.links.ids || {}).length)) grMake(ccC(R), null, true).then(ok => showToast(ok ? "💾 حُفظ وحُدّثت الروابط المرسلة" : "⚠️ حُفظ، لكن تعذّر تحديث الروابط"));
     };
     const doc = X => ccPage(X || P);
-    g("ccPrint").onclick = () => wpOpenDoc(wpShellDoc(ccTitle(P), doc(), { fitOnePage: true }), ccTitle(P).replace(/ /g, "_"));
+    g("ccPrint").onclick = () => wpOpenDoc(wpShellDoc(ccTitle(P), doc(), { fillPage: true }), ccTitle(P).replace(/ /g, "_"));
     g("ccPdf").onclick = () => erExport("pdf", ccTitle(P), doc(), false);
     g("ccWord").onclick = () => erExport("word", ccTitle(P), doc(), false);
     const nw = g("ccNew"); if (nw) nw.onclick = () => { const b = ccBlank(); b.year = P.year; b.term = P.term; b.round = P.round; ccCur = b; ccRender(); };
     box.querySelectorAll("[data-cco]").forEach(b => b.onclick = () => { ccCur = JSON.parse(JSON.stringify(ccList().find(x => x.id === b.dataset.cco))); ccRender(); window.scrollTo(0, 0); });
-    box.querySelectorAll("[data-ccp]").forEach(b => b.onclick = () => { const X = ccList().find(x => x.id === b.dataset.ccp); wpOpenDoc(wpShellDoc(ccTitle(X), ccPage(X), { fitOnePage: true }), ccTitle(X).replace(/ /g, "_")); });
+    box.querySelectorAll("[data-ccp]").forEach(b => b.onclick = () => { const X = ccList().find(x => x.id === b.dataset.ccp); wpOpenDoc(wpShellDoc(ccTitle(X), ccPage(X), { fillPage: true }), ccTitle(X).replace(/ /g, "_")); });
     box.querySelectorAll("[data-ccx]").forEach(b => b.onclick = () => { if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "⚠️"; return; } data.corrComms = ccList().filter(x => x.id !== b.dataset.ccx); if (P.id === b.dataset.ccx) ccCur = ccBlank(); saveData(); ccRender(); });
     if (P.id && rec()) { const C = ccC(rec()); C.rerender = () => { const r = rec(); if (r && ccCur && ccCur.id === r.id) { ccCur.rows.forEach(x => { const y = r.rows.find(z => z.t === x.t); if (y) { x.sig = y.sig; x.tnote = y.tnote; } }); ccCur.links = r.links; } ccRender(); }; grBind(C); }
   }
@@ -15955,8 +15971,8 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const th = "border:1px solid #174a59; padding:" + (pd + 1) + "px 4px; background:#174a59 !important; color:#fff !important; font-weight:800; font-size:" + fs + "px; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
     const td = "border:1px solid #174a59; padding:" + pd + "px 6px; font-size:" + fs + "px; line-height:1.45;";
     const info = '<table style="width:100%; border-collapse:collapse; margin:0 0 10px;"><tr>' + [["المادة", P.subject], ["الصف", P.grade], ["الفصل الدراسي", P.term], ["العام الدراسي", P.year + " هـ"], ["الدور", P.round]].map(([k, v]) => '<td style="' + td + 'text-align:center;"><span style="color:#556;">' + k + ":</span> <b>" + wpEsc(v || "") + "</b></td>").join("") + "</tr></table>";
-    const tbl = '<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + th + 'width:7%;">م</th><th style="' + th + '">المعلم</th><th style="' + th + 'width:24%;">التوقيع</th><th style="' + th + 'width:26%;">ملاحظات</th></tr></thead><tbody>' +
-      (R.length ? R : [{}, {}, {}]).map((r, i) => '<tr><td style="' + td + 'text-align:center; font-weight:800;">' + (i + 1) + '</td><td style="' + td + 'font-weight:700;">' + wpEsc(r.t ? ppFull(r.t) : "") + "</td>" + grSigTd(r, td) + '<td style="' + td + 'text-align:center;">' + wpEsc([r.note, r.tnote].filter(Boolean).join(" — ")) + "</td></tr>").join("") + "</tbody></table>";
+    const tbl = '<div data-fillcol="a"><table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + th + 'width:7%;">م</th><th style="' + th + '">المعلم</th><th style="' + th + 'width:24%;">التوقيع</th><th style="' + th + 'width:26%;">ملاحظات</th></tr></thead><tbody>' +
+      (R.length ? R : [{}, {}, {}]).map((r, i) => '<tr class="ppf"><td style="' + td + 'text-align:center; font-weight:800;">' + (i + 1) + '</td><td style="' + td + 'font-weight:700;">' + wpEsc(r.t ? ppFull(r.t) : "") + "</td>" + grSigTd(r, td) + '<td style="' + td + 'text-align:center;">' + wpEsc([r.note, r.tnote].filter(Boolean).join(" — ")) + "</td></tr>").join("") + "</tbody></table></div>";
     return wpGenericPage(ccTitle(P), info + tbl + hqSigs(), false);
   }
 
@@ -18564,7 +18580,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-30-9";
+window.APP_BUILD = "2026-12-30-11";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
