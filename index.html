@@ -3579,12 +3579,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         msg("", true); document.getElementById("ppStep1").style.display = "none";
         const row = (k, v, big) => !v ? "" : String(v).length > 26 ? '<div style="padding:8px 0; border-bottom:1px dashed #cfe0e3;"><div style="color:#556; font-weight:700; margin-bottom:4px;">' + k + '</div><b style="font-size:16.5px; color:#174a59; line-height:1.7; display:block;">' + esc(v) + "</b></div>"
           : '<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px dashed #cfe0e3;"><span style="color:#556; font-weight:700;">' + k + '</span><b style="' + (big ? "font-size:20px; color:#174a59;" : "") + '">' + esc(v) + "</b></div>";
-        document.getElementById("ppStep2").innerHTML = '<div style="border:2px solid #174a59; border-radius:14px; padding:10px 14px; margin:10px 0; background:#f6fbfa;"><div style="font-weight:800; font-size:17px; color:#174a59; margin-bottom:4px;">👤 ' + esc(A.n || hashes[h].stringValue || "") + "</div>" +
-          row("المادة", (f.subject || {}).stringValue || "", true) + row("المهمة", A.r, true) + row("اللجنة", A.c ? "لجنة " + A.c : "", true) + row("القاعة", A.h, true) + row("معك في اللجنة", A.w || "", true) + (Array.isArray(A.x) ? A.x.map(([k, v]) => row(k, v, true)).join("") : "") + "</div>" +
-          '<button type="button" id="ppCardDl" style="display:block; width:100%; margin:0 0 12px; padding:11px; border-radius:12px; border:1.5px solid #174a59; background:#fff; color:#174a59; font-weight:800; font-size:15.5px; cursor:pointer;">📥 حفظ بطاقة مهمتي صورة في الجهاز</button>' +
-          '<div class="ack-pad"><div class="ack-pad-h">✍️ وقّع بإصبعك داخل المربع</div><canvas id="ppPad"></canvas><button type="button" id="ppPadClr" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' +
+        const MC = Array.isArray(A.cards) ? A.cards : null, NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫";
+        document.getElementById("ppStep2").innerHTML = (MC ? '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#174a59; color:#fff; border-radius:12px; padding:9px 14px; margin:10px 0; font-weight:800; font-size:16.5px;"><span>👤 ' + esc(A.n || hashes[h].stringValue || "") + "</span><span>" + MC.length + (MC.length > 2 && MC.length < 11 ? " لجان" : " لجنة") + "</span></div>" +
+            (MC.length ? MC.map((cd, i) => '<div style="border:2px solid #174a59; border-radius:14px; padding:8px 14px; margin:8px 0; background:#f6fbfa;"><div style="font-weight:800; font-size:16.5px; color:#174a59; margin-bottom:2px;">' + (NUM[i] || i + 1 + ")") + " " + esc(cd.t) + "</div>" + (cd.rows || []).map(([k, v]) => row(k, v || "—", false)).join("") + "</div>").join("") : '<div class="ack-body" style="text-align:center;">لا توجد لجان مسندة إليك حاليًا.</div>')
+          : '<div style="border:2px solid #174a59; border-radius:14px; padding:10px 14px; margin:10px 0; background:#f6fbfa;"><div style="font-weight:800; font-size:17px; color:#174a59; margin-bottom:4px;">👤 ' + esc(A.n || hashes[h].stringValue || "") + "</div>" +
+          row("المادة", (f.subject || {}).stringValue || "", true) + row("المهمة", A.r, true) + row("اللجنة", A.c ? "لجنة " + A.c : "", true) + row("القاعة", A.h, true) + row("معك في اللجنة", A.w || "", true) + (Array.isArray(A.x) ? A.x.map(([k, v]) => row(k, v, true)).join("") : "") + "</div>") +
+          '<button type="button" id="ppCardDl" style="display:block; width:100%; margin:0 0 12px; padding:11px; border-radius:12px; border:1.5px solid #174a59; background:#fff; color:#174a59; font-weight:800; font-size:15.5px; cursor:pointer;">' + (MC ? "📥 حفظ بطاقات لجاني صورة واحدة في الجهاز" : "📥 حفظ بطاقة مهمتي صورة في الجهاز") + "</button>" +
+          '<div class="ack-pad"><div class="ack-pad-h">' + (MC && MC.length > 1 ? "✍️ وقّع بإصبعك داخل المربع (توقيع واحد لكل لجانك)" : "✍️ وقّع بإصبعك داخل المربع") + '</div><canvas id="ppPad"></canvas><button type="button" id="ppPadClr" class="ack-pad-clear">🧽 مسح التوقيع</button></div>' +
           '<div class="ack-form"><label for="ppNote">🗒️ ملاحظاتك (اختياري)</label><textarea id="ppNote" rows="3" maxlength="200" placeholder="اكتب ملاحظتك هنا…"></textarea><button id="ppSend">✅ تأكيد واستلام المهمة</button></div>';
-        document.getElementById("ppCardDl").onclick = () => {
+        document.getElementById("ppCardDl").onclick = () => { if (MC) { ppMultiDl(); return; }
           const subj = (f.subject || {}).stringValue || "", W = 1080, M = 60, fam = getComputedStyle(document.body).fontFamily || "sans-serif";
           const R = [["المادة", subj], ["المهمة", A.r], ["اللجنة", A.c ? "لجنة " + A.c : ""], ["القاعة", A.h], ["معك في اللجنة", A.w || ""]].concat(Array.isArray(A.x) ? A.x : []).filter(r => r[1]);
           const c = document.createElement("canvas"), x = c.getContext("2d"); x.font = "500 34px " + fam;
@@ -3605,6 +3608,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             x.setLineDash([12, 9]); x.strokeStyle = "#cfe0e3"; x.lineWidth = 2; x.beginPath(); x.moveTo(M + 30, ry + rh - 14); x.lineTo(W - M - 30, ry + rh - 14); x.stroke(); x.setLineDash([]); ry += rh; });
           c.toBlob(bl => { if (!bl) return; const u = URL.createObjectURL(bl), a = document.createElement("a"); a.href = u; a.download = "my-task-" + (subj ? subj.replace(/\s+/g, "-") + "-" : "") + Date.now().toString(36) + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000); msg("✅ حُفظت الصورة في التنزيلات — تجدها في معرض الصور أو الملفات", true); }, "image/png");
         };
+        function ppMultiDl() {
+          const W = 1080, M = 50, fam = getComputedStyle(document.body).fontFamily || "sans-serif", c = document.createElement("canvas"), x = c.getContext("2d");
+          const wrap = (t, mw) => { const out = []; String(t).split("\n").forEach(par => { let ln = ""; par.split(" ").forEach(w => { const tt = ln ? ln + " " + w : w; if (x.measureText(tt).width > mw && ln) { out.push(ln); ln = w; } else ln = tt; }); if (ln) out.push(ln); }); return out; };
+          x.font = "500 32px " + fam; const lines = wrap(body, W - 2 * M - 40);
+          const CL = MC.map(cd => { const R = (cd.rows || []).map(([k, v]) => { x.font = "800 44px " + fam; v = v || "—"; if (x.measureText(v).width <= W - 2 * M - 340) return { k, v, h: 84 }; x.font = "700 38px " + fam; const L = wrap(v, W - 2 * M - 80); return { k, v, L, h: 76 + L.length * 50 }; }); return { t: cd.t, R, h: 100 + R.reduce((a, r) => a + r.h, 0) + 16 }; });
+          const H = 230 + lines.length * 46 + 110 + CL.reduce((a, k) => a + k.h + 26, 0) + 50;
+          c.width = W; c.height = H; x.direction = "rtl";
+          x.fillStyle = "#f6f1e7"; x.fillRect(0, 0, W, H); x.fillStyle = "#174a59"; x.fillRect(0, 0, W, 16);
+          x.textAlign = "center"; x.fillStyle = "#174a59"; x.font = "700 38px " + fam; x.fillText("مدرسة عطاء بن أبي رباح المتوسطة", W / 2, 88);
+          x.fillStyle = "#1d2b2f"; x.font = "800 52px " + fam; x.fillText(title, W / 2, 162);
+          x.fillStyle = "#334"; x.font = "500 32px " + fam; let y = 222; lines.forEach(l => { x.fillText(l, W / 2, y); y += 46; });
+          const rr = (X, Y, w, hh, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + hh, r); x.arcTo(X + w, Y + hh, X, Y + hh, r); x.arcTo(X, Y + hh, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+          rr(M, y, W - 2 * M, 86, 22); x.fillStyle = "#174a59"; x.fill(); x.fillStyle = "#fff"; x.textAlign = "right"; x.font = "800 44px " + fam; x.fillText("👤 " + (A.n || ""), W - M - 30, y + 58);
+          x.textAlign = "left"; x.font = "800 38px " + fam; x.fillText(MC.length + (MC.length > 2 && MC.length < 11 ? " لجان" : " لجنة"), M + 30, y + 58); y += 112;
+          CL.forEach((k, i) => { rr(M, y, W - 2 * M, k.h, 26); x.fillStyle = "#f6fbfa"; x.fill(); x.lineWidth = 5; x.strokeStyle = "#174a59"; x.stroke();
+            x.textAlign = "right"; x.fillStyle = "#174a59"; x.font = "800 46px " + fam; x.fillText((NUM[i] || i + 1 + ")") + " " + k.t, W - M - 34, y + 70);
+            let ry = y + 92; k.R.forEach(({ k: kk, v, L, h: rh }) => { x.textAlign = "right"; x.fillStyle = "#556"; x.font = "700 36px " + fam; x.fillText(kk, W - M - 34, ry + 54); x.fillStyle = "#174a59";
+              if (L) { x.font = "700 38px " + fam; L.forEach((ln, j) => x.fillText(ln, W - M - 34, ry + 104 + j * 50)); } else { x.textAlign = "left"; x.font = "800 44px " + fam; x.fillText(v, M + 34, ry + 56); }
+              x.setLineDash([12, 9]); x.strokeStyle = "#cfe0e3"; x.lineWidth = 2; x.beginPath(); x.moveTo(M + 26, ry + rh - 8); x.lineTo(W - M - 26, ry + rh - 8); x.stroke(); x.setLineDash([]); ry += rh; });
+            y += k.h + 26; });
+          c.toBlob(bl => { if (!bl) return; const u = URL.createObjectURL(bl), a = document.createElement("a"); a.href = u; a.download = "my-committees-" + Date.now().toString(36) + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000); msg("✅ حُفظت الصورة في التنزيلات — تجدها في معرض الصور أو الملفات", true); }, "image/png");
+        }
         const cv = document.getElementById("ppPad"); let drawn = false, last = null, ctx;
         const setup = () => { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = 2.6; ctx.strokeStyle = "#0b2a6b"; drawn = false; };
         setup(); const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -15938,13 +15963,97 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
   /* ===================== 🧮 لجنة تصحيح مادة ===================== */
   const CC_SUBJ = ["الرياضيات", "العلوم", "اللغة الإنجليزية", "اللغة العربية"], CC_GR = ["الأول المتوسط", "الثاني المتوسط", "الثالث المتوسط"];
   let ccCur = null;
+  const ccGr = P => Array.isArray(P.grades) ? P.grades : P.grade === "جميع الصفوف" ? CC_GR.slice() : P.grade ? [P.grade] : [];
   const ccList = () => (data.corrComms = data.corrComms || []);
   const ccBlank = () => ({ id: "", year: String(+exHijriYear() || 1448), term: "الأول", round: "الأساسي", subject: "", grade: "", rows: [{ t: "" }, { t: "" }, { t: "" }] });
   const ccTitle = P => "لجنة تصحيح مادة " + (P.subject || "");
   function ccC(P) { return { key: "cc|" + P.id, rec: P, title: ccTitle(P), body: "اختبارات الفصل الدراسي " + P.term + " — العام " + P.year + "هـ — الدور " + P.round + (P.grade ? "\nالصف: " + P.grade : ""), subject: P.subject,
-    assign: w => ({ r: "عضو لجنة التصحيح", x: [["الصف", P.grade || ""]] }), rerender: ccRender }; }
+    assign: w => ({ r: "عضو لجنة التصحيح", x: [[ccGr(P).length > 1 ? "الصفوف" : "الصف", P.grade || ""]] }), rerender: ccRender }; }
+  /* ----- 📊 إحصائية لجان التصحيح + 🔗 الرابط الموحد ----- */
+  let ccTab = "edit", ccSK = "";
+  const ccPer = X => X.year + "|" + X.term + "|" + X.round;
+  const ccPerTxt = k => { const [y, t, r] = k.split("|"); return "الفصل " + t + " " + y + "هـ — " + r; };
+  const ccGrShort = X => { const G = ccGr(X); return G.length === CC_GR.length ? "جميع الصفوف" : G.map(g => g.replace(" المتوسط", "")).join("، "); };
+  const ccGrLbl = X => ccGr(X).length > 1 ? "الصفوف" : "الصف";
+  const ccOf = k => ccList().filter(x => ccPer(x) === k);
+  function ccStat(k) {
+    const L = ccOf(k), M = {};
+    L.forEach(cm => cm.rows.forEach(r => { if (r.t) (M[r.t] = M[r.t] || []).some(x => x.id === cm.id) || M[r.t].push(cm); }));
+    const ppl = data.teachers.concat(Object.keys(M).filter(w => !data.teachers.includes(w)));
+    return { L, M, has: ppl.filter(w => M[w]), none: data.teachers.filter(w => !M[w]) };
+  }
+  const ccUniRec = k => ((data.ccUni = data.ccUni || {})[k] = data.ccUni[k] || {});
+  const ccUniBody = k => { const [y, t, r] = k.split("|"); return "اختبارات الفصل الدراسي " + t + " — العام " + y + "هـ — الدور " + r; };
+  const ccCards = (k, w) => (ccStat(k).M[w] || []).map(cm => ({ t: ccTitle(cm), rows: [[ccGrLbl(cm), cm.grade || ""], ["معك في اللجنة", [...new Set(cm.rows.filter(r => r.t && r.t !== w).map(r => ppFull(r.t)))].join("، ") || "—"]] }));
+  async function ccUniMake(k, quiet) {
+    const say = (t, bad) => { const m = document.getElementById("ccuMsg"); if (m) { m.style.color = bad ? "#b3261e" : "#174a59"; m.textContent = t; } };
+    if (!grOnline()) { if (!quiet) say("⚠️ إنشاء الرابط يحتاج الاتصال بالسحابة وتسجيل الدخول", true); return false; }
+    const U = ccUniRec(k), S = ccStat(k), ok = S.has.filter(w => /^\d{10}$/.test(ppCivil(w)));
+    U.skipped = S.has.filter(w => !ok.includes(w)); if (!U.id) U.id = grId(); U.hmap = {};
+    try { if (!quiet) say("جارٍ تجهيز الرابط الموحد…");
+      const H = {}, AS = {}; for (const w of ok) { const hh = await ackHash(ppCivil(w), U.id); H[hh] = w; AS[hh] = JSON.stringify({ n: ppFull(w), cards: ccCards(k, w) }); U.hmap[hh] = w; }
+      await window.__fbdb.collection("notices").doc(U.id).set({ title: "لجان التصحيح", body: ccUniBody(k), dateText: "", subject: "", hashes: H, assign: AS, createdAt: new Date().toISOString(), mode: "pplan" });
+      U.at = Date.now(); saveData(); if (!quiet) { say(""); showToast("✅ الرابط الموحد جاهز" + (U.skipped.length ? " — " + U.skipped.length + " بلا سجل مدني" : "")); if (ccTab === "stats") ccRender(); }
+      return true;
+    } catch (e) { console.error(e); say("⚠️ تعذر إنشاء الرابط — تحقق من الاتصال", true); return false; }
+  }
+  async function ccUniSync(k, quiet) {
+    const U = (data.ccUni || {})[k]; if (!U || !U.id || !grOnline()) { if (!quiet && U && U.id) showToast("تحديث التواقيع يحتاج الاتصال بالسحابة"); return false; }
+    try { const got = {}, snap = await window.__fbdb.collection("acks").where("noticeId", "==", U.id).get();
+      snap.forEach(d => { const a = d.data(), w = (U.hmap || {})[a.h]; if (!w) return; let o = {}; try { o = JSON.parse(a.reply || "{}"); } catch (e) {} const at = toIsoAny(a.at) || "";
+        if (!got[w] || at > got[w].at) got[w] = { at, sig: typeof a.sig === "string" && /^data:image\/png;base64,/.test(a.sig) ? a.sig : "", n: o.n || "" }; });
+      let ch = false;
+      ccOf(k).forEach(cm => [cm].concat(ccCur && ccCur.id === cm.id ? [ccCur] : []).forEach(X => X.rows.forEach(r => { const g = got[r.t]; if (g && (!r.sigAt || g.at > r.sigAt)) { r.sig = g.sig || r.sig || "✓"; if (g.n) r.tnote = g.n; r.sigAt = g.at; ch = true; } })));
+      if (ch) saveData(); if (!quiet) showToast("تم تحديث التواقيع — وقّع " + Object.keys(got).length);
+      return ch;
+    } catch (e) { console.error(e); if (!quiet) showToast("تعذر قراءة التواقيع من السحابة"); return false; }
+  }
+  const ccUniWa = k => openExternalLink("https://wa.me/?text=" + encodeURIComponent("السلام عليكم ورحمة الله وبركاته\n\n🧮 لجان التصحيح\n" + ccUniBody(k) + "\n\nنأمل من الزملاء الدخول عبر الرابط (بالسجل المدني) للاطلاع على لجان التصحيح المكلف بها كل منكم وحفظ بطاقاتها والتوقيع عليها:\n" + ppUrl(ccUniRec(k).id) + "\n\nشاكرين تعاونكم — إدارة مدرسة عطاء بن أبي رباح المتوسطة"));
+  const ccUniSoon = k => { const U = (data.ccUni || {})[k]; if (U && U.id) { clearTimeout(GR_T["ccu|" + k]); GR_T["ccu|" + k] = setTimeout(() => ccUniMake(k, true), 1200); } };
+  const ccTabs = () => '<div class="pp-sec" style="padding-bottom:10px;"><h3>🧮 لجنة تصحيح مادة</h3><div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+    [["edit", "✏️ إنشاء لجنة"], ["stats", "📊 إحصائية اللجان"], ["uni", "🔗 الرابط الموحد"]].map(([k, t]) => { const on = k === "edit" ? ccTab === "edit" : ccTab === "stats" && (k === "stats"); return '<button type="button" class="export-btn" data-cctab="' + k + '" style="width:auto; flex:1; min-width:100px; ' + (on ? "background:#174a59; color:#fff; border-color:#174a59;" : "") + '">' + t + "</button>"; }).join("") + "</div></div>";
+  const ccTabBind = box => box.querySelectorAll("[data-cctab]").forEach(b => b.onclick = () => { const k = b.dataset.cctab; ccTab = k === "edit" ? "edit" : "stats"; ccRender(); if (k === "uni") setTimeout(() => { const u = document.getElementById("ccuBox"); if (u) u.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); else window.scrollTo({ top: 0, behavior: "smooth" }); });
+  function ccStatPage(k) {
+    const S = ccStat(k), th = "border:1px solid #174a59; padding:7px 4px; background:#174a59 !important; color:#fff !important; font-weight:800; font-size:13.5px; -webkit-print-color-adjust:exact; print-color-adjust:exact;", td = "border:1px solid #174a59; padding:6px 6px; font-size:13.5px; line-height:1.5;";
+    const [y, t, r] = k.split("|");
+    const info = '<table style="width:100%; border-collapse:collapse; margin:0 0 10px;"><tr>' + [["الفصل الدراسي", t], ["العام الدراسي", y + " هـ"], ["الدور", r], ["عدد اللجان", String(S.L.length)], ["المكلّفون", String(S.has.length)]].map(([a, b]) => '<td style="' + td + 'text-align:center;"><span style="color:#556;">' + a + ":</span> <b>" + wpEsc(b) + "</b></td>").join("") + "</tr></table>";
+    const tb = '<table style="width:100%; border-collapse:collapse;"><thead><tr><th style="' + th + 'width:6%;">م</th><th style="' + th + 'width:28%;">المعلم</th><th style="' + th + '">لجان التصحيح المكلف بها</th><th style="' + th + 'width:9%;">العدد</th></tr></thead><tbody>' +
+      (S.has.length ? S.has.map((w, i) => '<tr><td style="' + td + 'text-align:center; font-weight:800;">' + (i + 1) + '</td><td style="' + td + 'font-weight:700;">' + wpEsc(ppFull(w)) + '</td><td style="' + td + '">' + S.M[w].map(cm => wpEsc((cm.subject || "") + " (" + ccGrShort(cm) + ")")).join("، ") + '</td><td style="' + td + 'text-align:center; font-weight:800;">' + S.M[w].length + "</td></tr>").join("") : '<tr><td colspan="4" style="' + td + 'text-align:center;">لا توجد لجان محفوظة لهذا الفصل</td></tr>') + "</tbody></table>";
+    const nn = '<div style="margin-top:12px; border:1.5px solid #c98a1b; border-radius:8px; padding:8px 10px; font-size:13.5px; line-height:1.8;"><b style="color:#8a5300;">المعلمون الذين لم يُكلَّفوا في أي لجنة تصحيح (' + S.none.length + "):</b> " + (S.none.length ? S.none.map(w => wpEsc(ppFull(w))).join("، ") : "لا يوجد — جميع المعلمين مكلّفون") + "</div>";
+    return wpGenericPage("إحصائية لجان التصحيح", info + tb + nn + hqSigs(), false);
+  }
+  function ccStatsRender() {
+    const keys = [...new Set(ccList().map(ccPer).concat([ccPer(ccCur)]))].sort().reverse(); if (!ccSK || !keys.includes(ccSK)) ccSK = ccPer(ccCur);
+    const k = ccSK, S = ccStat(k), U = (data.ccUni || {})[k] || {}, box = document.getElementById("ppBox");
+    const signed = (cm, w) => cm.rows.some(r => r.t === w && r.sig);
+    const chip = (cm, w) => '<span class="rm-next" style="display:inline-block; white-space:normal; margin:2px; padding:2px 8px; font-size:12px; ' + (signed(cm, w) ? "background:#e8f6ee; color:#146c3a;" : "background:#eef4f3; color:#174a59;") + '">' + (signed(cm, w) ? "✍️ " : "") + acEsc(cm.subject || "—") + " · " + acEsc(ccGrShort(cm)) + "</span>";
+    const nSig = S.has.filter(w => S.M[w].every(cm => signed(cm, w))).length;
+    box.innerHTML = ccTabs() +
+      '<div class="pp-sec"><h3>📊 اللجان التي كُلّف بها كل معلم</h3><div class="field" style="margin-bottom:8px;"><label>الفصل والدور</label><select id="ccSK" class="select-styled">' + keys.map(x => '<option value="' + acEsc(x) + '"' + (x === k ? " selected" : "") + ">" + acEsc(ccPerTxt(x)) + "</option>").join("") + "</select></div>" +
+      '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;"><span class="rm-next">🧮 اللجان: <b>' + S.L.length + '</b></span><span class="rm-next" style="background:#e8f6ee; color:#146c3a;">👥 مكلّفون: <b>' + S.has.length + '</b></span><span class="rm-next" style="background:#fff4e0; color:#8a5300;">⚠️ غير مكلّفين: <b>' + S.none.length + "</b></span></div>" +
+      '<table class="pp-tbl" style="width:100%; min-width:0; table-layout:fixed;"><thead><tr><th style="width:28px;">م</th><th style="width:32%;">المعلم</th><th>اللجان</th><th style="width:46px;">العدد</th></tr></thead><tbody>' +
+      (S.has.length ? S.has.map((w, i) => '<tr><td><b>' + (i + 1) + '</b></td><td style="text-align:right; font-weight:700;">' + acEsc(ppFull(w)) + '</td><td style="text-align:right;">' + S.M[w].map(cm => chip(cm, w)).join("") + '</td><td><span class="rm-next" style="background:#e8f6ee; color:#146c3a; font-weight:800; padding:1px 9px;">' + S.M[w].length + "</span></td></tr>").join("") : '<tr><td colspan="4" class="sched-hint">لا توجد لجان محفوظة لهذا الفصل.</td></tr>') + "</tbody></table>" +
+      '<div style="background:#fff4e6; border:1.5px dashed #f0b45a; border-radius:12px; padding:9px 11px; margin-top:10px; line-height:1.9;">⚠️ <b style="color:#9a5a00;">لم يُكلَّف في أي لجنة (' + S.none.length + "):</b> " + (S.none.length ? S.none.map(w => acEsc(ppFull(w))).join(" · ") : "لا يوجد — جميع المعلمين مكلّفون ✅") + "</div>" +
+      '<div class="vp-btns" style="margin-top:10px;"><button type="button" class="export-btn" id="ccsPrint" style="background:#174a59; color:#fff;">🖨️ طباعة</button><button type="button" class="export-btn" id="ccsPdf">📄 PDF</button><button type="button" class="export-btn" id="ccsWord">📝 Word</button></div></div>' +
+      '<div class="pp-sec" id="ccuBox"><h3>🔗 الرابط الموحد لكل اللجان</h3><div class="sched-hint" style="text-align:right; margin:0 0 8px;">رابط واحد يُرسل في قروب المعلمين: يُدخل المعلم سجله المدني فتظهر له كل لجان التصحيح المكلف بها (كل لجنة في بطاقة)، ويحفظها صورة واحدة، ويوقّع مرة واحدة فيظهر توقيعه في كشف كل لجنة من لجانه.</div>' +
+      (U.id ? '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;"><span class="rm-next" style="background:#e8f6ee; color:#146c3a;">✍️ وقّع على كل لجانه: <b>' + nSig + '</b></span><span class="rm-next" style="background:#fff4e0; color:#8a5300;">⏳ لم يوقّع: <b>' + (S.has.length - nSig) + "</b></span></div>" : "") +
+      '<div class="vp-btns">' + (U.id ? '<button type="button" class="export-btn" id="ccuWa" style="background:#1f9d55; color:#fff;">📲 إرسال للقروب</button><button type="button" class="export-btn" id="ccuCp">📋 نسخ الرابط</button><button type="button" class="export-btn" id="ccuSy">🔄 تحديث التواقيع</button>' : '<button type="button" class="export-btn" id="ccuMk" style="background:#174a59; color:#fff;"' + (S.has.length ? "" : " disabled") + ">🔗 إنشاء الرابط الموحد</button>") + "</div>" +
+      (U.skipped && U.skipped.length ? '<div style="font-size:12px; color:#9a2f23; margin-top:6px;">لا يظهر لهم الرابط (لا يوجد سجل مدني): ' + U.skipped.map(w => acEsc(ppFull(w))).join("، ") + "</div>" : "") + '<div id="ccuMsg" style="font-size:13px; font-weight:700; margin-top:6px;"></div></div>';
+    ccTabBind(box);
+    const g = id => document.getElementById(id), T = "إحصائية لجان التصحيح";
+    g("ccSK").onchange = e => { ccSK = e.target.value; ccRender(); };
+    g("ccsPrint").onclick = () => wpOpenDoc(wpShellDoc(T, ccStatPage(k), {}), "احصائية_لجان_التصحيح");
+    g("ccsPdf").onclick = () => erExport("pdf", T, ccStatPage(k), false);
+    g("ccsWord").onclick = () => erExport("word", T, ccStatPage(k), false);
+    const mk = g("ccuMk"); if (mk) mk.onclick = () => ccUniMake(k);
+    const wa = g("ccuWa"); if (wa) wa.onclick = () => { ccUniMake(k, true); ccUniWa(k); };
+    const cp = g("ccuCp"); if (cp) cp.onclick = () => { ccUniMake(k, true); const u = ppUrl(U.id); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast("نُسخ الرابط الموحد"), () => prompt("انسخ الرابط", u)); };
+    const sy = g("ccuSy"); if (sy) sy.onclick = () => ccUniSync(k).then(() => ccRender());
+    if (U.id && Date.now() - (GR_SY["ccu|" + k] || 0) > 60000) { GR_SY["ccu|" + k] = Date.now(); ccUniSync(k, true).then(ch => { if (ch && ccTab === "stats") ccRender(); }); }
+  }
   function ccRender() {
     if (!ccCur) ccCur = ccBlank(); const P = ccCur;
+    if (ccTab === "stats") { ccStatsRender(); return; }
     const cy = +exHijriYear() || 1448, yl = [...new Set([String(cy - 1), String(cy), String(cy + 1), P.year])].sort();
     const sel = (id, opts, v, suf, ph) => '<select id="' + id + '" class="select-styled">' + (ph ? '<option value="">' + ph + "</option>" : "") + opts.map(o => '<option value="' + acEsc(o) + '"' + (o === v ? " selected" : "") + ">" + acEsc(o + (suf || "")) + "</option>").join("") + "</select>";
     const people = ppStaff().map(x => x.who);
@@ -15953,27 +16062,29 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
       '<td><input data-ccn value="' + acEsc(r.note || "") + '" placeholder="—" style="width:100%; min-width:90px; border:1.5px solid var(--line,#ddd3c4); border-radius:9px; padding:6px;">' + (r.tnote ? '<div style="font-size:11.5px; color:#146c3a;">✍️ ' + acEsc(r.tnote) + "</div>" : "") + '</td><td><button type="button" class="pp-x" data-ccdel="' + i + '">✕</button></td></tr>').join("");
     const saved = ccList().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const box = document.getElementById("ppBox");
-    box.innerHTML = '<div class="pp-sec"><h3>🧮 لجنة تصحيح مادة' + (P.id ? ' <span class="rm-next" style="font-size:12px;">✏️ تعديل محفوظ</span>' : "") + '</h3><div class="sched-grid">' +
+    box.innerHTML = ccTabs() + '<div class="pp-sec"><h3>' + (P.id ? "✏️ تعديل لجنة محفوظة" : "📋 بيانات اللجنة") + '</h3><div class="sched-grid">' +
       '<div class="field"><label>المادة</label>' + sel("ccS", CC_SUBJ.concat(P.subject && !CC_SUBJ.includes(P.subject) ? [P.subject] : []), P.subject, "", "اختر المادة") + "</div>" +
       '<div class="field"><label>العام الدراسي</label>' + sel("ccY", yl, P.year, " هـ") + '</div><div class="field"><label>الفصل الدراسي</label>' + sel("ccT", ["الأول", "الثاني", "الثالث"], P.term) + "</div>" +
-      '<div class="field"><label>الدور</label>' + sel("ccR", ["الأساسي", "بديل الأساسي", "الدور الثاني"], P.round) + '</div><div class="field"><label>الصف</label>' + sel("ccG", CC_GR.concat(["جميع الصفوف"]), P.grade, "", "اختر الصف") + "</div></div></div>" +
+      '<div class="field"><label>الدور</label>' + sel("ccR", ["الأساسي", "بديل الأساسي", "الدور الثاني"], P.round) + '</div><div class="field" style="grid-column:1/-1;"><label>الصف (يمكن اختيار أكثر من صف)</label><div style="display:flex; gap:6px; flex-wrap:wrap;">' + CC_GR.map(gr => { const on = ccGr(P).includes(gr); return '<button type="button" class="export-btn" data-ccg="' + gr + '" style="width:auto; flex:1; min-width:110px; ' + (on ? "background:#174a59; color:#fff; border-color:#174a59;" : "") + '">' + (on ? "✓ " : "") + gr + "</button>"; }).join("") + "</div></div></div></div>" +
       '<div class="pp-sec"><h3>👥 أعضاء اللجنة</h3><div class="hq-scroll"><table class="pp-tbl" style="min-width:520px;"><thead><tr><th style="width:34px;">م</th><th>المعلم</th><th style="width:90px;">التوقيع</th><th style="width:150px;">ملاحظات</th><th style="width:40px;"></th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<div class="vp-btns" style="margin-top:8px;"><button type="button" class="export-btn" id="ccAdd">➕ إضافة معلم</button></div>' +
       '<div class="vp-btns" style="margin-top:10px;"><button type="button" class="export-btn" id="ccSave" style="background:#174a59; color:#fff;">💾 ' + (P.id ? "حفظ التعديلات" : "حفظ اللجنة") + '</button><button type="button" class="export-btn" id="ccPrint">🖨️ طباعة</button><button type="button" class="export-btn" id="ccPdf">📄 PDF</button><button type="button" class="export-btn" id="ccWord">📝 Word</button>' + (P.id ? '<button type="button" class="export-btn" id="ccNew">➕ لجنة جديدة</button>' : "") + "</div></div>" +
       (P.id ? grBox(ccC(P)) : '<div class="pp-sec"><h3>🔗 روابط التوقيع</h3><div class="sched-hint">احفظ اللجنة أولاً، ثم أنشئ رابط التوقيع.</div></div>') +
       '<div class="pp-sec"><h3>📁 المحفوظ: لجان التصحيح <span class="count-pill">' + saved.length + "</span></h3>" + (saved.length ? saved.map(x => { const sg = x.rows.filter(r => r.t && r.sig).length, n = x.rows.filter(r => r.t).length;
         return '<div class="rm-next" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0; background:#fff; border:1.5px solid #e1d8ca;"><div><b>🧮 ' + acEsc(x.subject || "—") + "</b> — " + acEsc(x.grade || "") + '<div style="font-size:12px; color:#667;">الفصل ' + acEsc(x.term) + " " + acEsc(x.year) + "هـ — " + acEsc(x.round) + " · " + n + " معلم · وقّع " + sg + '</div></div><div style="display:flex; gap:5px;"><button type="button" class="svb-mini" data-cco="' + x.id + '">✏️ فتح</button><button type="button" class="svb-mini" data-ccp="' + x.id + '">🖨️</button><button type="button" class="svb-mini" data-ccx="' + x.id + '">🗑️</button></div></div>'; }).join("") : '<div class="sched-hint">لا توجد لجان محفوظة.</div>') + "</div>";
+    ccTabBind(box);
     const g = id => document.getElementById(id), row = el => P.rows[+el.closest("[data-cci]").dataset.cci], rec = () => ccList().find(x => x.id === P.id);
-    [["ccS", "subject"], ["ccY", "year"], ["ccT", "term"], ["ccR", "round"], ["ccG", "grade"]].forEach(([id, k]) => g(id).onchange = e => { P[k] = e.target.value; ccRender(); });
+    [["ccS", "subject"], ["ccY", "year"], ["ccT", "term"], ["ccR", "round"]].forEach(([id, k]) => g(id).onchange = e => { P[k] = e.target.value; ccRender(); });
+    box.querySelectorAll("[data-ccg]").forEach(b => b.onclick = () => { const G = ccGr(P), v = b.dataset.ccg; P.grades = G.includes(v) ? G.filter(x => x !== v) : CC_GR.filter(x => G.includes(x) || x === v); P.grade = P.grades.length === CC_GR.length ? "جميع الصفوف" : P.grades.join("، "); ccRender(); });
     box.querySelectorAll("[data-cct]").forEach(c => c.onchange = () => { row(c).t = c.value; });
     box.querySelectorAll("[data-ccn]").forEach(c => c.oninput = () => { row(c).note = c.value; });
     box.querySelectorAll("[data-ccdel]").forEach(b => b.onclick = () => { P.rows.splice(+b.dataset.ccdel, 1); ccRender(); });
     g("ccAdd").onclick = () => { P.rows.push({ t: "" }); ccRender(); };
     g("ccSave").onclick = () => {
-      if (!P.subject) { showToast("اختر المادة"); return; } if (!P.rows.some(r => r.t)) { showToast("اختر معلمًا واحدًا على الأقل"); return; }
+      if (!P.subject) { showToast("اختر المادة"); return; } if (!ccGr(P).length) { showToast("اختر صفًّا واحدًا على الأقل"); return; } if (!P.rows.some(r => r.t)) { showToast("اختر معلمًا واحدًا على الأقل"); return; }
       const R = Object.assign({}, P, { rows: P.rows.filter(r => r.t).map(r => Object.assign({}, r)), createdAt: P.createdAt || Date.now() });
       if (!R.id) R.id = "cc" + Date.now().toString(36); const L = ccList(), i = L.findIndex(x => x.id === R.id); if (i >= 0) L[i] = R; else L.push(R);
-      ccCur = JSON.parse(JSON.stringify(R)); saveData(); ccRender(); showToast("💾 حُفظت لجنة تصحيح مادة " + R.subject);
+      ccCur = JSON.parse(JSON.stringify(R)); saveData(); ccRender(); showToast("💾 حُفظت لجنة تصحيح مادة " + R.subject); Object.keys(data.ccUni || {}).forEach(ccUniSoon);
       if (R.links && (R.links.groupId || Object.keys(R.links.ids || {}).length)) grMake(ccC(R), null, true).then(ok => showToast(ok ? "💾 حُفظ وحُدّثت الروابط المرسلة" : "⚠️ حُفظ، لكن تعذّر تحديث الروابط"));
     };
     const doc = X => ccPage(X || P);
@@ -15983,14 +16094,14 @@ body { font-family: "Sakkal Majalla", "Traditional Arabic", Arial, sans-serif; f
     const nw = g("ccNew"); if (nw) nw.onclick = () => { const b = ccBlank(); b.year = P.year; b.term = P.term; b.round = P.round; ccCur = b; ccRender(); };
     box.querySelectorAll("[data-cco]").forEach(b => b.onclick = () => { ccCur = JSON.parse(JSON.stringify(ccList().find(x => x.id === b.dataset.cco))); ccRender(); window.scrollTo(0, 0); });
     box.querySelectorAll("[data-ccp]").forEach(b => b.onclick = () => { const X = ccList().find(x => x.id === b.dataset.ccp); wpOpenDoc(wpShellDoc(ccTitle(X), ccPage(X), { fillPage: true }), ccTitle(X).replace(/ /g, "_")); });
-    box.querySelectorAll("[data-ccx]").forEach(b => b.onclick = () => { if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "⚠️"; return; } data.corrComms = ccList().filter(x => x.id !== b.dataset.ccx); if (P.id === b.dataset.ccx) ccCur = ccBlank(); saveData(); ccRender(); });
+    box.querySelectorAll("[data-ccx]").forEach(b => b.onclick = () => { if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "⚠️"; return; } data.corrComms = ccList().filter(x => x.id !== b.dataset.ccx); if (P.id === b.dataset.ccx) ccCur = ccBlank(); saveData(); ccRender(); Object.keys(data.ccUni || {}).forEach(ccUniSoon); });
     if (P.id && rec()) { const C = ccC(rec()); C.rerender = () => { const r = rec(); if (r && ccCur && ccCur.id === r.id) { ccCur.rows.forEach(x => { const y = r.rows.find(z => z.t === x.t); if (y) { x.sig = y.sig; x.tnote = y.tnote; } }); ccCur.links = r.links; } ccRender(); }; grBind(C); }
   }
   function ccPage(P) {
     const R = P.rows.filter(r => r.t), N = R.length, fs = N > 20 ? 12 : 14, pd = N > 20 ? 4 : 8;
     const th = "border:1px solid #174a59; padding:" + (pd + 1) + "px 4px; background:#174a59 !important; color:#fff !important; font-weight:800; font-size:" + fs + "px; -webkit-print-color-adjust:exact; print-color-adjust:exact;";
     const td = "border:1px solid #174a59; padding:" + pd + "px 6px; font-size:" + fs + "px; line-height:1.45;";
-    const info = '<table style="width:100%; border-collapse:collapse; margin:0 0 10px;"><tr>' + [["المادة", P.subject], ["الصف", P.grade], ["الفصل الدراسي", P.term], ["العام الدراسي", P.year + " هـ"], ["الدور", P.round]].map(([k, v]) => '<td style="' + td + 'text-align:center;"><span style="color:#556;">' + k + ":</span> <b>" + wpEsc(v || "") + "</b></td>").join("") + "</tr></table>";
+    const info = '<table style="width:100%; border-collapse:collapse; margin:0 0 10px;"><tr>' + [["المادة", P.subject], [ccGr(P).length > 1 ? "الصفوف" : "الصف", P.grade], ["الفصل الدراسي", P.term], ["العام الدراسي", P.year + " هـ"], ["الدور", P.round]].map(([k, v]) => '<td style="' + td + 'text-align:center;"><span style="color:#556;">' + k + ":</span> <b>" + wpEsc(v || "") + "</b></td>").join("") + "</tr></table>";
     const tbl = '<div data-fillcol="a"><table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="' + th + 'width:7%;">م</th><th style="' + th + '">المعلم</th><th style="' + th + 'width:24%;">التوقيع</th><th style="' + th + 'width:26%;">ملاحظات</th></tr></thead><tbody>' +
       (R.length ? R : [{}, {}, {}]).map((r, i) => '<tr class="ppf"><td style="' + td + 'text-align:center; font-weight:800;">' + (i + 1) + '</td><td style="' + td + 'font-weight:700;">' + wpEsc(r.t ? ppFull(r.t) : "") + "</td>" + grSigTd(r, td) + '<td style="' + td + 'text-align:center;">' + wpEsc([r.note, r.tnote].filter(Boolean).join(" — ")) + "</td></tr>").join("") + "</tbody></table></div>";
     return wpGenericPage(ccTitle(P), info + tbl + hqSigs(), false);
@@ -18615,7 +18726,7 @@ window.ackHash = async function (civil, noticeId) {
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
 };
 /* ===== فحص وجود نسخة أحدث من المنصة (يتجاوز ذاكرة المتصفح المؤقتة) ===== */
-window.APP_BUILD = "2026-12-30-12";
+window.APP_BUILD = "2026-12-31-1";
   try { document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("appVer"); if (v) v.textContent = "الإصدار " + window.APP_BUILD; }); const v0 = document.getElementById("appVer"); if (v0) v0.textContent = "الإصدار " + window.APP_BUILD; } catch (e) {}
 (function () {
   if (location.protocol.indexOf("http") !== 0) return;
